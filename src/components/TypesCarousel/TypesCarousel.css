@@ -1,0 +1,245 @@
+/* ─── Types 3-D Coverflow ─────────────────────────────────────────────────── */
+
+.tyc-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 0;
+  user-select: none;
+  /* overflow hidden clips the floaty decor at the edges */
+  overflow: hidden;
+}
+
+/* ════════════════════ FLOATING DECOR ════════════════════ */
+.tyc-decor {
+  position: absolute;
+  font-size: 72px;
+  pointer-events: none;
+  opacity: 0.55;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
+  z-index: 0;
+}
+
+.tyc-decor--dice-left  { left: 2%;  top: 10%;  animation: tyc-float 5.2s ease-in-out infinite }
+.tyc-decor--dice-right { right: 2%; top: 8%;   animation: tyc-float 4.8s ease-in-out infinite 0.9s; transform: rotate(18deg) }
+.tyc-decor--cards-left { left: -1%; top: 42%;  animation: tyc-float 6.1s ease-in-out infinite 1.7s; font-size: 90px; opacity: 0.45 }
+.tyc-decor--cards-right{ right:-1%; top: 38%;  animation: tyc-float 5.6s ease-in-out infinite 0.4s; font-size: 90px; opacity: 0.45; transform: rotate(-12deg) }
+
+@keyframes tyc-float {
+  0%,100% { transform: translateY(0)   rotate(0deg)   }
+  33%      { transform: translateY(-14px) rotate(4deg)  }
+  66%      { transform: translateY(8px)  rotate(-3deg) }
+}
+
+/* ════════════════════ STAGE ════════════════════ */
+.tyc-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  perspective-origin: 50% 46%;
+}
+
+/* ════════════════════ CARD BASE ════════════════════ */
+.tyc-card {
+  position: absolute;
+  width: 200px;
+  min-height: 265px;
+  padding: 28px 20px 22px;
+  border-radius: 22px;
+  background: #1f1c3b;
+  border: 1px solid rgba(78, 73, 142, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 0.52s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity   0.52s ease,
+    filter    0.52s ease,
+    box-shadow 0.52s ease;
+  will-change: transform, opacity;
+}
+
+/* ── CENTER (active) ── */
+.tyc-card--center {
+  transform: translateX(0) rotateY(0deg) scale(1);
+  opacity: 1;
+  filter: none;
+  z-index: 10;
+  cursor: default;
+  border-color: var(--gold, #f3ba5a);
+  box-shadow:
+    0 0 0 1px rgba(243,186,90,.55),
+    0 0 38px rgba(243,186,90,.18),
+    0 20px 48px rgba(0,0,0,.38);
+}
+
+/* ── DEPTH 1 ── */
+.tyc-card--left.tyc-card--depth1 {
+  transform: translateX(-220px) rotateY(26deg) scale(0.84);
+  opacity: 0.70;
+  filter: brightness(0.72) saturate(0.65);
+  z-index: 6;
+}
+.tyc-card--right.tyc-card--depth1 {
+  transform: translateX(220px) rotateY(-26deg) scale(0.84);
+  opacity: 0.70;
+  filter: brightness(0.72) saturate(0.65);
+  z-index: 6;
+}
+
+/* ── DEPTH 2 ── */
+.tyc-card--left.tyc-card--depth2 {
+  transform: translateX(-370px) rotateY(36deg) scale(0.68);
+  opacity: 0.35;
+  filter: brightness(0.52) saturate(0.45);
+  z-index: 3;
+}
+.tyc-card--right.tyc-card--depth2 {
+  transform: translateX(370px) rotateY(-36deg) scale(0.68);
+  opacity: 0.35;
+  filter: brightness(0.52) saturate(0.45);
+  z-index: 3;
+}
+
+/* ════════════════════ ICON BOX ════════════════════ */
+.tyc-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.tyc-icon--orange { background: #ff6d06 }
+.tyc-icon--blue   { background: #299ec4 }
+.tyc-icon--yellow { background: #e8aa39 }
+.tyc-icon--green  { background: #38d39f }
+.tyc-icon--purple { background: #514b91 }
+.tyc-icon--muted  { background: #4a4560 }
+
+/* ════════════════════ TEXT ════════════════════ */
+.tyc-name {
+  font-family: var(--font-display, 'Lalezar', sans-serif);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.tyc-desc {
+  font-size: 10px;
+  line-height: 1.85;
+  color: var(--muted, #c5c0d6);
+  margin: 0 0 auto;
+  min-height: 40px;
+}
+
+/* ════════════════════ CTA BUTTON ════════════════════ */
+.tyc-cta {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--gold, #f3ba5a);
+  color: #1e1838;
+  font-size: 9px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: filter .18s, transform .15s;
+  white-space: nowrap;
+}
+.tyc-cta:hover  { filter: brightness(1.08) }
+.tyc-cta:active { transform: translateY(1px) }
+
+/* depth cards: dim the CTA too */
+.tyc-card--depth1 .tyc-cta,
+.tyc-card--depth2 .tyc-cta { pointer-events: none }
+
+/* ════════════════════ CONTROLS ════════════════════ */
+.tyc-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.tyc-arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(78, 73, 142, 0.5);
+  border-radius: 50%;
+  background: #211e3c;
+  color: var(--muted, #c5c0d6);
+  display: grid;
+  place-items: center;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.tyc-arrow:hover {
+  border-color: var(--gold, #f3ba5a);
+  color: var(--gold, #f3ba5a);
+  background: #2a2650;
+}
+
+.tyc-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tyc-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(243, 186, 90, 0.35);
+  cursor: pointer;
+  transition: width .25s ease, background .25s ease;
+}
+.tyc-dot--active {
+  width: 22px;
+  background: var(--gold, #f3ba5a);
+}
+
+/* ════════════════════ RESPONSIVE ════════════════════ */
+@media (max-width: 860px) {
+  .tyc-stage { height: 295px; perspective: 900px }
+  .tyc-card  { width: 182px; min-height: 250px }
+
+  .tyc-card--left.tyc-card--depth1  { transform: translateX(-188px) rotateY(24deg) scale(0.82) }
+  .tyc-card--right.tyc-card--depth1 { transform: translateX( 188px) rotateY(-24deg) scale(0.82) }
+  .tyc-card--left.tyc-card--depth2  { transform: translateX(-308px) rotateY(34deg) scale(0.65) }
+  .tyc-card--right.tyc-card--depth2 { transform: translateX( 308px) rotateY(-34deg) scale(0.65) }
+
+  .tyc-decor { font-size: 54px }
+  .tyc-decor--cards-left,.tyc-decor--cards-right { font-size: 68px }
+}
+
+@media (max-width: 600px) {
+  .tyc-stage { height: 275px; perspective: 740px }
+  .tyc-card  { width: 68vw; min-height: 240px; padding: 22px 16px 18px }
+
+  .tyc-card--left.tyc-card--depth1  { transform: translateX(-50vw) rotateY(22deg) scale(0.78) }
+  .tyc-card--right.tyc-card--depth1 { transform: translateX( 50vw) rotateY(-22deg) scale(0.78) }
+  .tyc-card--left.tyc-card--depth2  { transform: translateX(-76vw) rotateY(30deg) scale(0.60) }
+  .tyc-card--right.tyc-card--depth2 { transform: translateX( 76vw) rotateY(-30deg) scale(0.60) }
+
+  .tyc-decor { display: none }
+}

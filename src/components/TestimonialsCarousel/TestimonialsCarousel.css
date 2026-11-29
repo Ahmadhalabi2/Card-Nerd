@@ -1,0 +1,258 @@
+/* ─── Testimonials 3-D Coverflow ─────────────────────────────────────────── */
+
+.tc-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  /* enough vertical breathing room so rotated cards don't clip */
+  padding: 24px 0 0;
+  user-select: none;
+}
+
+/* ── Stage ── */
+.tc-stage {
+  position: relative;
+  width: 100%;
+  /* fixed height so the section doesn't jump */
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+}
+
+/* ── Cards shared base ── */
+.tc-card {
+  position: absolute;
+  width: 320px;
+  min-height: 204px;
+  padding: 17px 19px 14px;
+  border-radius: 20px;
+  background: #211e3c;
+  border: 1px solid rgba(243, 186, 90, 0.82);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  color: #fff;
+  /* smooth all transforms together */
+  transition:
+    transform 0.52s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity   0.52s ease,
+    filter    0.52s ease,
+    z-index   0s;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+
+/* ── CENTER (active) ── */
+.tc-card--center {
+  transform: translateX(0) rotateY(0deg) scale(1);
+  opacity: 1;
+  filter: none;
+  z-index: 10;
+  cursor: default;
+  box-shadow:
+    0 0 0 1px rgba(243, 186, 90, 0.9),
+    0 20px 48px rgba(0, 0, 0, 0.38),
+    0 0 36px rgba(243, 186, 90, 0.12);
+}
+
+/* ── LEFT slot -1 ── */
+.tc-card--left.tc-card--depth1 {
+  transform: translateX(-295px) rotateY(22deg) scale(0.84);
+  opacity: 0.62;
+  filter: brightness(0.72) saturate(0.7);
+  z-index: 6;
+}
+
+/* ── RIGHT slot +1 ── */
+.tc-card--right.tc-card--depth1 {
+  transform: translateX(295px) rotateY(-22deg) scale(0.84);
+  opacity: 0.62;
+  filter: brightness(0.72) saturate(0.7);
+  z-index: 6;
+}
+
+/* ── LEFT slot -2 ── */
+.tc-card--left.tc-card--depth2 {
+  transform: translateX(-450px) rotateY(32deg) scale(0.68);
+  opacity: 0.32;
+  filter: brightness(0.55) saturate(0.5);
+  z-index: 3;
+}
+
+/* ── RIGHT slot +2 ── */
+.tc-card--right.tc-card--depth2 {
+  transform: translateX(450px) rotateY(-32deg) scale(0.68);
+  opacity: 0.32;
+  filter: brightness(0.55) saturate(0.5);
+  z-index: 3;
+}
+
+/* ── Diamond accent ── */
+.tc-diamond {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  color: rgba(243, 186, 90, 0.75);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ── Top row ── */
+.tc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.tc-stars {
+  color: #f3ba5a;
+  font-size: 15px;
+  letter-spacing: 1px;
+  direction: ltr;
+}
+
+.tc-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tc-name {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tc-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--gold, #f3ba5a);
+  color: #292039;
+  font-size: 11px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Quote ── */
+.tc-quote {
+  font-size: 11px;
+  line-height: 2;
+  color: var(--muted, #c5c0d6);
+  margin: 14px 0 auto;
+  min-height: 52px;
+}
+
+/* ── Bottom ── */
+.tc-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(243, 186, 90, 0.14);
+  padding-top: 9px;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.tc-role-label {
+  font-size: 9px;
+  color: var(--subtle, #7c7898);
+}
+
+.tc-game-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 99px;
+  background: var(--gold, #f3ba5a);
+  color: #1e1838;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: tc-badge-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes tc-badge-pop {
+  from { transform: scale(0.7); opacity: 0 }
+  to   { transform: scale(1);   opacity: 1 }
+}
+
+.tc-badge-dot {
+  font-size: 8px;
+  color: #2d2550;
+}
+
+/* ── Invisible prev/next nav areas ── */
+.tc-nav {
+  position: absolute;
+  top: 0;
+  width: 22%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  z-index: 20;
+}
+
+.tc-nav--prev { right: 0 }
+.tc-nav--next { left: 0 }
+
+/* ── Dots ── */
+.tc-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 32px;
+}
+
+.tc-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(243, 186, 90, 0.38);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.tc-dot--active {
+  width: 22px;
+  background: var(--gold, #f3ba5a);
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .tc-stage { height: 230px; perspective: 900px }
+
+  .tc-card { width: 280px; min-height: 190px }
+
+  .tc-card--left.tc-card--depth1  { transform: translateX(-240px) rotateY(22deg) scale(0.82) }
+  .tc-card--right.tc-card--depth1 { transform: translateX( 240px) rotateY(-22deg) scale(0.82) }
+  .tc-card--left.tc-card--depth2  { transform: translateX(-360px) rotateY(30deg) scale(0.65) }
+  .tc-card--right.tc-card--depth2 { transform: translateX( 360px) rotateY(-30deg) scale(0.65) }
+}
+
+@media (max-width: 600px) {
+  .tc-stage { height: 215px; perspective: 700px }
+
+  .tc-card { width: 76vw; min-height: 185px; padding: 14px 15px 12px }
+
+  .tc-card--left.tc-card--depth1  { transform: translateX(-52vw) rotateY(20deg) scale(0.78) }
+  .tc-card--right.tc-card--depth1 { transform: translateX( 52vw) rotateY(-20deg) scale(0.78) }
+  .tc-card--left.tc-card--depth2  { transform: translateX(-76vw) rotateY(28deg) scale(0.58) }
+  .tc-card--right.tc-card--depth2 { transform: translateX( 76vw) rotateY(-28deg) scale(0.58) }
+
+  .tc-nav { width: 18% }
+}

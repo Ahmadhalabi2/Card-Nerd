@@ -1,0 +1,10 @@
+:root{
+  --gold:#F3BA5A;--gold-dark:#B8862E;--orange:#FF6D06;--pink:#C27D93;--purple:#4E498E;
+  --bg:#15132A;--surface:#1F1C3B;--surface-2:#2A2650;--border:#3B354D;
+  --text:#FFFFFF;--muted:#C5C0D6;--subtle:#87849F;--success:#38D39F;--danger:#EF4444;--rating:#FACC15;
+  --orange-gradient:linear-gradient(135deg,#FF852E,#FF6D06);
+  --progress-gradient:linear-gradient(90deg,#4E498E,#C27D93 55%,#FF6D06);
+  --font-display:'Lalezar','Tajawal',system-ui,sans-serif;
+  --font-body:'Tajawal',system-ui,sans-serif;
+  font-family:var(--font-body);color:var(--text);background:var(--bg);font-synthesis:none;text-rendering:optimizeLegibility;
+}

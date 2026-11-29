@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كرت ونرد — نظام التصميم</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15132A;--surface:#1F1C3B;--surface2:#2A2650;--border:#3B354D;--gold:#F3BA5A;--gold-d:#B8862E;--orange:#FF6D06;--pink:#C27D93;--purple:#4E498E;--text:#fff;--muted:#C5C0D6;--subtle:#87849F;--success:#38D39F;
+--r-sm:12px;--r-md:18px;--r-lg:24px;--btn-r:18px;--sp:16px;
+--display:'Lalezar','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--text);font:400 16px/1.7 var(--body)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{position:sticky;top:0;z-index:5;background:rgba(21,19,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center;padding:10px 20px;overflow-x:auto}
+nav b{font:400 22px var(--display);color:var(--gold);margin-inline-end:16px;white-space:nowrap}
+nav a{padding:4px 14px;border-radius:99px;color:var(--muted);white-space:nowrap;font-size:14px}
+nav a:hover,nav a.on{background:var(--surface2);color:#fff}
+header{padding:70px 20px 40px;text-align:center;background:radial-gradient(circle at 50% 0,#2E254B,transparent 65%)}
+header h1{font:400 clamp(44px,8vw,84px)/1.2 var(--display);color:var(--gold)}
+header p{color:var(--muted);max-width:560px;margin:8px auto 0}
+main{max-width:1100px;margin:auto;padding:0 20px 80px}
+section{padding-top:56px}
+h2{font:400 clamp(30px,5vw,42px)/1.3 var(--display)}
+.sub{color:var(--muted);margin-bottom:22px;max-width:620px}
+h3{font-size:18px;font-weight:700;margin:26px 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.sw{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-md);overflow:hidden;cursor:pointer;text-align:start;color:inherit;font:inherit;padding:0;transition:transform .15s}
+.sw:hover{transform:translateY(-3px)}
+.sw i{display:block;height:64px}
+.sw span{display:block;padding:8px 12px;font-size:14px}
+.sw code{display:block;color:var(--muted);direction:ltr;text-align:right;font-size:13px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select,input[type=text]{background:var(--bg);color:#fff;border:1px solid var(--border);border-radius:10px;padding:6px 10px;font:inherit;min-width:120px}
+input[type=range]{accent-color:var(--gold);width:160px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:700 16px var(--body);padding:0 24px;border-radius:var(--btn-r);height:44px;transition:transform .12s,box-shadow .12s,filter .12s;position:relative}
+.btn.s{height:36px;font-size:14px;padding:0 18px}.btn.l{height:52px;font-size:18px;padding:0 30px}
+.btn.primary{background:var(--gold);color:var(--bg);box-shadow:0 4px 0 var(--gold-d)}
+.btn.secondary{background:var(--surface);color:#fff;box-shadow:0 4px 0 var(--surface2);border:1px solid var(--surface2)}
+.btn.accent{background:var(--orange);color:#fff;box-shadow:0 4px 0 #B84A00}
+.btn:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:not(:disabled):active,.btn.force-active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.force-focus{outline:2px solid var(--gold);outline-offset:3px}
+.stage{display:flex;justify-content:center;padding:34px;background:var(--bg);border-radius:var(--r-md);border:1px dashed var(--border);margin-top:14px}
+.chip{display:inline-block;border-radius:99px;padding:2px 14px;font-size:13px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);margin-inline-end:6px}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:20px;transition:border-color .2s,box-shadow .2s}
+.card.hl,.card:hover{border-color:var(--gold);box-shadow:0 0 30px rgba(255,109,6,.3)}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#FF852E,#FF6D06)}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.price{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:8px 14px;margin:12px 0;text-align:center}
+.price small{color:var(--muted);display:block;font-size:12px}
+.bar{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink) 70%,var(--orange))}
+.dots{display:flex;gap:8px;align-items:center;justify-content:center}
+.dots button{width:10px;height:10px;border-radius:99px;border:0;background:var(--subtle);cursor:pointer;transition:width .25s,background .25s}
+.dots button.on{width:30px;background:var(--gold)}
+.ts{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--border)}
+.ts small{color:var(--subtle);direction:ltr;text-align:right}
+.sp{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.sp button{background:none;border:0;color:var(--muted);cursor:pointer;text-align:center;font:inherit;font-size:13px}
+.sp i{display:block;background:var(--gold);margin:0 auto 4px;border-radius:3px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{background:var(--surface2);color:var(--muted);border:0;border-radius:99px;padding:4px 16px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--gold);color:var(--bg);font-weight:700}
+pre{direction:ltr;text-align:left;background:var(--bg);border-radius:var(--r-sm);padding:16px;overflow:auto;font-size:13px;color:var(--muted);max-height:340px}
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dd .card{border-top:3px solid}
+.dd ul{padding-inline-start:18px;color:var(--muted)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--gold);color:var(--bg);padding:8px 22px;border-radius:99px;font-weight:700;transition:transform .25s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:640px){.ts{grid-template-columns:1fr}.dd{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="الأقسام"><b>كرت ونرد</b>
+<a href="#colors">الألوان</a><a href="#type">الخطوط</a><a href="#space">المسافات</a><a href="#buttons">الأزرار</a><a href="#cards">البطاقات</a><a href="#misc">مكوّنات</a><a href="#tokens">التوكنز</a><a href="#rules">القواعد</a></nav>
+
+<header>
+<h1>نظام التصميم</h1>
+<p>كل ما تحتاجه لبناء واجهة «كرت ونرد»: اضغط على أي لون لنسخه، وجرّب الأزرار والزوايا مباشرة.</p>
+</header>
+
+<main>
+<section id="colors">
+<h2>الألوان</h2>
+<p class="sub">خلفية ليلية بنفسجية، وذهبي للإجراء الرئيسي، وبرتقالي للتمييز. اضغط على اللون لنسخ قيمته.</p>
+<h3>الأساسية</h3><div class="grid" id="g1"></div>
+<h3>الأسطح والنصوص</h3><div class="grid" id="g2"></div>
+<h3>الحالات والتدرجات</h3><div class="grid" id="g3"></div>
+</section>
+
+<section id="type">
+<h2>الخطوط</h2>
+<p class="sub">Lalezar للعناوين وTajawal للنصوص. اكتب أي نص لتراه بكل مقاس.</p>
+<div class="panel">
+<label class="ctl" style="margin-bottom:10px">نص تجريبي<input type="text" id="sample" value="بتبدأ من هون!"></label>
+<div id="scale"></div>
+</div>
+</section>
+
+<section id="space">
+<h2>المسافات والزوايا</h2>
+<p class="sub">مقياس من مضاعفات 4px، وزوايا مدوّرة بسخاء.</p>
+<div class="panel">
+<div class="sp" id="sp"></div>
+<p id="spv" style="margin-top:10px;color:var(--muted)">اضغط على مربع لتعرف قيمته.</p>
+<h3>نصف القطر</h3>
+<div class="row" id="rad"></div>
+</div>
+</section>
+
+<section id="buttons">
+<h2>الأزرار والشارات</h2>
+<p class="sub">ظل سفلي صلب يعطي إحساس الضغط. غيّر الخيارات وشاهد النتيجة.</p>
+<div class="panel">
+<div class="row">
+<label class="ctl">النوع<select id="bv"><option value="primary">رئيسي</option><option value="secondary">ثانوي</option><option value="accent">تمييز</option></select></label>
+<label class="ctl">الحجم<select id="bs"><option value="s">صغير 36</option><option value="" selected>متوسط 44</option><option value="l">كبير 52</option></select></label>
+<label class="ctl">الحالة<select id="bt"><option value="">عادي</option><option value="force-active">مضغوط</option><option value="force-focus">تركيز</option><option value="dis">معطّل</option></select></label>
+<label class="ctl">النص<input type="text" id="bl" value="اطلب والعب"></label>
+<label class="ctl">الزاوية <span id="brv">18</span><input type="range" id="br" min="8" max="30" value="18"></label>
+</div>
+<div class="stage"><button class="btn primary" id="bp">اطلب والعب</button></div>
+<pre id="bcode"></pre>
+</div>
+<h3>الشارات</h3>
+<div class="row">
+<span class="chip" style="background:#C5C0D5;color:var(--bg)">اللعبة اللي بتجمعكم!</span>
+<span class="chip" style="background:var(--bg);border:1px solid var(--border)"><span class="dot"></span>متاحة</span>
+<span class="chip" style="background:var(--surface2)">60-90 دقيقة</span>
+<span class="chip" style="background:var(--surface2)">2-8 لاعبين</span>
+<span class="chip" style="background:rgba(243,186,90,.15);border:1px solid var(--gold);color:var(--gold)">الشفرة السرية</span>
+</div>
+</section>
+
+<section id="cards">
+<h2>البطاقات</h2>
+<p class="sub">مرّر الفأرة على أي بطاقة لترى حالة التمييز: إطار ذهبي وتوهج برتقالي.</p>
+<div class="cards">
+<div class="card"><div class="ico">♜</div><h3 style="margin-top:12px">استراتيجية</h3><p style="color:var(--muted)">تخطيط طويل المدى وبناء حضارات.</p><p style="margin-top:12px"><button class="btn primary s">تصفح الألعاب ←</button></p></div>
+<div class="card hl"><div style="height:110px;border-radius:16px;background:linear-gradient(135deg,var(--surface2),var(--border));display:flex;align-items:flex-end;justify-content:space-between;padding:8px"><span class="chip" style="background:var(--bg)"><span class="dot"></span>متاحة</span><span class="chip" style="background:var(--bg)">★ 4.9</span></div>
+<div style="color:var(--gold);font-size:13px;margin-top:10px">حفلات وقمات</div><h3 style="margin:0">أونو (شرارة الألوان)</h3>
+<div class="price"><div><small>شراء</small>2800 ل.س</div><div style="color:var(--gold)"><small>استئجار</small>150 ل.س/يوم</div></div>
+<div class="row" style="gap:8px"><button class="btn secondary s" style="flex:1;justify-content:center">اشتري</button><button class="btn primary s" style="flex:1;justify-content:center">استأجر</button></div></div>
+<div class="card"><div class="ico" style="background:var(--purple)">☕</div><h3 style="margin-top:12px">مقهى نرد وقهوة - الشعلان</h3><p style="color:var(--muted)">زاوية دافئة لعشاق ألعاب الطاولة.</p><p style="color:var(--subtle);font-size:14px">يومياً 11:00 صباحاً حتى 12:30 ليلاً</p></div>
+</div>
+</section>
+
+<section id="misc">
+<h2>مكوّنات أخرى</h2>
+<div class="panel">
+<h3 style="margin-top:0">مؤشر الكاروسيل (اضغط)</h3>
+<div class="dots" id="dots"></div>
+<h3>شريط التقدّم</h3><div class="bar"></div>
+<h3>الخطوات</h3>
+<div class="row" id="steps"></div>
+<h3>أيقونات الفئات</h3>
+<div class="row"><div class="ico" style="background:var(--gold);color:var(--bg)">☺</div><div class="ico">♜</div><div class="ico" style="background:var(--purple)">✦</div><div class="ico" style="background:var(--pink)">Aa</div></div>
+</div>
+</section>
+
+<section id="tokens">
+<h2>التوكنز</h2>
+<p class="sub">انسخ التوكنز بالصيغة التي تناسبك.</p>
+<div class="panel">
+<div class="tabs" id="tabs"><button class="on" data-f="css">CSS</button><button data-f="json">JSON</button></div>
+<pre id="tk"></pre>
+<p style="margin-top:12px"><button class="btn primary s" id="cp">نسخ</button></p>
+</div>
+</section>
+
+<section id="rules">
+<h2>القواعد</h2>
+<div class="dd" style="margin-top:20px">
+<div class="card" style="border-top-color:var(--success)"><b style="color:var(--success)">افعل</b><ul><li>زر ذهبي واحد رئيسي لكل منطقة.</li><li>أيقونة بجانب نص الزر.</li><li>أهداف لمس 44×44 على الأقل.</li><li>حالة تركيز ذهبية مرئية دائماً.</li></ul></div>
+<div class="card" style="border-top-color:#EF4444"><b style="color:#EF4444">لا تفعل</b><ul><li>نص ذهبي فوق خلفية برتقالية.</li><li>أكثر من زر ذهبي في صف واحد.</li><li>ظلال ناعمة بدل الظل الصلب.</li><li>قلب أيقونات الاتجاه في RTL.</li></ul></div>
+</div>
+<p class="sub" style="margin-top:20px">الحركة: 150ms للتفاعل، 400ms للكاروسيل. تُعطَّل الحركة تلقائياً عند تفعيل «تقليل الحركة».</p>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const T={
+ primary:[['Gold','--gold','#F3BA5A'],['Orange','--orange','#FF6D06'],['Pink','--pink','#C27D93'],['Purple','--purple','#4E498E']],
+ base:[['Background','--bg','#15132A'],['Surface','--surface','#1F1C3B'],['Surface 2','--surface2','#2A2650'],['Border','--border','#3B354D'],['Text','--text','#FFFFFF'],['Muted','--muted','#C5C0D6'],['Subtle','--subtle','#87849F']],
+ state:[['Success','--success','#38D39F'],['Danger','--danger','#EF4444'],['Rating','--rating','#FACC15'],['Orange gradient','','linear-gradient(135deg,#FF852E,#FF6D06)'],['Progress gradient','','linear-gradient(90deg,#4E498E,#C27D93,#FF6D06)']]
+};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),1400)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('تم النسخ'),()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('تم النسخ')}catch(e){toast('تعذّر النسخ')}a.remove()})}
+function sw(id,list){$(id).innerHTML=list.map(([n,v,h])=>`<button class="sw" data-c="${h}"><i style="background:${h}"></i><span>${n}<code>${h.length>9?'gradient':h}</code></span></button>`).join('')}
+sw('#g1',T.primary);sw('#g2',T.base);sw('#g3',T.state);
+document.addEventListener('click',e=>{const s=e.target.closest('.sw');if(s)copy(s.dataset.c)});
+// type
+const TS=[['Display',56,400,'d'],['H1',44,400,'d'],['H2',24,700,'b'],['H3',20,700,'b'],['Body L',18,400,'b'],['Body M',16,400,'b'],['Caption',13,500,'b']];
+function scale(){const t=$('#sample').value||' ';$('#scale').innerHTML=TS.map(([n,s,w,f])=>`<div class="ts"><span>${n}</span><span style="font:${w} ${s}px/1.3 var(--${f=='d'?'display':'body'});${n=='Display'?'color:var(--gold)':''}">${t.replace(/</g,'&lt;')}</span><small>${s}px / ${w}</small></div>`).join('')}
+$('#sample').oninput=scale;scale();
+// space + radius
+$('#sp').innerHTML=[4,8,12,16,24,32,48,64].map(v=>`<button data-v="${v}"><i style="width:${v}px;height:${v}px"></i>${v}</button>`).join('');
+$('#sp').onclick=e=>{const b=e.target.closest('button');if(b)$('#spv').textContent=`--space: ${b.dataset.v}px  (${b.dataset.v/4} وحدة)`};
+$('#rad').innerHTML=[['sm',12],['md',18],['lg',24],['full',999]].map(([n,v])=>`<div style="text-align:center"><div style="width:70px;height:70px;background:var(--surface2);border:2px solid var(--gold);border-radius:${v}px;margin:auto"></div><small style="color:var(--muted)">${n} · ${v==999?'999':v}</small></div>`).join('');
+// button playground
+function btn(){const b=$('#bp'),v=$('#bv').value,s=$('#bs').value,t=$('#bt').value,r=$('#br').value;
+ b.className='btn '+v+(s?' '+s:'')+(t&&t!='dis'?' '+t:'');b.disabled=t=='dis';b.style.borderRadius=r+'px';
+ b.textContent=$('#bl').value||'زر';$('#brv').textContent=r;
+ $('#bcode').textContent=`<button class="btn ${v}${s?' '+s:''}"${t=='dis'?' disabled':''} style="border-radius:${r}px">${b.textContent}</button>`}
+['bv','bs','bt','bl','br'].forEach(i=>$('#'+i).oninput=btn);btn();
+// misc
+$('#dots').innerHTML=[0,1,2,3].map(i=>`<button aria-label="شريحة ${i+1}" class="${i==1?'on':''}"></button>`).join('');
+$('#dots').onclick=e=>{const b=e.target.closest('button');if(b)[...$('#dots').children].forEach(x=>x.classList.toggle('on',x==b))};
+$('#steps').innerHTML=['اختار لعبتك','استأجر','استلم','العب'].map((t,i)=>`<div class="card" style="flex:1;min-width:140px;text-align:center;border-color:var(--gold);padding:14px"><div class="ico" style="background:var(--gold);color:var(--bg);width:36px;height:36px;font-weight:700;margin:0 auto 6px;font-size:16px">${i+1}</div><b>${t}</b></div>`).join('');
+// tokens
+const css=`:root{\n  --bg:#15132A; --surface:#1F1C3B; --surface-2:#2A2650; --border:#3B354D;\n  --gold:#F3BA5A; --orange:#FF6D06; --pink:#C27D93; --purple:#4E498E;\n  --text:#FFFFFF; --muted:#C5C0D6; --subtle:#87849F; --success:#38D39F;\n  --r-sm:12px; --r-md:18px; --r-lg:24px; --r-full:999px;\n  --shadow-btn:0 4px 0 #B8862E; --glow:0 0 30px rgba(255,109,6,.35);\n  --font-display:'Lalezar'; --font-body:'Tajawal';\n}`;
+const json=JSON.stringify({color:{bg:'#15132A',surface:'#1F1C3B',surface2:'#2A2650',border:'#3B354D',gold:'#F3BA5A',orange:'#FF6D06',pink:'#C27D93',purple:'#4E498E',text:'#FFFFFF',muted:'#C5C0D6',subtle:'#87849F',success:'#38D39F'},radius:{sm:12,md:18,lg:24,full:999},space:[4,8,12,16,24,32,48,64],font:{display:'Lalezar',body:'Tajawal'}},null,2);
+let fmt='css';function tk(){$('#tk').textContent=fmt=='css'?css:json}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;fmt=b.dataset.f;[...$('#tabs').children].forEach(x=>x.classList.toggle('on',x==b));tk()};
+$('#cp').onclick=()=>copy(fmt=='css'?css:json);tk();
+// nav highlight
+const links=[...document.querySelectorAll('nav a')];
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'}).observe&&document.querySelectorAll('section').forEach(s=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+s.id))}),{rootMargin:'-40% 0px -55% 0px'}).observe(s));
+</script>
+</body>
+</html>
