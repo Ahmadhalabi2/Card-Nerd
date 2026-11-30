@@ -21,10 +21,10 @@
   z-index: 0;
 }
 
-.tyc-decor--dice-left  { left: 2%;  top: 10%;  animation: tyc-float 5.2s ease-in-out infinite }
-.tyc-decor--dice-right { right: 2%; top: 8%;   animation: tyc-float 4.8s ease-in-out infinite 0.9s; transform: rotate(18deg) }
-.tyc-decor--cards-left { left: -1%; top: 42%;  animation: tyc-float 6.1s ease-in-out infinite 1.7s; font-size: 90px; opacity: 0.45 }
-.tyc-decor--cards-right{ right:-1%; top: 38%;  animation: tyc-float 5.6s ease-in-out infinite 0.4s; font-size: 90px; opacity: 0.45; transform: rotate(-12deg) }
+.tyc-decor--dice-left  { display: none }
+.tyc-decor--dice-right { display: none }
+.tyc-decor--cards-left { display: none }
+.tyc-decor--cards-right{ display: none }
 
 @keyframes tyc-float {
   0%,100% { transform: translateY(0)   rotate(0deg)   }

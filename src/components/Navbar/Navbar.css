@@ -1,73 +1,240 @@
-.site-header{
-  height:64px;
-  position:sticky;
-  top:0;
-  z-index:30;
-  background: rgba(21, 19, 42, 0.55);
+
+.site-header {
+  height: 71px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  background: rgba(21, 19, 42, 0.88);
+
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+
   border-bottom: 1px solid rgba(78, 73, 142, 0.25);
 }
 
-.nav-wrap{
-  height:64px;
-  display:grid;
-  /* col 1 = logo (right), col 2 = nav links (center), col 3 = icons (left) */
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  gap:22px;
+/* الحاوية الرئيسية */
+
+.nav-wrap {
+  height: 76px;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+
+  align-items: center;
+  gap: 25px;
 }
 
-/* ── Logo — rightmost column ── */
-.brand{grid-column:1;justify-self:start}
-.brand-mark{display:inline-flex;align-items:center;gap:2px;font-family:var(--font-display);font-size:25px;line-height:1;color:#fff;text-shadow:1px 2px 0 #514b91,-1px -1px 0 #514b91,2px 3px 0 #514b91;white-space:nowrap}
-.brand-mark span{color:var(--gold)}
+/* اللوغو - اليمين */
 
-/* ── Nav links — center ── */
-.nav-links{grid-column:2;display:flex;align-items:center;justify-content:center;gap:clamp(17px,3vw,38px);white-space:nowrap}
-.nav-links a{font-size:10px;font-weight:800;color:#d5d0df;transition:color .18s}
-.nav-links a:hover,.nav-links a.active{color:#fff}
-
-/* ── Icon buttons — leftmost column ── */
-.nav-actions{grid-column:3;display:flex;align-items:center;gap:8px;justify-self:end}
-
-.icon-btn,.menu-btn{
-  width:29px;height:29px;
-  border:0;border-radius:9px;
-  /* no background */
-  background:transparent;
-  color:rgba(255,255,255,.65);
-  display:grid;place-items:center;
-  transition:color .2s;
+.brand {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  position: relative;
+  z-index: 2;
 }
-.icon-btn:hover,.menu-btn:hover{color:var(--gold)}
 
-.menu-btn{display:none}
+.brand-logo {
+  display: block;
+  width: 145px;
+  height: 90px;
+  /* max-width: none; */
+  object-fit: contain;
+  object-position: center;
+  transform: scale(1.2);
+  transform-origin: center;
+}
 
-/* ── Mobile ── */
-@media(max-width:760px){
-  .site-header,.nav-wrap{height:60px}
 
-  /* col 1 = logo, col 2 = hamburger, col 3 = (icons hidden mostly) */
-  .nav-wrap{grid-template-columns:1fr auto auto;gap:10px}
+/* روابط الناف بار - الوسط */
 
-  .brand{grid-column:1}
+.nav-links {
+  grid-column: 2;
 
-  .nav-actions{grid-column:3}
-  .nav-actions .icon-btn:nth-child(2),
-  .nav-actions .icon-btn:nth-child(3){display:none}
+  height: 100%;
 
-  .menu-btn{display:grid;grid-column:2;grid-row:1}
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  .nav-links{
-    display:none;
-    position:absolute;top:55px;inset-inline:16px;
-    padding:16px;
-    background:rgba(31,28,59,.98);
-    border:1px solid var(--border);border-radius:15px;
-    box-shadow:0 18px 38px #0006;
-    flex-direction:column;align-items:stretch;gap:13px;
+  gap: clamp(20px, 3vw, 42px);
+
+  white-space: nowrap;
+}
+
+.nav-links a {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  color: #d5d0df;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  text-decoration: none;
+
+  transition: color .2s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: #F3BA5A;
+}
+
+/* الأيقونات - اليسار */
+
+.nav-actions {
+  grid-column: 3;
+  justify-self: end;
+
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 12px;
+}
+
+.icon-btn,
+.menu-btn {
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 0;
+  border-radius: 10px;
+
+  color: rgba(255,255,255,.75);
+  background: transparent;
+
+  cursor: pointer;
+
+  transition:
+    color .2s ease,
+    background .2s ease;
+}
+
+.icon-btn:hover,
+.menu-btn:hover {
+  color: var(--gold);
+  background: rgba(255,255,255,.06);
+}
+
+.menu-btn {
+  display: none;
+}
+
+/* الشاشات المتوسطة */
+
+@media (max-width: 950px) {
+  .nav-wrap {
+    gap: 15px;
   }
-  .nav-links.is-open{display:flex}
-  .nav-links a{font-size:12px;padding:4px}
+
+  .nav-links {
+    gap: 17px;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .brand-logo {
+    height: 53px;
+  }
+}
+
+/* الموبايل */
+
+@media (max-width: 760px) {
+  .site-header,
+  .nav-wrap {
+    height: 66px;
+  }
+
+  .nav-wrap {
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+  }
+
+  .brand {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .brand-logo {
+    height: 70px;
+    max-width: 145px;
+  }
+
+  .nav-actions {
+    grid-column: 3;
+    gap: 2px;
+  }
+
+  .nav-actions .icon-btn:nth-child(2),
+  .nav-actions .icon-btn:nth-child(3) {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 31px;
+    height: 31px;
+  }
+
+  .menu-btn {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .nav-links {
+    display: none;
+
+    position: absolute;
+    top: 62px;
+
+    inset-inline: 14px;
+
+    height: auto;
+
+    padding: 18px;
+
+    background: rgba(31, 28, 59, .98);
+
+    border: 1px solid var(--border);
+    border-radius: 15px;
+
+    box-shadow: 0 18px 38px #0006;
+
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .nav-links a {
+    height: auto;
+    padding: 7px;
+
+    font-size: 13px;
+  }
 }

@@ -1,0 +1,256 @@
+/* ═══════════════════════════════════════════════════════════
+   GameDetails — مطابق لتصميم "تفاصيل اللعبة" (1440px)
+   كل الكلاسات بادئة بـ gd- لتجنب التضارب مع باقي المشروع.
+   الألوان من التصميم، وتأخذ --gold و --muted و --font-display من :root لو موجودة.
+═══════════════════════════════════════════════════════════ */
+
+.gd-page {
+  --gd-gold: var(--gold, #f3ba5a);
+  --gd-gold-deep: #c88b2c;
+  --gd-muted: var(--muted, #c5c0d6);
+  --gd-text: #f4effa;
+  --gd-card: #1f1c3b;
+  --gd-card-line: #2a2650;
+  --gd-inner: #14111e;
+  --gd-inner-line: #332c4a;
+  --gd-chip: #2a2650;
+  --gd-purple: #9b94e8;
+  --gd-pink: #c896a9;
+  --gd-green: #5ce09b;
+  --gd-font-display: var(--font-display, 'Lalezar', 'Cairo', sans-serif);
+
+  color: var(--gd-text);
+  padding: 48px 0 90px;
+}
+.gd-page *, .gd-page *::before, .gd-page *::after { box-sizing: border-box }
+.gd-wrap { width: min(1246px, calc(100% - 32px)); margin: 0 auto }
+.gd-page button { font-family: inherit }
+.gd-page :is(button, a, input, textarea):focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+
+/* ───────── رأس الصفحة ───────── */
+.gd-back-row { display: flex; justify-content: flex-start; margin-bottom: 26px }
+.gd-back {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 12px;
+  background: var(--gd-card); border: 1px solid var(--gd-card-line);
+  color: var(--gd-purple); font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.gd-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 34px }
+.gd-title-row h1 { font-family: var(--gd-font-display); font-weight: 400; font-size: clamp(32px, 4vw, 46px); line-height: 1.2; margin: 0 }
+.gd-title-tools { display: flex; gap: 12px }
+.gd-icon-btn {
+  position: relative; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: var(--gd-chip); color: #fff; cursor: pointer;
+}
+.gd-icon-btn[aria-pressed='true'] { color: #ff6b81 }
+.gd-badge {
+  position: absolute; top: -7px; left: -7px; min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 99px;
+  background: #f5a623; color: #fff; font-size: 10px; font-weight: 800;
+}
+
+/* ───────── بطاقات الأقسام ───────── */
+.gd-card {
+  background: var(--gd-card); border: 1px solid var(--gd-card-line);
+  border-radius: 30px; padding: 24px; margin-bottom: 56px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+}
+
+/* ───────── البطاقة الرئيسية ───────── */
+.gd-main { display: grid; grid-template-columns: minmax(0, 527px) minmax(0, 1fr); gap: 40px; align-items: start }
+
+.gd-gallery-main {
+  position: relative; aspect-ratio: 527 / 288; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(135deg, #7a5a86, #c27d93);
+}
+.gd-gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block }
+.gd-gallery-fallback { height: 100%; display: grid; place-items: center; font-size: 80px }
+.gd-gallery-fav {
+  position: absolute; top: 14px; left: 14px; width: 40px; height: 40px;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: rgba(21, 19, 42, .85); color: #fff; cursor: pointer;
+}
+.gd-gallery-fav[aria-pressed='true'] { color: #ff6b81 }
+.gd-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px }
+.gd-thumb {
+  height: 84px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden;
+  background: none; cursor: pointer; opacity: .6; transition: opacity .2s, border-color .2s;
+}
+.gd-thumb:hover { opacity: .85 }
+.gd-thumb.active { opacity: 1; border-color: var(--gd-gold) }
+.gd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block }
+
+.gd-info { min-width: 0 }
+.gd-info-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px }
+.gd-chip-cat {
+  padding: 5px 14px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  color: #45aedd; background: rgba(69, 174, 221, .12); border: 1px solid rgba(69, 174, 221, .35);
+}
+.gd-rating-num { display: inline-flex; align-items: center; gap: 5px; color: var(--gd-gold); font-weight: 800; font-size: 14px }
+.gd-info h2 { font-family: var(--gd-font-display); font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.3; margin: 0 0 12px }
+.gd-desc { font-size: 14px; line-height: 2; color: #d9d3e8; margin: 0 0 18px }
+
+.gd-meta {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 0 0 18px;
+  padding: 16px 0; border-block: 1px solid var(--gd-card-line);
+}
+.gd-meta > div { display: flex; align-items: center; gap: 8px; font-size: 13px }
+.gd-meta dt { display: inline-flex; align-items: center; gap: 6px; color: var(--gd-muted) }
+.gd-meta dt svg { color: var(--gd-gold) }
+.gd-meta dd { margin: 0; font-weight: 800; color: #fff }
+
+.gd-contents { margin-bottom: 14px }
+.gd-contents h3 { font-size: 14px; font-weight: 800; color: var(--gd-gold); margin: 0 0 12px }
+.gd-contents ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
+.gd-contents li, .gd-pill-link {
+  padding: 9px 18px; border-radius: 99px; font-size: 12px; font-weight: 800;
+  background: #15132a; border: 1px solid var(--gd-inner-line); color: #fff;
+}
+.gd-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px }
+.gd-pill-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: border-color .2s }
+.gd-pill-link:hover { border-color: var(--gd-gold) }
+.gd-pill-link svg { color: var(--gd-gold) }
+
+.gd-price-box { background: var(--gd-inner); border: 1px solid var(--gd-inner-line); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px }
+.gd-price-row { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.gd-price-row + .gd-price-row { margin-top: 12px }
+.gd-price-row span { font-size: 13px; color: var(--gd-muted) }
+.gd-price-row b { font-size: 17px; font-weight: 800; color: #fff }
+.gd-price-row b.gold { font-size: 22px; color: var(--gd-gold) }
+.gd-delivery { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 11px; color: var(--gd-muted) }
+
+.gd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 18px; border-top: 1px solid var(--gd-card-line) }
+.gd-unavail { margin: 12px 0 0; font-size: 11px; color: var(--gd-muted); text-align: center }
+
+/* ───────── الأزرار ───────── */
+.gd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 16px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 13px; font-weight: 800; cursor: pointer; transition: transform .15s, opacity .15s;
+}
+.gd-btn:active:not(:disabled) { transform: translateY(2px) }
+.gd-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none }
+.gd-btn--gold { background: var(--gd-gold); color: #24182a; box-shadow: 0 4px 0 var(--gd-gold-deep) }
+.gd-btn--dark { background: #15132a; color: #fff; border-color: var(--gd-inner-line); box-shadow: 0 3px 0 #0c0a1a }
+.gd-btn--lg { padding: 14px 16px; font-size: 14px }
+
+/* ───────── رؤوس الأقسام ───────── */
+.gd-sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px }
+.gd-sec-tag { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12px; font-weight: 800; color: var(--gd-muted) }
+.gd-sec-tag--pink { color: var(--gd-pink) }
+.gd-sec-title { font-family: var(--gd-font-display); font-weight: 400; font-size: clamp(21px, 2.4vw, 28px); line-height: 1.4; margin: 0 0 6px }
+.gd-sec-title--purple { color: var(--gd-purple) }
+.gd-sec-sub { margin: 0; font-size: 12px; color: var(--gd-muted) }
+.gd-count {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; flex-shrink: 0;
+  background: #193629; border: 1px solid #285742; color: var(--gd-green); font-size: 12px; font-weight: 800;
+}
+.gd-browse { flex-shrink: 0 }
+
+/* ───────── التعليقات ───────── */
+.gd-reviews-grid { display: grid; grid-template-columns: minmax(0, 495px) minmax(0, 1fr); gap: 24px; align-items: start }
+
+.gd-form { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: var(--gd-inner); border: 1px solid var(--gd-card-line) }
+.gd-form h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 15px; font-weight: 800 }
+.gd-form h3 svg { color: var(--gd-gold) }
+.gd-form label, .gd-label { margin-top: 6px; font-size: 13px; font-weight: 800 }
+.gd-form input, .gd-form textarea {
+  width: 100%; padding: 13px 16px; border-radius: 14px; font: inherit; font-size: 14px; color: #fff;
+  background: #100e1b; border: 1px solid var(--gd-inner-line);
+}
+.gd-form textarea { min-height: 104px; resize: vertical }
+.gd-form ::placeholder { color: #6f688a }
+.gd-form [aria-invalid='true'] { border-color: #ff8a8a }
+.gd-error { margin: 0; font-size: 12px; color: #ff9a9a }
+.gd-form .gd-btn { margin-top: 8px }
+
+.gd-rate-input { display: flex; gap: 4px }
+.gd-rate-input button { padding: 2px; border: 0; background: none; color: #4a4468; cursor: pointer; transition: transform .15s }
+.gd-rate-input button:hover { transform: scale(1.12) }
+.gd-rate-input button.on { color: var(--gd-gold) }
+
+.gd-stars { display: inline-flex; gap: 2px }
+.gd-stars .on { color: var(--gd-gold) }
+.gd-stars .off { color: #4a4468 }
+
+.gd-review-list { display: flex; flex-direction: column; gap: 12px }
+.gd-review {
+  display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: 'avatar head stars' 'text text text';
+  column-gap: 12px; row-gap: 8px; align-items: center;
+  padding: 14px 16px; border-radius: 18px; background: var(--gd-inner); border: 1px solid var(--gd-inner-line);
+}
+.gd-avatar {
+  grid-area: avatar; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(135deg, #514b91, #c27d93); color: #fff; font-weight: 800; font-size: 14px;
+}
+.gd-review-head { grid-area: head; display: flex; flex-direction: column; gap: 1px }
+.gd-review-head b { color: var(--gd-purple); font-size: 14px }
+.gd-review-head time { font-size: 12px; color: var(--gd-muted) }
+.gd-review .gd-stars { grid-area: stars }
+.gd-review p { grid-area: text; margin: 0; font-size: 13px; line-height: 1.9; color: #d9d3e8 }
+.gd-empty { margin: 0; padding: 24px; text-align: center; font-size: 13px; color: var(--gd-muted); border: 1px dashed var(--gd-inner-line); border-radius: 18px }
+
+/* ───────── الاقتراحات ───────── */
+.gd-related { margin-bottom: 0 }
+.gd-related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 302px)); gap: 16px; justify-content: start }
+
+.gd-rcard {
+  display: flex; flex-direction: column; padding: 15px; border-radius: 25px;
+  background: #191633; border: 1px solid var(--gd-gold);
+}
+.gd-rcard-pic { position: relative; height: 137px; border-radius: 18px; background: #fff; overflow: hidden }
+.gd-rcard-pic img { width: 100%; height: 100%; object-fit: contain; display: block }
+.gd-avail {
+  position: absolute; top: 9px; right: 9px; display: flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 99px; background: rgba(21, 19, 42, .92); color: #fff; font-size: 10px; font-weight: 800;
+}
+.gd-avail i { width: 7px; height: 7px; border-radius: 50%; background: #38d39f }
+.gd-avail.off i { background: #f5a623 }
+.gd-rcard-fav {
+  position: absolute; top: 9px; left: 9px; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(21, 19, 42, .92); color: #fff; cursor: pointer;
+}
+.gd-rcard-fav[aria-pressed='true'] { color: #ff6b81 }
+.gd-rcard-rate {
+  position: absolute; bottom: 9px; left: 9px; display: flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 8px; background: rgba(21, 19, 42, .92); font-size: 10px; font-weight: 800; color: #fff;
+}
+.gd-rcard-rate svg { color: var(--gd-gold) }
+.gd-rcard-tag { margin: 14px 0 2px; font-size: 11px; font-weight: 800; color: var(--gd-gold) }
+.gd-rcard h3 { margin: 0 0 6px }
+.gd-rcard-title { padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: start; font-family: var(--gd-font-display); font-size: 19px; line-height: 1.4 }
+.gd-rcard-title:hover { color: var(--gd-gold) }
+.gd-rcard-desc {
+  margin: 0 0 12px; font-size: 12px; line-height: 1.9; color: var(--gd-muted); flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gd-rcard-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px }
+.gd-rcard-chips span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 99px; background: var(--gd-chip); font-size: 11px; font-weight: 800 }
+.gd-rcard-chips svg { color: var(--gd-gold) }
+.gd-rcard-price { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; border: 1px solid #3b3567; border-radius: 12px }
+.gd-rcard-price div { padding: 8px 12px }
+.gd-rcard-price div + div { border-right: 1px dashed #3b3567 }
+.gd-rcard-price small { display: block; font-size: 10px; color: var(--gd-muted) }
+.gd-rcard-price b { font-size: 13px; color: #fff }
+.gd-rcard-price .rent b { color: var(--gd-gold) }
+.gd-rcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.gd-rcard-actions .gd-btn { padding: 10px; font-size: 12px }
+
+/* ───────── التجاوب ───────── */
+@media (max-width: 1000px) {
+  .gd-main, .gd-reviews-grid { grid-template-columns: minmax(0, 1fr) }
+  .gd-main { gap: 28px }
+}
+@media (max-width: 640px) {
+  .gd-page { padding-top: 28px }
+  .gd-card { padding: 16px; border-radius: 24px; margin-bottom: 36px }
+  .gd-meta { grid-template-columns: 1fr }
+  .gd-actions { grid-template-columns: 1fr }
+  .gd-price-row { flex-direction: column; align-items: flex-start; gap: 2px }
+  .gd-sec-head { flex-direction: column }
+  .gd-related-grid { grid-template-columns: 1fr }
+  .gd-thumb { height: 64px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-page * { transition: none !important }
+}

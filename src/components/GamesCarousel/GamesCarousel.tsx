@@ -4,6 +4,7 @@ import './GamesCarousel.css'
 
 export interface GameItem {
   icon: string
+  image?: string
   title: string
   tag: string
   players: string
@@ -17,9 +18,11 @@ export interface GameItem {
 interface Props {
   items: GameItem[]
   autoplayDelay?: number
+  onRent?: (item: GameItem) => void
+  onBuy?: (item: GameItem) => void
 }
 
-export default function GamesCarousel({ items, autoplayDelay = 4000 }: Props) {
+export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onBuy }: Props) {
   const [active, setActive] = useState(0)
   const [favs, setFavs] = useState<Set<number>>(new Set())
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -84,7 +87,10 @@ export default function GamesCarousel({ items, autoplayDelay = 4000 }: Props) {
                 >
                   <Heart size={15} fill={favs.has(i) ? 'currentColor' : 'none'} />
                 </button>
-                <span className="gc-emoji">{item.icon}</span>
+                {item.image
+                  ? <img src={item.image} className="gc-art-img" alt={item.title} />
+                  : <span className="gc-emoji">{item.icon}</span>
+                }
                 <span className="gc-rating"><Star size={11} fill="currentColor" />4.9</span>
               </div>
 
@@ -111,11 +117,17 @@ export default function GamesCarousel({ items, autoplayDelay = 4000 }: Props) {
                 </div>
 
                 <div className="gc-actions">
-                  <button className="gc-btn-primary">
-                    <CalendarClock size={12} />استأجر
-                  </button>
-                  <button className="gc-btn-secondary">
+                  <button
+                    className="gc-btn-secondary"
+                    onClick={(e) => { e.stopPropagation(); onBuy?.(item) }}
+                  >
                     <ShoppingBag size={12} />اشتري
+                  </button>
+                  <button
+                    className="gc-btn-primary"
+                    onClick={(e) => { e.stopPropagation(); onRent?.(item) }}
+                  >
+                    <CalendarClock size={12} />استأجر
                   </button>
                 </div>
               </div>

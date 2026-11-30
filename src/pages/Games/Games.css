@@ -1,0 +1,731 @@
+.games-page {
+  --games-bg: #15132a;
+  --games-panel: #211e3d;
+  --games-card: #211e3b;
+  --games-border: #39335f;
+  --games-gold: #f5b943;
+  --games-muted: #b7b1c9;
+
+  min-height: calc(100vh - 150px);
+  padding: 72px 24px 110px;
+  color: #f7f4ff;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 32%,
+      rgba(80, 57, 91, .16),
+      transparent 55%
+    ),
+    var(--games-bg);
+
+  font-family: inherit;
+}
+
+.games-container {
+  width: min(100%, 1344px);
+  margin: 0 auto;
+}
+
+/* العنوان */
+
+.games-heading {
+  position: relative;
+  min-height: 150px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.games-heading h1 {
+  margin: 0 0 8px;
+  color: #f7f4ff;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+}
+
+.games-heading p {
+  margin: 0;
+  color: var(--games-muted);
+  font-size: 14px;
+}
+
+.games-eyebrow {
+  display: none;
+}
+
+.games-heading-actions {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  gap: 12px;
+}
+
+.games-icon-button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--games-border);
+  border-radius: 12px;
+
+  display: grid;
+  place-items: center;
+
+  color: #f7f4ff;
+  background: var(--games-panel);
+  cursor: pointer;
+}
+
+.games-badge {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--games-gold);
+  color: #15132a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.games-icon-button:hover {
+  color: var(--games-gold);
+  border-color: var(--games-gold);
+}
+
+/* البحث والفلاتر */
+
+.games-filter-panel {
+  padding: 13px;
+
+  border: 1px solid #302b4d;
+  border-radius: 19px;
+
+  background: rgba(35, 31, 63, .9);
+
+  box-shadow: 0 12px 30px rgba(0,0,0,.13);
+}
+
+.games-search {
+  height: 43px;
+  padding: 0 14px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: 1px solid #393451;
+  border-radius: 10px;
+
+  color: #aaa4bd;
+  background: #17152d;
+}
+
+.games-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+
+  color: #f7f4ff;
+  background: transparent;
+
+  font: inherit;
+  font-size: 12px;
+}
+
+.games-search input::placeholder {
+  color: #817b97;
+}
+
+.games-search button {
+  border: 0;
+  color: #aaa4bd;
+  background: transparent;
+  cursor: pointer;
+}
+
+.games-filter-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* قوائم الاختيار Select */
+
+.games-filter-row select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  direction: rtl;
+  text-align: right;
+
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+
+  padding: 0 15px 0 40px;
+
+  border: 1px solid rgba(112, 101, 157, 0.38);
+  border-radius: 12px;
+
+  outline: none;
+
+  color: #eeeaf8;
+  background-color: #19172f;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5b943' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  background-size: 16px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color .2s ease,
+    background-color .2s ease,
+    box-shadow .2s ease;
+}
+
+.games-filter-row select:hover {
+  border-color: rgba(245, 185, 67, 0.65);
+  background-color: #211e3d;
+}
+
+.games-filter-row select:focus {
+  border-color: var(--games-gold);
+  background-color: #211e3d;
+
+  box-shadow:
+    0 0 0 3px rgba(245, 185, 67, 0.12),
+    0 5px 16px rgba(0, 0, 0, 0.12);
+}
+
+.games-filter-row select option {
+  padding: 12px;
+  color: #eeeaf8;
+  background-color: #211e3d;
+
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.games-filter-row select option:checked {
+  color: var(--games-gold);
+  background-color: #30294e;
+}
+
+/* النتائج */
+
+.games-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  margin: 25px 0 15px;
+  color: #d3cede;
+  font-size: 12px;
+}
+
+.games-results-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.games-results-count svg {
+  color: var(--games-gold);
+}
+
+.games-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 8px 12px;
+
+  border: 1px solid #39335f;
+  border-radius: 9px;
+
+  color: #e9e4f3;
+  background: #211e3b;
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.games-reset:hover {
+  border-color: var(--games-gold);
+  color: var(--games-gold);
+}
+
+.games-active-filter {
+  width: fit-content;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin: -4px 0 14px;
+  padding: 6px 10px;
+
+  border-radius: 20px;
+
+  color: var(--games-gold);
+  background: rgba(245,185,67,.12);
+
+  font-size: 11px;
+}
+
+.games-active-filter button {
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+  border: 0;
+
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* شبكة الألعاب */
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px 13px;
+}
+
+.game-product-card {
+  position: relative;            /* ← جديد: مرجع لتغطية الرابط */
+  min-width: 0;
+  overflow: hidden;
+  padding: 7px;
+
+  border: 1px solid #85652c;
+  border-radius: 17px;
+
+  background: var(--games-card);
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.game-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+}
+
+/* ═══ الكرت كله قابل للضغط (رابط ممدّد فوق الكرت) ═══ */
+
+.game-product-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.game-product-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 17px;           /* نفس radius الكرت */
+}
+
+.game-product-link:focus-visible {
+  outline: none;
+}
+
+.game-product-link:focus-visible::after {
+  outline: 2px solid var(--games-gold);
+  outline-offset: -2px;
+}
+
+/* صورة اللعبة */
+
+.game-product-image {
+  position: relative;
+  height: 145px;
+  overflow: hidden;
+
+  border-radius: 10px;
+  background: #f4f1f5;
+}
+
+.game-product-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  padding: 8px;
+}
+
+.game-product-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+
+  padding: 4px 8px;
+  border-radius: 20px;
+
+  color: #fff;
+  background: #34304d;
+
+  font-size: 9px;
+}
+
+.game-favorite {
+  position: absolute;
+  z-index: 2;                    /* ← جديد: فوق الرابط */
+  top: 7px;
+  left: 7px;
+
+  width: 25px;
+  height: 25px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+
+  color: #e9e5f1;
+  background: rgba(35,31,61,.9);
+
+  cursor: pointer;
+}
+
+.game-favorite.is-favorite {
+  color: #ff6b80;
+}
+
+.game-rating {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+
+  display: flex;
+  align-items: center;
+  gap: 3px;
+
+  padding: 4px 6px;
+  border-radius: 20px;
+
+  color: #fff;
+  background: rgba(35,31,61,.92);
+
+  font-size: 9px;
+}
+
+.game-rating svg {
+  color: var(--games-gold);
+}
+
+/* معلومات اللعبة */
+
+.game-product-content {
+  padding: 9px 3px 3px;
+}
+
+.game-product-category {
+  display: block;
+  margin-bottom: 4px;
+
+  color: var(--games-gold);
+  font-size: 10px;
+}
+
+.game-product-content h2 {
+  overflow: hidden;
+
+  margin: 0 0 6px;
+
+  color: #f8f5ff;
+  font-size: 15px;
+  font-weight: 800;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-product-description {
+  min-height: 35px;
+
+  margin: 0 0 9px;
+
+  color: #bcb6ca;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+/* عدد اللاعبين والوقت */
+
+.game-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+
+  margin-bottom: 9px;
+}
+
+.game-product-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  padding: 5px 7px;
+  border-radius: 20px;
+
+  color: #e0d9eb;
+  background: #302b4b;
+
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.game-product-meta svg {
+  color: var(--games-gold);
+}
+
+/* الأسعار */
+
+.game-product-prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  margin-bottom: 9px;
+  padding: 7px 3px;
+
+  border-top: 1px solid #393451;
+  border-bottom: 1px solid #393451;
+}
+
+.game-product-prices > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.game-product-prices > div + div {
+  border-right: 1px solid #393451;
+}
+
+.game-product-prices small {
+  color: #aaa3bd;
+  font-size: 9px;
+}
+
+.game-product-prices b {
+  color: #f6f1ff;
+  font-size: 11px;
+}
+
+.game-product-prices .rent-price {
+  color: var(--games-gold);
+}
+
+/* الأزرار */
+
+.game-product-actions {
+  position: relative;            /* ← جديد: فوق الرابط */
+  z-index: 2;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.game-product-actions button {
+  min-height: 34px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  border-radius: 9px;
+
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.game-rent-button {
+  border: 1px solid #393451;
+  color: #f4efff;
+  background: #17152d;
+}
+
+.game-buy-button {
+  border: 1px solid var(--games-gold);
+  color: #21182a;
+  background: var(--games-gold);
+}
+
+.game-product-actions button:hover {
+  filter: brightness(1.08);
+}
+
+/* لا توجد نتائج */
+
+.games-empty {
+  padding: 65px 20px;
+  text-align: center;
+  color: var(--games-muted);
+}
+
+.games-empty svg {
+  color: var(--games-gold);
+}
+
+.games-empty h2 {
+  margin: 12px 0 5px;
+  color: #fff;
+  font-size: 20px;
+}
+
+.games-empty p {
+  font-size: 13px;
+}
+
+.games-empty button {
+  margin-top: 10px;
+  padding: 10px 18px;
+
+  border: 0;
+  border-radius: 9px;
+
+  color: #21182a;
+  background: var(--games-gold);
+
+  font: inherit;
+  cursor: pointer;
+}
+
+/* التابلت */
+
+@media (max-width: 1050px) {
+  .games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .games-filter-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* الموبايل */
+
+@media (max-width: 700px) {
+  .games-page {
+    padding: 45px 15px 70px;
+  }
+
+  .games-heading {
+    min-height: 120px;
+    margin-bottom: 18px;
+  }
+
+  .games-heading-actions {
+    top: 0;
+    transform: none;
+  }
+
+  .games-heading h1 {
+    font-size: 29px;
+  }
+
+  .games-heading p {
+    font-size: 12px;
+  }
+
+  .games-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .games-filter-row select {
+    height: 43px;
+    padding-right: 11px;
+    padding-left: 34px;
+
+    background-position: left 10px center;
+    background-size: 14px;
+
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 9px;
+  }
+
+  .game-product-image {
+    height: 125px;
+  }
+
+  .game-product-content h2 {
+    font-size: 13px;
+  }
+
+  .game-product-description {
+    font-size: 9px;
+  }
+
+  .game-product-meta span {
+    font-size: 8px;
+    padding: 4px 5px;
+  }
+
+  .game-product-actions button {
+    font-size: 9px;
+  }
+}
+
+/* الشاشات الصغيرة جداً */
+
+@media (max-width: 390px) {
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .game-product-image {
+    height: 175px;
+  }
+}
+
+/* تقليل الحركة عند الحاجة */
+
+@media (prefers-reduced-motion: reduce) {
+  .game-product-card,
+  .games-filter-row select {
+    transition: none;
+  }
+}
