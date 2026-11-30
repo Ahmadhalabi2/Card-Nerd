@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { usePreferences } from '../../context/PreferencesContext'
 import './TestimonialsCarousel.css'
 
 interface Testimonial {
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function TestimonialsCarousel({ items, autoplayDelay = 3800 }: Props) {
+  const { t } = usePreferences()
   const [active, setActive] = useState(0)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const count = items.length
@@ -46,7 +48,7 @@ export default function TestimonialsCarousel({ items, autoplayDelay = 3800 }: Pr
 
   return (
     <div className="tc-root">
-      <div className="tc-stage" aria-label="شهادات العملاء">
+      <div className="tc-stage" aria-label={t('شهادات العملاء', 'Customer testimonials')}>
         {items.map((item, i) => {
           const slot = getSlot(i)
           const abs = Math.abs(slot)
@@ -79,7 +81,7 @@ export default function TestimonialsCarousel({ items, autoplayDelay = 3800 }: Pr
 
               {/* bottom */}
               <div className="tc-bottom">
-                <small className="tc-role-label">تجربة لاعب</small>
+                <small className="tc-role-label">{t('تجربة لاعب', 'Player review')}</small>
                 {isActive && (
                   <span className="tc-game-badge">
                     <span className="tc-badge-dot">◆</span>
@@ -93,8 +95,8 @@ export default function TestimonialsCarousel({ items, autoplayDelay = 3800 }: Pr
       </div>
 
       {/* prev / next invisible hit areas on the sides */}
-      <button className="tc-nav tc-nav--prev" onClick={() => goTo(active - 1)} aria-label="الرأي السابق" />
-      <button className="tc-nav tc-nav--next" onClick={() => goTo(active + 1)} aria-label="الرأي التالي" />
+      <button className="tc-nav tc-nav--prev" onClick={() => goTo(active - 1)} aria-label={t('الرأي السابق', 'Previous review')} />
+      <button className="tc-nav tc-nav--next" onClick={() => goTo(active + 1)} aria-label={t('الرأي التالي', 'Next review')} />
 
       {/* dots */}
       <div className="tc-dots" role="tablist">
@@ -105,7 +107,7 @@ export default function TestimonialsCarousel({ items, autoplayDelay = 3800 }: Pr
             onClick={() => goTo(i)}
             role="tab"
             aria-selected={i === active}
-            aria-label={`رأي ${i + 1}`}
+            aria-label={t(`رأي ${i + 1}`, `Review ${i + 1}`)}
           />
         ))}
       </div>

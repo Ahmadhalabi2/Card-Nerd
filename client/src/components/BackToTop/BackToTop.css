@@ -1,0 +1,116 @@
+/* ═══════════════ زر الرجوع لأعلى ═══════════════
+   بالزاوية السفلية من جهة نهاية السطر (يسار بالعربي)،
+   بعيد عن التنبيهات (toasts) اللي بجهة البداية. */
+
+.back-to-top {
+  position: fixed;
+  z-index: calc(var(--z-header) - 1);
+  inset-block-end: var(--space-6);
+  inset-inline-end: var(--space-6);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.9);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    visibility 0s linear var(--dur),
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    visibility 0s,
+    background-color var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.back-to-top:hover {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--shadow-gold);
+}
+
+.back-to-top:active {
+  transform: scale(0.94);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* حلقة التقدّم: هي نفسها إطار الزر، فوق الحافة تماماً */
+.back-to-top-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.back-to-top-track,
+.back-to-top-progress {
+  fill: none;
+  stroke-width: 3;
+}
+
+.back-to-top-track {
+  stroke: var(--border-strong);
+}
+
+.back-to-top-progress {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.back-to-top:hover .back-to-top-progress {
+  stroke: var(--gold-dark);
+}
+
+.back-to-top-icon {
+  position: relative;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.back-to-top:hover .back-to-top-icon {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 560px) {
+  .back-to-top {
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top.is-visible {
+    transform: none;
+  }
+}

@@ -1,0 +1,287 @@
+/* ═══════════════════ Skeleton loading ═══════════════════ */
+
+.sk {
+  display: block;
+  flex-shrink: 0;
+  border-radius: var(--r-xs);
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-shine) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+/* RTL: اللمعة بتمشي من اليمين لليسار متل اتجاه القراءة */
+@keyframes sk-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.sk-text {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.sk-row--fill > * {
+  flex: 1;
+}
+
+.sk-row--between {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+/* ── بطاقة عامة ── */
+
+.sk-card,
+.sk-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.sk-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1);
+}
+
+.sk-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.sk-media--wide {
+  aspect-ratio: 16 / 9;
+}
+
+.sk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.sk-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+/* ── شبكات ── */
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-5);
+}
+
+.sk-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.sk-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.sk-stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.sk-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ── الكاروسيل (الرئيسية) ── */
+
+.sk-carousel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  overflow: hidden;
+}
+
+.sk-carousel-center {
+  width: 290px;
+  flex-shrink: 0;
+}
+
+.sk-carousel-side {
+  width: 250px;
+  flex-shrink: 0;
+  opacity: 0.55;
+  transform: scale(0.88);
+}
+
+.sk-carousel-side--far {
+  opacity: 0.3;
+  transform: scale(0.76);
+}
+
+.sk-type-card {
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+}
+
+/* ── جدول ── */
+
+.sk-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-table-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--divider);
+}
+
+.sk-table-row--head {
+  padding-block: var(--space-3);
+}
+
+/* ── قائمة ── */
+
+.sk-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sk-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+.sk-list-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── تفاصيل لعبة ── */
+
+.sk-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sk-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sk-detail-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.sk-detail-gallery,
+.sk-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sk-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.sk-steps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-1);
+}
+
+@media (max-width: 1024px) {
+  .sk-carousel-side--far {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .sk-split,
+  .sk-detail-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-carousel-side {
+    display: none;
+  }
+
+  .sk-carousel-center {
+    width: min(300px, 86vw);
+  }
+
+  .sk-panel {
+    padding: var(--space-4);
+  }
+
+  .sk-grid--wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

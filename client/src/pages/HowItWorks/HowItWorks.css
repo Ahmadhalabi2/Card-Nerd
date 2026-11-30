@@ -1,0 +1,652 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   كيف تشتغل؟ — How it works
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.hiw {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: var(--section-y);
+  overflow-x: clip;
+}
+
+.hiw::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 720px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 45% at 50% 30%, rgb(var(--purple-rgb) / 0.26), transparent 70%),
+    radial-gradient(ellipse 25% 30% at 12% 20%, rgb(var(--gold-rgb) / 0.08), transparent 70%),
+    radial-gradient(ellipse 25% 30% at 88% 40%, rgb(var(--pink-rgb) / 0.08), transparent 70%);
+}
+
+.hiw a:not([class]) {
+  color: var(--accent-text);
+  font-weight: var(--fw-heavy);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--gold-rgb) / 0.4);
+  text-underline-offset: 3px;
+}
+
+/* ───────── HERO ───────── */
+.hiw-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-16) var(--space-10);
+  text-align: center;
+}
+
+.hiw-eyebrow,
+.hiw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgb(var(--gold-rgb) / 0.35);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+}
+
+.hiw-hero h1 {
+  margin: var(--space-4) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-display);
+  line-height: 1.05;
+  color: var(--heading);
+}
+
+.hiw-hero > p {
+  max-width: 560px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+}
+
+.hiw-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.hiw-hero-actions .primary-btn,
+.hiw-hero-actions .ghost-btn {
+  min-height: 50px;
+  padding-inline: var(--space-6);
+}
+
+.hiw-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(760px, 100%);
+  margin: var(--space-12) 0 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: rgb(var(--surface-rgb) / 0.7);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+.hiw-facts li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: start;
+}
+
+.hiw-facts li + li {
+  border-inline-start: 1px solid var(--divider);
+}
+
+.hiw-facts svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--accent-text);
+}
+
+.hiw-facts span {
+  display: flex;
+  flex-direction: column;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.hiw-facts b {
+  color: var(--heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+}
+
+/* ───────── أقسام مشتركة ───────── */
+.hiw-section {
+  padding-top: var(--section-y);
+}
+
+.hiw-heading {
+  max-width: 640px;
+  margin: 0 auto var(--space-10);
+  text-align: center;
+}
+
+.hiw-heading h2 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
+  color: var(--heading);
+}
+
+.hiw-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ───────── إيجار / شراء ───────── */
+.hiw-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.hiw-mode {
+  --tone: var(--gold);
+  --tone-rgb: var(--gold-rgb);
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgb(var(--tone-rgb) / 0.14), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.hiw-mode--buy {
+  --tone: var(--orange);
+  --tone-rgb: var(--orange-rgb);
+}
+
+.hiw-mode:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--tone-rgb) / 0.55);
+  box-shadow: var(--shadow-md);
+}
+
+.hiw-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: var(--space-5);
+  border-radius: var(--r-lg);
+  background: rgb(var(--tone-rgb) / 0.16);
+  border: 1px solid rgb(var(--tone-rgb) / 0.35);
+  color: var(--tone);
+}
+
+.hiw-mode-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.hiw-mode h3 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-display);
+  color: var(--heading);
+}
+
+.hiw-mode-lead {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+}
+
+.hiw-mode ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hiw-mode li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+}
+
+.hiw-mode li svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+/* ───────── الرحلة (تايملاين) ───────── */
+.hiw-journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.hiw-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.hiw-step:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--gold-rgb) / 0.45);
+}
+
+.hiw-step-marker {
+  position: relative;
+  width: fit-content;
+}
+
+.hiw-step-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-text);
+  transform: rotate(-5deg);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.hiw-step-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.hiw-step:hover .hiw-step-icon {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+  transform: rotate(0);
+}
+
+.hiw-step-num {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -10px;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+  border-radius: var(--r-pill);
+  background: var(--orange);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-black);
+}
+
+.hiw-step h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.hiw-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+/* ───────── حالات الطلب ───────── */
+.hiw-status {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* خط يوصل المراحل ببعض (من نص أول نقطة لنص آخر وحدة) */
+.hiw-status::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  inset-inline: calc(100% / 12);
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--progress-gradient);
+  opacity: 0.75;
+}
+
+.hiw-status-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hiw-status-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: var(--space-3);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  color: var(--accent-text);
+  font-weight: var(--fw-black);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.hiw-status-item:last-child .hiw-status-dot {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: 0 0 0 1px var(--gold), var(--shadow-gold);
+}
+
+.hiw-status-item:hover .hiw-status-dot {
+  transform: scale(1.1);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.hiw-status-item b {
+  margin-bottom: var(--space-1);
+  color: var(--heading);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+}
+
+.hiw-status-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+}
+
+/* ───────── المقاهي ───────── */
+.hiw-cafes {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: 1px solid rgb(var(--gold-rgb) / 0.3);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(80% 120% at 0% 50%, rgb(var(--gold-rgb) / 0.12), transparent 60%),
+    linear-gradient(135deg, rgb(var(--purple-rgb) / 0.22), rgb(var(--purple-rgb) / 0.06));
+  box-shadow: var(--shadow-md);
+}
+
+.hiw-cafes-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-lg);
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--shadow-gold);
+}
+
+.hiw-cafes-icon svg {
+  width: 38px;
+  height: 38px;
+}
+
+.hiw-cafes h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  color: var(--heading);
+}
+
+.hiw-cafes p {
+  margin: 0;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.hiw-cafes .primary-btn {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+/* ───────── الأسئلة الشائعة ───────── */
+.hiw-faq {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.hiw-faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.hiw-faq-item[open] {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  box-shadow: var(--shadow-sm);
+}
+
+.hiw-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  color: var(--heading);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+
+.hiw-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.hiw-faq-item summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hiw-faq-caret {
+  flex: none;
+  color: var(--accent-text);
+  transition: transform var(--dur) var(--ease);
+}
+
+.hiw-faq-item[open] .hiw-faq-caret {
+  transform: rotate(180deg);
+}
+
+.hiw-faq-answer {
+  padding: 0 var(--space-6) var(--space-5);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.hiw-faq-answer b {
+  color: var(--accent-text);
+}
+
+/* ───────── CTA ───────── */
+.hiw-cta {
+  margin-top: var(--section-y);
+  padding: var(--space-12) var(--space-6);
+  border-radius: var(--r-xl);
+  text-align: center;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 50%, rgb(var(--pink-rgb) / 0.16), transparent 75%),
+    rgb(var(--surface-rgb) / 0.6);
+  border: 1px solid var(--border);
+}
+
+.hiw-cta h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-display);
+  color: var(--heading);
+}
+
+.hiw-cta p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hiw-cta .hiw-hero-actions {
+  margin-top: var(--space-6);
+}
+
+/* ═══════════════════ Responsive ═══════════════════ */
+@media (max-width: 1024px) {
+  .hiw-journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* المراحل الست بشبكة 3×2 بدل خط واحد */
+  .hiw-status {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--space-8);
+  }
+
+  .hiw-status::before {
+    display: none;
+  }
+
+  .hiw-cafes {
+    grid-template-columns: auto 1fr;
+  }
+
+  .hiw-cafes .primary-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 720px) {
+  .hiw-hero {
+    padding-top: var(--space-10);
+  }
+
+  .hiw-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hiw-facts li {
+    justify-content: flex-start;
+  }
+
+  .hiw-facts li + li {
+    border-inline-start: 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  .hiw-modes,
+  .hiw-journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hiw-mode {
+    padding: var(--space-6);
+  }
+
+  .hiw-status {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hiw-cafes {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding: var(--space-6);
+  }
+
+  .hiw-cafes .primary-btn {
+    width: 100%;
+  }
+
+  .hiw-faq-item summary {
+    padding: var(--space-4);
+  }
+
+  .hiw-faq-answer {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .hiw-hero-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hiw-mode,
+  .hiw-step,
+  .hiw-step-icon,
+  .hiw-status-dot,
+  .hiw-faq-caret {
+    transition: none;
+  }
+
+  .hiw-mode:hover,
+  .hiw-step:hover,
+  .hiw-status-item:hover .hiw-status-dot {
+    transform: none;
+  }
+}

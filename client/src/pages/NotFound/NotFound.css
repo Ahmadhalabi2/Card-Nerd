@@ -1,0 +1,231 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   صفحة 404 — NotFound
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.nf-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100vh - 160px);
+  min-height: calc(100svh - 160px);
+  display: grid;
+  place-items: center;
+  padding-block: var(--section-y);
+}
+
+/* إضاءة خلف المحتوى */
+.nf-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 45% at 50% 40%, rgb(var(--purple-rgb) / 0.28), transparent 70%),
+    radial-gradient(ellipse 25% 30% at 50% 30%, rgb(var(--gold-rgb) / 0.1), transparent 70%);
+}
+
+.nf-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 620px;
+  text-align: center;
+}
+
+/* ── 4 🎲 4 ── */
+.nf-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5vw, 14px);
+  margin-bottom: var(--space-6);
+  font-family: var(--font-display);
+  font-size: clamp(96px, 18vw, 168px);
+  font-weight: var(--fw-display);
+  line-height: 0.9;
+  color: var(--heading);
+  /* ظل صلب مزاح لتحت: إحساس قطعة لعبة، بدل التوهّج الضبابي */
+  text-shadow: 0 6px 0 rgb(var(--purple-rgb) / 0.45);
+}
+
+.nf-code-dice {
+  /* نرد مرسوم بالـ CSS: نضيف بأي حجم وظله ما بينقص */
+  position: relative;
+  flex: none;
+  width: 0.58em;
+  aspect-ratio: 1;
+  margin-inline: 0.04em;
+  border-radius: 22%;
+  background: linear-gradient(145deg, #ff9a3c 0%, var(--orange) 55%, #e8620c 100%);
+  box-shadow:
+    inset 0 -0.035em 0 rgb(0 0 0 / 0.16),
+    inset 0 0.03em 0 rgb(255 255 255 / 0.35),
+    0 0.05em 0 rgb(var(--purple-rgb) / 0.35),
+    0 0.12em 0.22em -0.04em rgb(var(--orange-rgb) / 0.45);
+  animation: nf-roll 4.8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+/* النقاط الثلاث على القطر */
+.nf-code-dice i {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0.012em 0.02em rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.nf-code-dice i:nth-child(1) {
+  top: 26%;
+  left: 26%;
+}
+
+.nf-code-dice i:nth-child(2) {
+  top: 50%;
+  left: 50%;
+}
+
+.nf-code-dice i:nth-child(3) {
+  top: 74%;
+  left: 74%;
+}
+
+@keyframes nf-roll {
+  0%,
+  62%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  72% {
+    transform: translateY(-22%) rotate(200deg);
+  }
+
+  82% {
+    transform: translateY(0) rotate(360deg);
+  }
+
+  88% {
+    transform: translateY(-6%) rotate(360deg);
+  }
+}
+
+.nf-eyebrow {
+  margin-bottom: var(--space-4);
+}
+
+.nf-content h1 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
+  color: var(--heading);
+}
+
+.nf-content p {
+  max-width: 480px;
+  margin: 0 0 var(--space-8);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+  color: var(--muted);
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.nf-actions .primary-btn,
+.nf-actions .ghost-btn {
+  min-height: 48px;
+  padding-inline: var(--space-6);
+}
+
+/* ── ديكور عائم ── */
+.nf-decor {
+  position: absolute;
+  z-index: -1;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: calc(var(--decor-opacity) * 0.5);
+  animation: nf-float 7s ease-in-out infinite;
+}
+
+.nf-card-1 {
+  top: 14%;
+  right: 8%;
+  width: 120px;
+  --r: 14deg;
+}
+
+.nf-card-2 {
+  bottom: 12%;
+  left: 7%;
+  width: 130px;
+  --r: -16deg;
+  animation-delay: 1.4s;
+}
+
+.nf-dice-sm {
+  top: 20%;
+  left: 14%;
+  width: 46px;
+  --r: -10deg;
+  animation-delay: 0.7s;
+}
+
+@keyframes nf-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+
+  50% {
+    transform: translateY(-14px) rotate(var(--r, 0deg));
+  }
+}
+
+@media (max-width: 768px) {
+  .nf-card-1 {
+    top: 6%;
+    right: -30px;
+    width: 86px;
+  }
+
+  .nf-card-2 {
+    bottom: 4%;
+    left: -36px;
+    width: 92px;
+  }
+
+  .nf-dice-sm {
+    display: none;
+  }
+
+  .nf-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .nf-actions .primary-btn,
+  .nf-actions .ghost-btn {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-code-dice,
+  .nf-decor {
+    animation: none;
+  }
+
+  .nf-decor {
+    transform: rotate(var(--r, 0deg));
+  }
+}

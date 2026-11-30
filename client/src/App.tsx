@@ -1,58 +1,125 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Suspense, lazy, useEffect, type ComponentType } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar/Navbar'
 import Footer from './components/Footer/Footer'
+import BackToTop from './components/BackToTop/BackToTop'
+import PageLoader from './components/PageLoader/PageLoader'
+import { RequireAuth } from './components/ui/ui'
 
+// الرئيسية بتنحمّل مع الحزمة الرئيسية (شاشة الإقلاع بتغطي تحميلها)
 import Home from './pages/Home/Home'
-import Games from './pages/Games/Games'
-import GameDetailsPage from './pages/GameDetails/GameDetailsPage'
-import SimplePage from './pages/SimplePage/SimplePage'
+
+/** دوال تحميل الصفحات، منحمّلها بالخلفية بعد ما يفتح الموقع ليصير التنقل فوري */
+const pageLoaders: Array<() => Promise<unknown>> = []
+
+/**
+ * باقي الصفحات بتنحمّل عند الطلب (كل صفحة بملف لحالها).
+ * ما في أي تأخير مصطنع: الصفحة بتظهر أول ما توصل، و PageLoader بيبيّن بس إذا طوّلت.
+ */
+function page<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  pageLoaders.push(load)
+  return lazy(load)
+}
+
+/** بعد ما يرتاح المتصفح، منحمّل ملفات الصفحات بالخلفية واحد ورا التاني */
+function usePrefetchPages() {
+  useEffect(() => {
+    const idle: (cb: () => void) => number =
+      window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 1500))
+    let cancelled = false
+    let i = 0
+    const next = () => {
+      if (cancelled || i >= pageLoaders.length) return
+      pageLoaders[i++]().catch(() => {}).finally(() => idle(next))
+    }
+    const start = window.setTimeout(() => idle(next), 2000)
+    return () => {
+      cancelled = true
+      window.clearTimeout(start)
+    }
+  }, [])
+}
+
+const Games = page(() => import('./pages/Games/Games'))
+const Cafes = page(() => import('./pages/Cafes/Cafes'))
+
+const GameDetailsPage = page(() => import('./pages/GameDetails/GameDetailsPage'))
+const CafeDetails = page(() => import('./pages/Cafes/CafeDetails'))
+const Cart = page(() => import('./pages/Cart/Cart'))
+const Login = page(() => import('./pages/Auth/Login'))
+const Register = page(() => import('./pages/Auth/Register'))
+const VerifyOtp = page(() => import('./pages/Auth/VerifyOtp'))
+const Account = page(() => import('./pages/Account/Account'))
+const Orders = page(() => import('./pages/Orders/Orders'))
+const OrderDetails = page(() => import('./pages/Orders/OrderDetails'))
+const AdminOrders = page(() => import('./pages/Admin/AdminOrders'))
+const AdminOrderDetails = page(() => import('./pages/Admin/AdminOrderDetails'))
+const AdminCategories = page(() => import('./pages/Admin/AdminCategories'))
+const AdminDashboard = page(() => import('./pages/Admin/AdminDashboard'))
+const AdminGames = page(() => import('./pages/Admin/AdminGames'))
+const AdminGameEdit = page(() => import('./pages/Admin/AdminGameEdit'))
+const Quiz = page(() => import('./pages/Quiz/Quiz'))
+const HowItWorks = page(() => import('./pages/HowItWorks/HowItWorks'))
+const RentalPolicy = page(() => import('./pages/RentalPolicy/RentalPolicy'))
+const NotFound = page(() => import('./pages/NotFound/NotFound'))
+
+/** يرجع لأعلى الصفحة عند تغيير المسار (بدون الـ hash) */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    // فوري: الـ smooth scroll العام كان يخلّي كل تنقّل يمرّر الصفحة لفوق ببطء
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+  return null
+}
 
 export default function App() {
+  usePrefetchPages()
+
   return (
     <>
+      <ScrollToTop />
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-        <Route path="/games" element={<Games />} />
-        <Route path="/games/:id" element={<GameDetailsPage />} />
+          <Route path="/games" element={<Games />} />
+          <Route path="/games/:id" element={<GameDetailsPage />} />
 
-        <Route
-          path="/cafes"
-          element={
-            <SimplePage
-              title="المقاهي"
-              description="أماكن مناسبة لتجربة لعب مختلفة مع الأصدقاء."
-            />
-          }
-        />
+          <Route path="/cafes" element={<Cafes />} />
+          <Route path="/cafes/:id" element={<CafeDetails />} />
 
-        <Route
-          path="/stores"
-          element={
-            <SimplePage
-              title="المتاجر"
-              description="تعرّف على متاجر الألعاب والمنتجات المميزة."
-            />
-          }
-        />
+          <Route path="/cart" element={<Cart />} />
+        <Route path="/quiz" element={<Quiz />} />
+        <Route path="/about" element={<HowItWorks />} />
+        <Route path="/rental-policy" element={<RentalPolicy />} />
 
-        <Route
-          path="/about"
-          element={
-            <SimplePage
-              title="عن لَمّة"
-              description="منصة تجمع محبي الألعاب واللحظات الحلوة."
-            />
-          }
-        />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify" element={<VerifyOtp />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+          <Route path="/orders" element={<RequireAuth><Orders /></RequireAuth>} />
+          <Route path="/orders/:id" element={<RequireAuth><OrderDetails /></RequireAuth>} />
+
+          <Route path="/admin" element={<RequireAuth admin><AdminDashboard /></RequireAuth>} />
+          <Route path="/admin/orders" element={<RequireAuth admin><AdminOrders /></RequireAuth>} />
+          <Route path="/admin/orders/:id" element={<RequireAuth admin><AdminOrderDetails /></RequireAuth>} />
+          <Route path="/admin/categories" element={<RequireAuth admin><AdminCategories /></RequireAuth>} />
+        <Route path="/admin/games" element={<RequireAuth admin><AdminGames /></RequireAuth>} />
+        <Route path="/admin/games/:id" element={<RequireAuth admin><AdminGameEdit /></RequireAuth>} />
+
+          {/* أي مسار مش معرّف (متل /stores القديمة) بيوصل للـ 404 تلقائياً.
+              لما تنبني صفحة، ضيف الـ Route تبعها هون قبل الـ "*". */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
 
       <Footer />
+      <BackToTop />
     </>
   )
 }

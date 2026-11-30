@@ -1,0 +1,109 @@
+/* ═══════════════ قطع لعب عائمة بعمق ═══════════════
+   --depth: 0 قريبة → 1 بعيدة. منه بينحسب: الحجم، الغباش، الشفافية، سرعة الطفو، وقوة البارالاكس. */
+
+.fp-layer {
+  --px: 0;
+  --py: 0;
+  --scale: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fp-piece {
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  width: calc(var(--size) * var(--scale) * (1 - var(--depth) * 0.25));
+  /* بارالاكس: القريبة بتتحرك أكتر (عكس اتجاه الماوس) */
+  transform:
+    translate(-50%, -50%)
+    translate(
+      calc(var(--px) * (1 - var(--depth)) * -26px),
+      calc(var(--py) * (1 - var(--depth)) * -20px)
+    )
+    rotate(var(--rot));
+  opacity: calc(var(--decor-opacity, 1) * (1 - var(--depth) * 0.45));
+  filter: blur(calc(var(--depth) * var(--depth) * 3.5px));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[dir='rtl'] .fp-piece {
+  transform:
+    translate(50%, -50%)
+    translate(
+      calc(var(--px) * (1 - var(--depth)) * -26px),
+      calc(var(--py) * (1 - var(--depth)) * -20px)
+    )
+    rotate(var(--rot));
+}
+
+.fp-piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  /* ظل ناعم بلون الهوية بيعطي إحساس إنها طايرة فوق الصفحة */
+  filter: drop-shadow(0 calc(18px * (1 - var(--depth))) calc(22px * (1 - var(--depth))) rgb(var(--purple-rgb) / 0.35));
+  animation: fp-float calc(6s + var(--depth) * 4s) ease-in-out infinite;
+  animation-delay: calc(var(--delay) * -1);
+  /* طبقة GPU لحالها: الطفو بيصير على كرت الشاشة بدون إعادة رسم الصفحة */
+  will-change: transform;
+}
+
+/* القسم برّا الشاشة: منوقف الطفو ومنشيل طبقة الـ GPU */
+.fp-layer.is-offscreen .fp-piece img {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+@keyframes fp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+/* أصغر على الشاشات الأصغر */
+@media (max-width: 1200px) {
+  .fp-layer {
+    --scale: 0.85;
+  }
+}
+
+@media (max-width: 860px) {
+  .fp-layer {
+    --scale: 0.68;
+  }
+}
+
+@media (max-width: 640px) {
+  .fp-layer {
+    --scale: 0.5;
+  }
+
+  .fp-piece {
+    inset-inline-start: var(--mx, var(--x));
+    top: var(--my, var(--y));
+  }
+
+  .fp-piece.is-desktop-only {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-piece {
+    transition: none;
+  }
+
+  .fp-piece img {
+    animation: none;
+  }
+}

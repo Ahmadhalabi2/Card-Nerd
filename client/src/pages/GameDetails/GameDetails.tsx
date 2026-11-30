@@ -1,9 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
-import {
-  ArrowLeft, ArrowRight, Cake, CalendarCheck, Clock3, FileText, Gauge, Heart,
-  MessageCircle, Pencil, PlayCircle, Send, ShoppingBag, Sparkles, Star, Truck, Users,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Cake, CalendarCheck, Clock, FileText, Gauge, Heart, ChatCircle, PencilSimple, PlayCircle, PaperPlaneTilt, Sparkle, Star, Tote, Truck, Users } from '@phosphor-icons/react'
 import './GameDetails.css'
+import { usePreferences } from '../../context/PreferencesContext'
 
 /* ───────────────────────── Types ───────────────────────── */
 
@@ -16,7 +14,7 @@ export interface GameDetailsData {
   id: string
   title: string
   category: string
-  rating: number                 // 0..5
+  rating: number                 // 0..5 (0 = لا يوجد تقييم بعد، بيختفي)
   description: string
   players: string                // مثال: "5-10 لاعبين"
   duration: string               // مثال: "30 دقيقة"
@@ -28,7 +26,7 @@ export interface GameDetailsData {
   videoLength?: string           // مثال: "02:50"
   buyPrice: number
   rentPricePerDay: number
-  rentMaxDays: number
+  rentMaxDays?: number
   deliveryNote?: string
   available: boolean
   images: GameImage[]            // أول صورة = الصورة الرئيسية
@@ -67,9 +65,7 @@ export interface GameDetailsProps {
   reviews: GameReview[]
   related?: RelatedGame[]
   favoriteIds?: readonly string[]
-  cartCount?: number
   onBack?: () => void
-  onOpenCart?: () => void
   onToggleFavorite?: (gameId: string) => void
   onBuy?: (gameId: string) => void
   onRent?: (gameId: string) => void
@@ -77,6 +73,8 @@ export interface GameDetailsProps {
   onBrowseAll?: () => void
   /** ارمِ خطأ (throw) إذا فشل الإرسال ليظهر للمستخدم */
   onSubmitReview?: (draft: ReviewDraft) => void | Promise<void>
+  /** رسالة بدل نموذج التعليق لما onSubmitReview مش ممرّر */
+  reviewsNotice?: string
 }
 
 /* ───────────────────────── Helpers ───────────────────────── */
@@ -84,11 +82,12 @@ export interface GameDetailsProps {
 const formatPrice = (n: number) => n.toLocaleString('en-US')
 
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  const { t } = usePreferences()
   const full = Math.round(value)
   return (
-    <span className="gd-stars" role="img" aria-label={`التقييم ${value} من 5`}>
+    <span className="gd-stars" role="img" aria-label={t(`التقييم ${value} من 5`, `Rated ${value} out of 5`)}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <Star key={i} size={size} className={i < full ? 'on' : 'off'} fill="currentColor" aria-hidden="true" />
+        <Star key={i} size={size} className={i < full ? 'on' : 'off'} weight="fill" aria-hidden="true" />
       ))}
     </span>
   )
@@ -106,26 +105,29 @@ interface RelatedCardProps {
 }
 
 function RelatedCard({ game, isFavorite, onToggleFavorite, onBuy, onRent, onOpen }: RelatedCardProps) {
+  const { t } = usePreferences()
   return (
     <article className="gd-rcard">
       <div className="gd-rcard-pic">
         <img src={game.image} alt="" loading="lazy" decoding="async" width={272} height={137} />
         <span className={`gd-avail ${game.available ? '' : 'off'}`}>
           <i aria-hidden="true" />
-          {game.available ? 'متاحة' : 'مؤجّرة'}
+          {game.available ? t('متاحة', 'Available') : t('مؤجّرة', 'Rented out')}
         </span>
         <button
           type="button"
           className="gd-rcard-fav"
-          aria-label={`إضافة ${game.title} للمفضلة`}
+          aria-label={t(`إضافة ${game.title} للمفضلة`, `Add ${game.title} to favorites`)}
           aria-pressed={isFavorite}
           onClick={() => onToggleFavorite?.(game.id)}
         >
-          <Heart size={13} fill={isFavorite ? 'currentColor' : 'none'} />
+          <Heart size={13} weight={isFavorite ? 'fill' : 'bold'} />
         </button>
-        <span className="gd-rcard-rate">
-          {game.rating} <Star size={11} fill="currentColor" aria-hidden="true" />
-        </span>
+        {game.rating > 0 && (
+          <span className="gd-rcard-rate">
+            {game.rating} <Star size={11} weight="fill" aria-hidden="true" />
+          </span>
+        )}
       </div>
 
       <p className="gd-rcard-tag">{game.category}</p>
@@ -137,27 +139,27 @@ function RelatedCard({ game, isFavorite, onToggleFavorite, onBuy, onRent, onOpen
       <p className="gd-rcard-desc">{game.description}</p>
 
       <div className="gd-rcard-chips">
-        <span><Clock3 size={12} aria-hidden="true" /> {game.duration}</span>
+        <span><Clock size={12} aria-hidden="true" /> {game.duration}</span>
         <span><Users size={12} aria-hidden="true" /> {game.players}</span>
       </div>
 
       <div className="gd-rcard-price">
         <div className="rent">
-          <small>استئجار من</small>
-          <b>{formatPrice(game.rentPricePerDay)} ل.س /يوم</b>
+          <small>{t('استئجار من', 'Rent from')}</small>
+          <b>{formatPrice(game.rentPricePerDay)} {t('ل.س /يوم', 'SYP/day')}</b>
         </div>
         <div>
-          <small>شراء بـ</small>
-          <b>{formatPrice(game.buyPrice)} ل.س</b>
+          <small>{t('شراء بـ', 'Buy for')}</small>
+          <b>{formatPrice(game.buyPrice)} {t('ل.س', 'SYP')}</b>
         </div>
       </div>
 
       <div className="gd-rcard-actions">
         <button type="button" className="gd-btn gd-btn--gold" disabled={!game.available} onClick={() => onRent?.(game.id)}>
-          <CalendarCheck size={13} aria-hidden="true" /> استأجر
+          <CalendarCheck size={13} aria-hidden="true" /> {t('استأجر', 'Rent')}
         </button>
         <button type="button" className="gd-btn gd-btn--dark" onClick={() => onBuy?.(game.id)}>
-          <ShoppingBag size={13} aria-hidden="true" /> اشتري
+          <Tote size={13} aria-hidden="true" /> {t('اشتري', 'Buy')}
         </button>
       </div>
     </article>
@@ -171,16 +173,16 @@ export default function GameDetails({
   reviews,
   related = [],
   favoriteIds = [],
-  cartCount = 0,
   onBack,
-  onOpenCart,
   onToggleFavorite,
   onBuy,
   onRent,
   onOpenGame,
   onBrowseAll,
   onSubmitReview,
+  reviewsNotice,
 }: GameDetailsProps) {
+  const { t } = usePreferences()
   const uid = useId()
   const [activeImage, setActiveImage] = useState(0)
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
@@ -198,8 +200,8 @@ export default function GameDetails({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const next: typeof errors = {}
-    if (author.trim().length < 2) next.author = 'اكتب اسمك (حرفين على الأقل).'
-    if (text.trim().length < 5) next.text = 'اكتب تعليقاً من 5 أحرف على الأقل.'
+    if (author.trim().length < 2) next.author = t('اكتب اسمك (حرفين على الأقل).', 'Enter your name (at least 2 characters).')
+    if (text.trim().length < 5) next.text = t('اكتب تعليقاً من 5 أحرف على الأقل.', 'Write a comment of at least 5 characters.')
     setErrors(next)
     if (next.author || next.text) return
 
@@ -210,7 +212,7 @@ export default function GameDetails({
       setText('')
       setRating(5)
     } catch {
-      setErrors({ submit: 'تعذّر نشر التعليق، جرّب مرة ثانية.' })
+      setErrors({ submit: t('تعذّر نشر التعليق، جرّب مرة ثانية.', "Couldn't post your comment. Please try again.") })
     } finally {
       setSubmitting(false)
     }
@@ -223,21 +225,12 @@ export default function GameDetails({
         {/* ── رأس الصفحة ── */}
         <div className="gd-back-row">
           <button type="button" className="gd-back" onClick={onBack}>
-            العودة إلى الألعاب <ArrowRight size={13} aria-hidden="true" />
+            {t('العودة إلى الألعاب', 'Back to games')} <ArrowRight size={13} aria-hidden="true" className="dir-flip" />
           </button>
         </div>
 
         <div className="gd-title-row">
-          <h1>تفاصيل اللعبة</h1>
-          <div className="gd-title-tools">
-            <button type="button" className="gd-icon-btn" aria-label="المفضلة" onClick={() => onToggleFavorite?.(game.id)} aria-pressed={isFavorite}>
-              <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />
-            </button>
-            <button type="button" className="gd-icon-btn" aria-label={`السلة، ${cartCount} عناصر`} onClick={onOpenCart}>
-              <ShoppingBag size={16} />
-              {cartCount > 0 && <span className="gd-badge">{cartCount}</span>}
-            </button>
-          </div>
+          <h1>{t('تفاصيل اللعبة', 'Game details')}</h1>
         </div>
 
         {/* ══════════ بطاقة اللعبة ══════════ */}
@@ -255,25 +248,16 @@ export default function GameDetails({
               ) : (
                 <div className="gd-gallery-fallback" aria-hidden="true">🎲</div>
               )}
-              <button
-                type="button"
-                className="gd-gallery-fav"
-                aria-label="إضافة للمفضلة"
-                aria-pressed={isFavorite}
-                onClick={() => onToggleFavorite?.(game.id)}
-              >
-                <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} />
-              </button>
             </div>
 
             {game.images.length > 1 && (
-              <div className="gd-thumbs" role="group" aria-label="صور اللعبة">
+              <div className="gd-thumbs" role="group" aria-label={t('صور اللعبة', 'Game photos')}>
                 {game.images.map((img, i) => (
                   <button
                     type="button"
                     key={img.src}
                     className={`gd-thumb ${i === activeImage ? 'active' : ''}`}
-                    aria-label={`عرض الصورة ${i + 1}`}
+                    aria-label={t(`عرض الصورة ${i + 1}`, `Show photo ${i + 1}`)}
                     aria-pressed={i === activeImage}
                     onClick={() => setActiveImage(i)}
                   >
@@ -288,24 +272,26 @@ export default function GameDetails({
           <div className="gd-info">
             <div className="gd-info-top">
               <span className="gd-chip-cat">{game.category}</span>
-              <span className="gd-rating-num">
-                {game.rating} / 5 <Star size={14} fill="currentColor" aria-hidden="true" />
-              </span>
+              {game.rating > 0 && (
+                <span className="gd-rating-num">
+                  {game.rating} / 5 <Star size={14} weight="fill" aria-hidden="true" />
+                </span>
+              )}
             </div>
 
             <h2 id={`${uid}-title`}>{game.title}</h2>
             <p className="gd-desc">{game.description}</p>
 
             <dl className="gd-meta">
-              <div><dt><Users size={14} aria-hidden="true" /> عدد اللاعبين:</dt><dd>{game.players}</dd></div>
-              <div><dt><Clock3 size={14} aria-hidden="true" /> مدة اللعب:</dt><dd>{game.duration}</dd></div>
-              <div><dt><Gauge size={14} aria-hidden="true" /> الصعوبة:</dt><dd>{game.difficulty}</dd></div>
-              <div><dt><Cake size={14} aria-hidden="true" /> العمر:</dt><dd>{game.age}</dd></div>
+              <div><dt><Users size={14} aria-hidden="true" /> {t('عدد اللاعبين:', 'Players:')}</dt><dd>{game.players}</dd></div>
+              <div><dt><Clock size={14} aria-hidden="true" /> {t('مدة اللعب:', 'Play time:')}</dt><dd>{game.duration}</dd></div>
+              <div><dt><Gauge size={14} aria-hidden="true" /> {t('الصعوبة:', 'Difficulty:')}</dt><dd>{game.difficulty}</dd></div>
+              <div><dt><Cake size={14} aria-hidden="true" /> {t('العمر:', 'Age:')}</dt><dd>{game.age}</dd></div>
             </dl>
 
             {game.contents.length > 0 && (
               <div className="gd-contents">
-                <h3>محتويات العلبة:</h3>
+                <h3>{t('محتويات العلبة:', "What's in the box:")}</h3>
                 <ul>
                   {game.contents.map((item) => <li key={item}>{item}</li>)}
                 </ul>
@@ -316,12 +302,12 @@ export default function GameDetails({
               <div className="gd-links">
                 {game.manualUrl && (
                   <a className="gd-pill-link" href={game.manualUrl} target="_blank" rel="noopener noreferrer">
-                    <FileText size={14} aria-hidden="true" /> تحميل كتيب اللعبة
+                    <FileText size={14} aria-hidden="true" /> {t('تحميل كتيب اللعبة', 'Download the rulebook')}
                   </a>
                 )}
                 {game.videoUrl && (
                   <a className="gd-pill-link" href={game.videoUrl} target="_blank" rel="noopener noreferrer">
-                    <PlayCircle size={14} aria-hidden="true" /> مشاهدة فيديو طريقة اللعبة
+                    <PlayCircle size={14} aria-hidden="true" /> {t('مشاهدة فيديو طريقة اللعبة', 'Watch the how-to-play video')}
                     {game.videoLength ? ` (${game.videoLength})` : ''}
                   </a>
                 )}
@@ -330,12 +316,15 @@ export default function GameDetails({
 
             <div className="gd-price-box">
               <div className="gd-price-row">
-                <span>سعر الشراء الدائم:</span>
-                <b className="gold">{formatPrice(game.buyPrice)} ل.س</b>
+                <span>{t('سعر الشراء الدائم:', 'Purchase price:')}</span>
+                <b className="gold">{formatPrice(game.buyPrice)} {t('ل.س', 'SYP')}</b>
               </div>
               <div className="gd-price-row">
-                <span>سعر الإيجار اليومي (حتى {game.rentMaxDays} أيام):</span>
-                <b>{formatPrice(game.rentPricePerDay)} ل.س / يوم</b>
+                <span>
+                  {t('سعر الإيجار اليومي', 'Daily rental price')}
+                  {game.rentMaxDays ? t(` (حتى ${game.rentMaxDays} يوم)`, ` (up to ${game.rentMaxDays} days)`) : ''}:
+                </span>
+                <b>{formatPrice(game.rentPricePerDay)} {t('ل.س / يوم', 'SYP / day')}</b>
               </div>
               {game.deliveryNote && (
                 <p className="gd-delivery"><Truck size={13} aria-hidden="true" /> {game.deliveryNote}</p>
@@ -344,13 +333,23 @@ export default function GameDetails({
 
             <div className="gd-actions">
               <button type="button" className="gd-btn gd-btn--gold gd-btn--lg" disabled={!game.available} onClick={() => onRent?.(game.id)}>
-                <CalendarCheck size={16} aria-hidden="true" /> إيجار ({formatPrice(game.rentPricePerDay)} ل.س/يوم)
+                <CalendarCheck size={16} aria-hidden="true" /> {t('إيجار', 'Rent')} ({formatPrice(game.rentPricePerDay)} {t('ل.س/يوم', 'SYP/day')})
               </button>
               <button type="button" className="gd-btn gd-btn--dark gd-btn--lg" onClick={() => onBuy?.(game.id)}>
-                <ShoppingBag size={16} aria-hidden="true" /> شراء ({formatPrice(game.buyPrice)} ل.س)
+                <Tote size={16} aria-hidden="true" /> {t('شراء', 'Buy')} ({formatPrice(game.buyPrice)} {t('ل.س', 'SYP')})
+              </button>
+              <button
+                type="button"
+                className="gd-fav-btn"
+                aria-label={isFavorite ? t('إزالة من المفضلة', 'Remove from favorites') : t('إضافة للمفضلة', 'Add to favorites')}
+                title={isFavorite ? t('بالمفضلة', 'In favorites') : t('إضافة للمفضلة', 'Add to favorites')}
+                aria-pressed={isFavorite}
+                onClick={() => onToggleFavorite?.(game.id)}
+              >
+                <Heart size={22} weight={isFavorite ? 'fill' : 'bold'} />
               </button>
             </div>
-            {!game.available && <p className="gd-unavail">هذه اللعبة مؤجّرة حالياً، بتقدر تشتريها أو تختار لعبة ثانية.</p>}
+            {!game.available && <p className="gd-unavail">{t('هذه اللعبة مؤجّرة حالياً، بتقدر تشتريها أو تختار لعبة ثانية.', 'This game is currently rented out. You can buy it or pick another game.')}</p>}
           </div>
         </section>
 
@@ -358,19 +357,25 @@ export default function GameDetails({
         <section className="gd-card gd-reviews" aria-labelledby={`${uid}-reviews`}>
           <header className="gd-sec-head">
             <div>
-              <p className="gd-sec-tag gd-sec-tag--pink"><MessageCircle size={13} aria-hidden="true" /> تجارب اللاعبين</p>
+              <p className="gd-sec-tag gd-sec-tag--pink"><ChatCircle size={13} aria-hidden="true" /> {t('تجارب اللاعبين', 'Player experiences')}</p>
               <h2 id={`${uid}-reviews`} className="gd-sec-title gd-sec-title--purple">
-                آراء وتعليقات اللاعبين حول «{game.title}»
+                {t(`آراء وتعليقات اللاعبين حول «${game.title}»`, `What players say about “${game.title}”`)}
               </h2>
             </div>
-            <span className="gd-count"><MessageCircle size={13} aria-hidden="true" /> {reviews.length} تعليق</span>
+            <span className="gd-count"><ChatCircle size={13} aria-hidden="true" /> {t(`${reviews.length} تعليق`, `${reviews.length} ${reviews.length === 1 ? 'comment' : 'comments'}`)}</span>
           </header>
 
           <div className="gd-reviews-grid">
+            {!onSubmitReview ? (
+              <div className="gd-form">
+                <h3><PencilSimple size={15} aria-hidden="true" /> {t('شاركنا رأيك وتجربتك', 'Share your thoughts')}</h3>
+                <p className="gd-empty">{reviewsNotice ?? t('إضافة التعليقات رح تتفعّل قريباً.', 'Adding comments is coming soon.')}</p>
+              </div>
+            ) : (
             <form className="gd-form" onSubmit={handleSubmit} noValidate>
-              <h3><Pencil size={15} aria-hidden="true" /> شاركنا رأيك وتجربتك</h3>
+              <h3><PencilSimple size={15} aria-hidden="true" /> {t('شاركنا رأيك وتجربتك', 'Share your thoughts')}</h3>
 
-              <label htmlFor={`${uid}-name`}>اسمك</label>
+              <label htmlFor={`${uid}-name`}>{t('اسمك', 'Your name')}</label>
               <input
                 id={`${uid}-name`}
                 value={author}
@@ -382,7 +387,7 @@ export default function GameDetails({
               />
               {errors.author && <p className="gd-error" id={`${uid}-name-err`} role="alert">{errors.author}</p>}
 
-              <span className="gd-label" id={`${uid}-rating`}>تقييمك للعبة</span>
+              <span className="gd-label" id={`${uid}-rating`}>{t('تقييمك للعبة', 'Your rating')}</span>
               <div className="gd-rate-input" role="radiogroup" aria-labelledby={`${uid}-rating`}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
@@ -390,22 +395,22 @@ export default function GameDetails({
                     key={n}
                     role="radio"
                     aria-checked={rating === n}
-                    aria-label={`${n} من 5`}
+                    aria-label={t(`${n} من 5`, `${n} out of 5`)}
                     className={n <= rating ? 'on' : ''}
                     onClick={() => setRating(n)}
                   >
-                    <Star size={26} fill="currentColor" aria-hidden="true" />
+                    <Star size={26} weight="fill" aria-hidden="true" />
                   </button>
                 ))}
               </div>
 
-              <label htmlFor={`${uid}-text`}>تعليقك عن اللعبة</label>
+              <label htmlFor={`${uid}-text`}>{t('تعليقك عن اللعبة', 'Your comment')}</label>
               <textarea
                 id={`${uid}-text`}
                 rows={4}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="احكيلنا كيف كانت السهرة مع هاللعبة..."
+                placeholder={t('احكيلنا كيف كانت السهرة مع هاللعبة...', 'Tell us how game night went with this one...')}
                 maxLength={500}
                 aria-invalid={!!errors.text}
                 aria-describedby={errors.text ? `${uid}-text-err` : undefined}
@@ -414,12 +419,13 @@ export default function GameDetails({
               {errors.submit && <p className="gd-error" role="alert">{errors.submit}</p>}
 
               <button type="submit" className="gd-btn gd-btn--gold gd-btn--lg" disabled={submitting}>
-                <Send size={14} aria-hidden="true" /> {submitting ? 'جارٍ النشر...' : 'نشر التعليق'}
+                <PaperPlaneTilt size={14} aria-hidden="true" /> {submitting ? t('جارٍ النشر...', 'Posting...') : t('نشر التعليق', 'Post comment')}
               </button>
             </form>
+            )}
 
             <div className="gd-review-list" aria-live="polite">
-              {reviews.length === 0 && <p className="gd-empty">كن أول من يشاركنا رأيه بهاللعبة!</p>}
+              {reviews.length === 0 && <p className="gd-empty">{t('كن أول من يشاركنا رأيه بهاللعبة!', 'Be the first to share your thoughts on this game!')}</p>}
               {reviews.map((r) => (
                 <article className="gd-review" key={r.id}>
                   <span className="gd-avatar" aria-hidden="true">{r.author.trim().charAt(0)}</span>
@@ -440,12 +446,17 @@ export default function GameDetails({
           <section className="gd-card gd-related" aria-labelledby={`${uid}-related`}>
             <header className="gd-sec-head">
               <div>
-                <p className="gd-sec-tag"><Sparkles size={13} aria-hidden="true" /> اقتراحات على نفس الجو</p>
-                <h2 id={`${uid}-related`} className="gd-sec-title">إذا ما عجبتك، في هدول ألعاب تانية بتشبهها!</h2>
-                <p className="gd-sec-sub">اخترنالك ألعاب قريبة من أجواء «{game.title}» وتصنيف {game.category}.</p>
+                <p className="gd-sec-tag"><Sparkle size={13} aria-hidden="true" /> {t('اقتراحات على نفس الجو', 'Similar vibes')}</p>
+                <h2 id={`${uid}-related`} className="gd-sec-title">{t('إذا ما عجبتك، في هدول ألعاب تانية بتشبهها!', 'Not quite it? Here are some similar games!')}</h2>
+                <p className="gd-sec-sub">
+                  {t(
+                    `اخترنالك ألعاب قريبة من أجواء «${game.title}» وتصنيف ${game.category}.`,
+                    `We picked games with a similar feel to “${game.title}” in the ${game.category} category.`,
+                  )}
+                </p>
               </div>
               <button type="button" className="gd-btn gd-btn--dark gd-browse" onClick={onBrowseAll}>
-                تصفح كل الألعاب <ArrowLeft size={13} aria-hidden="true" />
+                {t('تصفح كل الألعاب', 'Browse all games')} <ArrowLeft size={13} aria-hidden="true" className="dir-flip" />
               </button>
             </header>
 

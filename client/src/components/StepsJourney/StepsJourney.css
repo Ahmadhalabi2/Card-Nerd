@@ -1,0 +1,405 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   StepsJourney — رحلة الخطوات (نرد بيتدحرج لحاله بين الخطوات)
+   المتغيرات من المكوّن: --step (الحالية) --steps (آخر رقم) --n (العدد) --sj-dur (مدة الخطوة)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.sj {
+  --gap: var(--space-5);
+  --die: 46px;
+  --move: 0.8s;
+  position: relative;
+}
+
+/* ───────── المسار (موجة مرسومة بالبكسل الحقيقي من StepsJourney.tsx) ───────── */
+.sj-track {
+  position: relative;
+  height: 34px;
+  /* من نص أول كرت لنص آخر كرت */
+  margin: 0 calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n))) var(--space-10);
+}
+
+.sj-wave {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+.sj-wave path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sj-wave-base {
+  stroke: rgb(var(--purple-rgb) / 0.28);
+}
+
+[data-theme='dark'] .sj-wave-base {
+  stroke: rgb(var(--purple-rgb) / 0.55);
+}
+
+/* الجزء المقطوع: dashoffset بيتحدّث من JS مع حركة النرد نفسها (متزامنين بالفريم) */
+.sj-wave .sj-wave-fill {
+  stroke: url(#sj-wave-grad);
+  stroke-width: 5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+[data-theme='dark'] .sj-wave-fill {
+  filter: drop-shadow(0 0 5px rgb(var(--orange-rgb) / 0.35));
+}
+
+/* نقطة عند كل خطوة (الموجة بتقطع خط النص عندها بالضبط) */
+.sj-node {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--i) / var(--steps) * 100%);
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: rgb(var(--purple-rgb) / 0.6);
+  box-shadow: 0 0 0 1px rgb(var(--purple-rgb) / 0.35);
+  transform: translate(50%, -50%);
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.sj-node.is-reached {
+  background: var(--gold);
+  box-shadow:
+    0 0 0 1px rgb(var(--gold-rgb) / 0.6),
+    0 0 0 6px rgb(var(--gold-rgb) / 0.16);
+}
+
+/* ───────── النرد: بيمشي على الموجة (الموقع والميلان من JS) ───────── */
+.sj-die {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: var(--die);
+  height: var(--die);
+  opacity: 0;
+  will-change: transform;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.sj-track.is-ready .sj-die {
+  opacity: 1;
+}
+
+.sj-die-face {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 19%;
+  border-radius: 26%;
+  background: linear-gradient(145deg, #ffd88a 0%, var(--gold) 50%, var(--gold-dark) 100%);
+  box-shadow:
+    inset 0 -4px 0 rgb(0 0 0 / 0.16),
+    inset 0 3px 0 rgb(255 255 255 / 0.5),
+    0 10px 20px -6px rgb(0 0 0 / 0.35),
+    0 0 0 4px rgb(var(--gold-rgb) / 0.14);
+  /* الدحرجة: دورة كاملة أثناء المشي على الموجة، وهبطة خفيفة بالآخر */
+  animation: sj-roll var(--move) cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.sj-die-face i {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.sj-die-face i.on {
+  background: var(--on-gold);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35);
+}
+
+@keyframes sj-roll {
+  0% {
+    transform: rotate(-360deg) scale(0.92);
+  }
+
+  80% {
+    transform: rotate(6deg) scale(1.04);
+  }
+
+  90% {
+    transform: rotate(-2deg) scale(1.06, 0.94);
+  }
+
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* ───────── الكروت ───────── */
+.sj-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sj-grid > li {
+  display: flex;
+}
+
+.sj-card {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  overflow: hidden;
+  text-align: start;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    transform var(--dur-slow) var(--ease),
+    opacity var(--dur-slow) var(--ease),
+    border-color var(--dur-slow) var(--ease),
+    box-shadow var(--dur-slow) var(--ease);
+}
+
+/* إضاءة داخلية بتطلع مع الكرت النشط */
+.sj-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgb(var(--gold-rgb) / 0.2), transparent 60%),
+    linear-gradient(180deg, var(--gold-soft), transparent 75%);
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+.sj-card:hover {
+  opacity: 1;
+  border-color: rgb(var(--gold-rgb) / 0.4);
+}
+
+.sj-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.sj-card.is-done {
+  opacity: 0.9;
+}
+
+.sj-card.is-active {
+  opacity: 1;
+  transform: translateY(-8px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md), 0 18px 40px -18px rgb(var(--gold-rgb) / 0.55);
+}
+
+.sj-card.is-active::before {
+  opacity: 1;
+}
+
+.sj-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  margin-bottom: var(--space-5);
+}
+
+.sj-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-text);
+  transition:
+    background-color var(--dur-slow) var(--ease),
+    color var(--dur-slow) var(--ease),
+    transform var(--dur-slow) var(--ease);
+}
+
+.sj-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.sj-card.is-active .sj-icon {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+  transform: rotate(-6deg) scale(1.05);
+}
+
+/* رقم الخطوة (بيصير ✓ للخطوات اللي خلصت) */
+.sj-num {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-black);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.sj-card.is-done .sj-num {
+  border-color: rgb(var(--gold-rgb) / 0.45);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.sj-card.is-active .sj-num {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  color: var(--accent-text);
+}
+
+.sj-card h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
+  color: var(--heading);
+}
+
+.sj-card p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--muted);
+}
+
+/* عدّاد الخطوة: بيتعبّى خلال مدة الخطوة، وبيوقف مع الإيقاف */
+.sj-timer {
+  position: absolute;
+  inset: auto var(--space-5) var(--space-4);
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  overflow: hidden;
+}
+
+.sj-card.is-active .sj-timer {
+  background: var(--divider);
+}
+
+.sj-timer i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--orange));
+  transform-origin: right;
+  animation: sj-timer var(--sj-dur) linear forwards;
+}
+
+.sj.is-paused .sj-timer i {
+  animation-play-state: paused;
+}
+
+@keyframes sj-timer {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ───────── التحكم ───────── */
+.sj-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.sj-counter b {
+  color: var(--heading);
+  font-weight: var(--fw-black);
+}
+
+/* ───────── Responsive ───────── */
+@media (max-width: 1024px) {
+  /* 2×2: المسار الأفقي ما بيمثّل الشبكة، فمنخفيه ومنعتمد على عدّاد الكرت */
+  .sj-track {
+    display: none;
+  }
+
+  .sj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sj-card.is-active {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 560px) {
+  .sj-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .sj-card {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .sj-card.is-active {
+    transform: none;
+  }
+
+  .sj-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sj-die,
+  .sj-card,
+  .sj-icon {
+    transition: none;
+  }
+
+  .sj-die-face {
+    animation: none;
+  }
+
+  .sj-card.is-active {
+    transform: none;
+  }
+}

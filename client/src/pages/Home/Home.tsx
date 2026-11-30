@@ -1,325 +1,359 @@
 
-import { useState } from 'react'
+import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, Bot, Clock3, Coffee, Dice5,
-  ShoppingBag, ShoppingCart, Sparkles, Swords, Users, UserRound,
-} from 'lucide-react'
+  ArrowLeft, Balloon, Clock, Coffee, Confetti, DiceFive, MapPin, Robot, RocketLaunch, ShoppingBagOpen, Sparkle,
+  Trophy, Truck, UsersFour, UsersThree,
+} from '@phosphor-icons/react'
 
+import StepsJourney, { type JourneyStep } from '../../components/StepsJourney/StepsJourney'
 import TestimonialsCarousel from '../../components/TestimonialsCarousel/TestimonialsCarousel'
 import GamesCarousel, { type GameItem } from '../../components/GamesCarousel/GamesCarousel'
-import TypesCarousel from '../../components/TypesCarousel/TypesCarousel'
+import TypesCarousel, { type TypeItem } from '../../components/TypesCarousel/TypesCarousel'
+import { categoryVisual } from '../../lib/categoryIcons'
 
 // ── الصور الرئيسية ──
-import heroImg from '../../assets/images/Cozy Multiplayer Board Game Night 1.svg'
-import heroBox from '../../assets/images/Colorful 3D Party Game Box 1.svg'
+import heroImg from '../../assets/images/hero-family.webp'
 
-// ── عناصر الديكور ──
-import imgCard from '../../assets/images/Container.svg'
-import imgCardPurple from '../../assets/images/Container (11).svg'
-import imgDiceGreen3D from '../../assets/images/Container (5).svg'
-import imgDiceGreenDark from '../../assets/images/Container (12).svg'
-import imgDiceBrown from '../../assets/images/Container (13).svg'
-import imgDiceBlue from '../../assets/images/Container (6).svg'
-import imgDiceSmBlue from '../../assets/images/Group (3).svg'
-import imgDiceSmPurple from '../../assets/images/Group (4).svg'
-import imgUno1 from '../../assets/images/UNO and Shatty Card Fans 1.png'
-import imgUno2 from '../../assets/images/UNO and Shatty Card Fans 2.png'
-import imgGameBox from '../../assets/images/Container (15).svg'
+// ── قطع اللعب العائمة (ديكور) ──
+import FloatingPieces, { type Piece } from '../../components/FloatingPieces/FloatingPieces'
+import pcKing from '../../assets/images/pieces/king.webp'
+import pcKnight from '../../assets/images/pieces/knight.webp'
+import pcBishop from '../../assets/images/pieces/bishop.webp'
+import pcRook from '../../assets/images/pieces/rook.webp'
+import pcPawnGold from '../../assets/images/pieces/pawngold.webp'
+import pcPawnWhite from '../../assets/images/pieces/pawnwhite.webp'
+import pcDiamond from '../../assets/images/pieces/diamond.webp'
+import pcHeart from '../../assets/images/pieces/heart.webp'
+import pcSpade from '../../assets/images/pieces/spade.webp'
+import pcClub from '../../assets/images/pieces/club.webp'
+import pcCards from '../../assets/images/pieces/cards.webp'
+import pcFlag from '../../assets/images/pieces/flag.webp'
+import pcMeeple from '../../assets/images/pieces/meeple.webp'
+import pcPuzzle from '../../assets/images/pieces/puzzle.webp'
+import pcDie from '../../assets/images/pieces/die.webp'
+
+/*
+ * توزيع القطع: كل قسم إله "ثيم"، والقطع على الأطراف (برّا عمود المحتوى)،
+ * بأعماق مختلفة (قريب/بعيد) فبيطلع إحساس طبقات بدل ديكور مبعثر.
+ * x/y نسب مئوية من القسم، x من بداية السطر.
+ */
+const HERO_PIECES: Piece[] = [
+  { src: pcKnight, x: 8, y: 18, size: 132, depth: 0.05, rotate: -10, mx: 9, my: 94 },
+  { src: pcKing, x: 91, y: 15, size: 118, depth: 0.12, rotate: 9, mx: 91, my: 93 },
+  { src: pcDie, x: 21, y: 34, size: 62, depth: 0.7, rotate: 16, desktopOnly: true },
+  { src: pcFlag, x: 79, y: 36, size: 66, depth: 0.55, rotate: -8, desktopOnly: true },
+  { src: pcPawnGold, x: 13, y: 63, size: 78, depth: 0.35, rotate: 7 },
+  { src: pcBishop, x: 87, y: 60, size: 92, depth: 0.28, rotate: -7 },
+  { src: pcCards, x: 4, y: 86, size: 92, depth: 0.2, rotate: -14, desktopOnly: true },
+  { src: pcPawnWhite, x: 95, y: 86, size: 60, depth: 0.75, rotate: 10, desktopOnly: true },
+]
+
+/** الأسباب: الرموز الأربعة للشدّة بالزوايا */
+const REASON_PIECES: Piece[] = [
+  { src: pcDiamond, x: 4, y: 16, size: 86, depth: 0.3, rotate: -12, mx: 90, my: 3.5 },
+  { src: pcHeart, x: 95, y: 20, size: 70, depth: 0.45, rotate: 14, mx: 9, my: 3 },
+  { src: pcSpade, x: 7, y: 84, size: 64, depth: 0.6, rotate: 10, desktopOnly: true },
+  { src: pcClub, x: 93, y: 80, size: 78, depth: 0.2, rotate: -10, desktopOnly: true },
+]
+
+/** شو جوّك اليوم: قطع الألعاب الحديثة */
+const TYPE_PIECES: Piece[] = [
+  { src: pcPuzzle, x: 6, y: 14, size: 78, depth: 0.25, rotate: -14 },
+  { src: pcMeeple, x: 94, y: 13, size: 74, depth: 0.3, rotate: 12 },
+  { src: pcCards, x: 4, y: 82, size: 86, depth: 0.5, rotate: 10, desktopOnly: true },
+  { src: pcDie, x: 95, y: 84, size: 58, depth: 0.65, rotate: -18, desktopOnly: true },
+]
+
+/** الألعاب: قطعتين بعاد بس (الكاروسيل هو البطل) */
+const GAMES_PIECES: Piece[] = [
+  { src: pcRook, x: 3, y: 20, size: 84, depth: 0.6, rotate: -8, desktopOnly: true },
+  { src: pcHeart, x: 97, y: 76, size: 56, depth: 0.7, rotate: 12, desktopOnly: true },
+]
+
+const PLACES_PIECES: Piece[] = [
+  { src: pcClub, x: 5, y: 72, size: 62, depth: 0.6, rotate: -12, desktopOnly: true },
+  { src: pcFlag, x: 95, y: 22, size: 60, depth: 0.55, rotate: 8, desktopOnly: true },
+]
+
+const ASSISTANT_PIECES: Piece[] = [
+  { src: pcDie, x: 4, y: 18, size: 64, depth: 0.1, rotate: -12 },
+  { src: pcMeeple, x: 96, y: 82, size: 58, depth: 0.2, rotate: 14, my: 95 },
+]
+
+/** الخطوات: باقي قطع الشطرنج */
+const STEPS_PIECES: Piece[] = [
+  { src: pcBishop, x: 4, y: 18, size: 80, depth: 0.35, rotate: -8 },
+  { src: pcRook, x: 95, y: 22, size: 76, depth: 0.45, rotate: 10 },
+  { src: pcPawnGold, x: 94, y: 82, size: 56, depth: 0.7, rotate: -6, desktopOnly: true },
+]
+
+const CTA_PIECES: Piece[] = [
+  { src: pcKnight, x: 14, y: 42, size: 104, depth: 0.15, rotate: -12, mx: 9, my: 10 },
+  { src: pcKing, x: 86, y: 40, size: 96, depth: 0.2, rotate: 10, mx: 91, my: 10 },
+  { src: pcDiamond, x: 30, y: 82, size: 46, depth: 0.7, rotate: 18, desktopOnly: true },
+  { src: pcSpade, x: 70, y: 18, size: 44, depth: 0.75, rotate: -14, desktopOnly: true },
+]
+
+import { CafeGridSkeleton, CarouselSkeleton, TypesSkeleton } from '../../components/ui/Skeleton'
+import { useShopActions } from '../../lib/useShopActions'
+import { cafesApi } from '../../lib/endpoints'
+import { availability, durationLabel, formatPrice, gameImage, normalizeArabic, playersLabel } from '../../lib/format'
+import type { GameListItem, TopRatedGame } from '../../lib/types'
+import { useAsync } from '../../lib/useAsync'
+import { cafeHours } from '../Cafes/Cafes'
+import { loadCatalog } from '../Games/Games'
 
 import './Home.css'
+import { usePageMeta } from '../../lib/usePageMeta'
+import { usePreferences } from '../../context/PreferencesContext'
 
-const reasons = [
+const CAROUSEL_SIZE = 6
+
+type T = (ar: string, en: string) => string
+
+/** تحويل لعبة من الـ API لبطاقة الكاروسيل */
+function toCarouselItem(g: GameListItem, t: T, rating?: TopRatedGame): GameItem {
+  return {
+    id: g.id,
+    icon: '🎲',
+    image: gameImage(g.primary_image_url),
+    title: g.name,
+    tag: rating
+      ? t(`${rating.rating_count} تقييم`, `${rating.rating_count} ${Number(rating.rating_count) === 1 ? 'rating' : 'ratings'}`)
+      : t('جرّبها', 'Try it'),
+    players: playersLabel(g.min_players, g.max_players),
+    time: durationLabel(g.play_duration_minutes),
+    age: `+${g.min_age}`,
+    buy: formatPrice(g.purchase_price),
+    rent: `${formatPrice(g.rental_price_per_day)}/${t('يوم', 'day')}`,
+    desc: g.description,
+    rating: rating ? Number(rating.rating_avg).toFixed(1) : undefined,
+    available: availability(g).available,
+  }
+}
+
+const getReasons = (t: T) => [
   {
-    icon: <UserRound />,
-    title: 'ألعاب الأطفال',
-    text: 'وقت ممتع وتعليم بطريقة مرحة تساعدهم على تنمية الذكاء والتركيز.',
+    icon: <Balloon weight="duotone" />,
+    title: t('ألعاب الأطفال', 'Kids’ games'),
+    text: t(
+      'وقت ممتع وتعلّم بطريقة مسلية بعيداً عن الشاشات، بتنمّي الذكاء والتركيز.',
+      'Fun, screen-free time and playful learning that builds smarts and focus.',
+    ),
     tone: 'yellow',
   },
   {
-    icon: <Users />,
-    title: 'لمة الأصحاب والعيلة',
-    text: 'خلّي كل قعدة إلها حكاية وضحكات وحماس وتحديات ما بتخلص.',
+    icon: <UsersThree weight="duotone" />,
+    title: t('لمة الأصحاب والعيلة', 'Friends & family get-togethers'),
+    text: t(
+      'خلّي كل قعدة إلها حكاية وضحك وحماس وتحديات ما بتخلص للساعات.',
+      'Turn every hangout into a story, with laughs, excitement and challenges that go on for hours.',
+    ),
     tone: 'orange',
   },
   {
-    icon: <Swords />,
-    title: 'منطقي المنافسات',
-    text: 'اختار تحديات بتخلي المنافسة غير وتكسر الجليد بين الضيوف من أول دقيقة.',
+    icon: <Confetti weight="duotone" />,
+    title: t('منظمي الحفلات', 'Party planners'),
+    text: t(
+      'أفكار تفاعلية تخلّي مناسبتك غير وتكسر الجليد بين الضيوف من أول دقيقة.',
+      'Interactive ideas that make your event stand out and break the ice from the very first minute.',
+    ),
     tone: 'purple',
   },
   {
-    icon: <Coffee />,
-    title: 'المقاهي',
-    text: 'فضّي تجربة جديدة مع أصحابك وخلي طاولات القهوة تنبض بالحماس والتفاعل.',
+    icon: <Coffee weight="duotone" />,
+    title: t('المقاهي', 'Cafés'),
+    text: t(
+      'ضيف تجربة جديدة على قعدتك وخلّي طاولات القهوة تنبض بالحماس والتفاعل.',
+      'Add something new to your space and bring your coffee tables to life with fun and buzz.',
+    ),
     tone: 'blue',
   },
 ]
 
-const types = [
+// وصف تسويقي مخصص لبعض التصنيفات (حسب الاسم بعد التوحيد)؛ الباقي بياخد وصفه من السيرفر
+const getCategoryCopy = (t: T): Record<string, string> => ({
+  [normalizeArabic('استراتيجية')]: t(
+    'خطط بذكاء وخلي كل حركة محسوبة. بناء حضارات، ومفاوضات حماسية.',
+    'Plan smart and make every move count. Build civilizations and strike heated deals.',
+  ),
+  [normalizeArabic('ألغاز')]: t(
+    'فك شفرات، اختبر ذكاءك وتحدّى أصحابك بتحديات تشغّل الذهن.',
+    'Crack codes, test your wits and challenge your friends with brain-teasing puzzles.',
+  ),
+  [normalizeArabic('أطفال')]: t(
+    'ألعاب آمنة ومسلية بتنمّي المهارة والذكاء مع جو مرح.',
+    'Safe, fun games that build skills and smarts in a cheerful vibe.',
+  ),
+  [normalizeArabic('حفلات ولمات')]: t(
+    'ضحك ومنافسة، أسئلة وتحديات بتجمع كل الأصحاب ما بتُنسى.',
+    'Laughs, competition, questions and challenges that bring everyone together. Unforgettable.',
+  ),
+})
+
+const getSteps = (t: T): JourneyStep[] => [
   {
-    icon: '♜',
-    name: 'استراتيجية',
-    desc: 'خطط بذكاء وخلي كل حركة محسوبة. بناء حضارات، ومفاوضات حماسية.',
-    tone: 'orange' as const,
-    to: '#games',
+    icon: <DiceFive weight="duotone" />,
+    title: t('اختار لعبتك', 'Pick your game'),
+    desc: t(
+      'تصفح مكتبتنا أو جرّب اختيار «محتار» لنلاقي اللعبة الأنسب لجوّكم.',
+      'Browse our library or try the “Not sure?” quiz to find the perfect game for your crowd.',
+    ),
   },
   {
-    icon: '✣',
-    name: 'ألغاز',
-    desc: 'فك شفرات، اختبر ذكاءك وتحدّى أصحابك بتحديات تشغّل الذهن.',
-    tone: 'blue' as const,
-    to: '#games',
+    icon: <UsersFour weight="duotone" />,
+    title: t('جهّز اللمة', 'Gather the crew'),
+    desc: t('حدد عدد اللاعبين والوقت المناسب واجمع أصحابك.', 'Set the number of players and a good time, then round up your friends.'),
   },
   {
-    icon: '♟',
-    name: 'أطفال',
-    desc: 'ألعاب آمنة ومسلية بتنمّي المهارة والذكاء مع جو مرح.',
-    tone: 'yellow' as const,
-    to: '#games',
+    icon: <Truck weight="duotone" />,
+    title: t('استلم لعبتك', 'Get your game'),
+    desc: t(
+      'اكتب عنوانك ولعبتك بتوصلك لحد الباب، وتابعها خطوة بخطوة.',
+      'Enter your address and your game comes right to your door. Track it every step of the way.',
+    ),
   },
   {
-    icon: '🎭',
-    name: 'حفلات ولمّات',
-    desc: 'ضحك ومنافسة، أسئلة وتحديات بتجمع كل الأصحاب ما بتُنسى.',
-    tone: 'muted' as const,
-    to: '#games',
+    icon: <Trophy weight="duotone" />,
+    title: t('ابدأ اللعب', 'Start playing'),
+    desc: t('عيش أجواء التحدي والضحك وخلي اللمة ذكرى حلوة.', 'Enjoy the challenge and the laughs, and make it a night to remember.'),
   },
 ]
 
-const games = [
+const getTestimonials = (t: T) => [
   {
-    icon: '🃏',
-    image: imgGameBox,
-    title: 'أونو (شرارة الألوان)',
-    tag: 'حفلات ولمّات',
-    players: '2-8 لاعبين',
-    time: '60-90 دقيقة',
-    age: '+7',
-    buy: '2800 ل.س',
-    rent: '150 ل.س/يوم',
-    desc: 'لعبة بطاقات سريعة وممتعة مليانة ألوان وتحديات مع حركات تقلب اللعب.',
+    name: t('محمد الحمصي', 'Mohammad Al-Homsi'),
+    initials: t('مح', 'MH'),
+    game: t('الشفرة السرية (كود تيمز)', 'The Secret Code (Codenames)'),
+    text: t(
+      'استأجرنا اللعبة لعزيمة العيلة وكانت أحلى فقرة بالسّهرة! الترتيب والنظافة ممتازين.',
+      'We rented the game for a family dinner and it was the best part of the night! Everything was neat and spotless.',
+    ),
   },
   {
-    icon: '🎭',
-    image: imgGameBox,
-    title: 'مين أنا؟',
-    tag: 'ضحك وتحدّي',
-    players: '3-8 لاعبين',
-    time: '15-30 دقيقة',
-    age: '+10',
-    buy: '2200 ل.س',
-    rent: '120 ل.س/يوم',
-    desc: 'خمن الشخصية قبل ما يخلص الوقت، واسأل أسئلة ذكية لتوصل للحل.',
+    name: t('دانا مراد', 'Dana Mourad'),
+    initials: t('دم', 'DM'),
+    game: t('مغامرة اللمة السعيدة', 'The Happy Gathering Adventure'),
+    text: t(
+      'اختيار "محتار" ساعدنا نلاقي لعبة مناسبة لكل الموجودين، والسهرة كانت غير شكل.',
+      'The "Not sure?" quiz helped us find a game that worked for everyone, and the night was something else.',
+    ),
   },
   {
-    icon: '🧠',
-    image: imgGameBox,
-    title: 'تحدّي الذاكرة',
-    tag: 'خفيفة وسريعة',
-    players: '2-6 لاعبين',
-    time: '10-20 دقيقة',
-    age: '+6',
-    buy: '1800 ل.س',
-    rent: '100 ل.س/يوم',
-    desc: 'اختبر ذاكرتك وتحدى أصحابك بجولات قصيرة مليانة مفاجآت.',
+    name: t('سارة أحمد', 'Sara Ahmad'),
+    initials: t('سأ', 'SA'),
+    game: t('تحدّي الأصدقاء', 'Friends Challenge'),
+    text: t(
+      'صار عنا مكان نلاقي فيه أفكار ألعاب جديدة ونرتب للمة الأصحاب بسهولة وبسعر خاص!',
+      'Now we have a place to find new game ideas and plan hangouts with friends easily, at a great price!',
+    ),
   },
   {
-    icon: '🎲',
-    image: imgGameBox,
-    title: 'تحدّي الأصدقاء',
-    tag: 'الأكثر لعباً',
-    players: '2-10 لاعبين',
-    time: '30-45 دقيقة',
-    age: '+8',
-    buy: '2500 ل.س',
-    rent: '140 ل.س/يوم',
-    desc: 'منافسة جماعية فيها حماس وضحك وأسئلة بتجمع كل الرفقة.',
-  },
-]
-
-const places = [1, 2]
-
-const steps = [
-  {
-    n: '1',
-    title: 'اختار لعبتك',
-    desc: 'تصفح مكتبتنا أو جرّب اختيار «محتار» لنلاقي اللعبة الأنسب لجوّكم.',
-  },
-  {
-    n: '2',
-    title: 'جهّز اللمة',
-    desc: 'حدد عدد اللاعبين والوقت المناسب واجمع أصحابك.',
-  },
-  {
-    n: '3',
-    title: 'استلم لعبتك',
-    desc: 'اختار التوصيل أو الاستلام وخلّي لعبتك توصلك بسهولة.',
-  },
-  {
-    n: '4',
-    title: 'ابدأ اللعب',
-    desc: 'عيش أجواء التحدي والضحك وخلي اللمة ذكرى حلوة.',
-  },
-]
-
-const testimonials = [
-  {
-    name: 'محمد الحمصي',
-    initials: 'مح',
-    game: 'الشفرة السرية (كود تيمز)',
-    text: 'استأجرنا اللعبة لعزيمة العيلة وكانت أحلى فقرة بالسّهرة! الترتيب والنظافة ممتازين.',
-  },
-  {
-    name: 'دانا مراد',
-    initials: 'دم',
-    game: 'مغامرة اللمة السعيدة',
-    text: 'اختيار "محتار" ساعدنا نلاقي لعبة مناسبة لكل الموجودين، والسهرة كانت غير شكل.',
-  },
-  {
-    name: 'سارة أحمد',
-    initials: 'سأ',
-    game: 'تحدّي الأصدقاء',
-    text: 'صار عنا مكان نلاقي فيه أفكار ألعاب جديدة ونرتب للمة الأصحاب بسهولة وبسعر خاص!',
-  },
-  {
-    name: 'نور علي',
-    initials: 'نع',
-    game: 'مين أنا؟',
-    text: 'كل مرة بنجرب لعبة جديدة مع الرفقة عبر كرت ونرد. فعلاً اللمة صارت أحلى وأحلى!',
+    name: t('نور علي', 'Nour Ali'),
+    initials: t('نع', 'NA'),
+    game: t('مين أنا؟', 'Who Am I?'),
+    text: t(
+      'كل مرة بنجرب لعبة جديدة مع الرفقة عبر كرت ونرد. فعلاً اللمة صارت أحلى وأحلى!',
+      'Every time, we try a new game with the gang through Kart W Nard. Our get-togethers keep getting better!',
+    ),
   },
 ]
 
 export default function Home() {
-  const [activeStep, setActiveStep] = useState(2)
-  const [cart, setCart] = useState<{ item: GameItem; type: 'rent' | 'buy' }[]>([])
+  const { t } = usePreferences()
+  usePageMeta(
+    undefined,
+    t(
+      'كرت ونرد: منصة سورية لتأجير وشراء ألعاب الطاولة. جرّب اللعبة بالإيجار، وامتلك اللي بتحبه، مع توصيل لعنوانك.',
+      'Kart W Nard: a Syrian platform for renting and buying board games. Try a game by renting it, own the ones you love, with delivery to your door.',
+    ),
+  )
+  const reasons = useMemo(() => getReasons(t), [t])
+  const steps = useMemo(() => getSteps(t), [t])
+  const testimonials = useMemo(() => getTestimonials(t), [t])
+  const { addToCart, isFavorite, toggleFavoriteWithToast } = useShopActions()
+  const catalog = useAsync(() => loadCatalog(), [])
+  const cafes = useAsync((signal) => cafesApi.list(signal), [])
 
-  const handleRent = (item: GameItem) => setCart((c) => [...c, { item, type: 'rent' }])
-  const handleBuy  = (item: GameItem) => setCart((c) => [...c, { item, type: 'buy' }])
+  // الأعلى تقييماً أولاً، وبعدها نكمّل بأي ألعاب متاحة
+  const carouselItems = useMemo(() => {
+    if (!catalog.data) return []
+    const { games, ratings } = catalog.data
+    const active = games.filter((g) => g.status === 'ACTIVE')
+    const ranked = [...active].sort((a, b) => Number(ratings.get(b.id)?.rating_avg ?? 0) - Number(ratings.get(a.id)?.rating_avg ?? 0))
+    return ranked.slice(0, CAROUSEL_SIZE).map((g) => toCarouselItem(g, t, ratings.get(g.id)))
+  }, [catalog.data, t])
+
+  // بطاقات "شو جوّك اليوم": كل التصنيفات من السيرفر مع أيقونة وعدد الألعاب المتاحة
+  const typeItems = useMemo<TypeItem[]>(() => {
+    if (!catalog.data) return []
+    const { categories, games } = catalog.data
+    const categoryCopy = getCategoryCopy(t)
+    return categories.map((c, i) => {
+      const { Icon, tone } = categoryVisual(c.name, i)
+      const count = games.filter((g) => g.category_id === c.id && g.status === 'ACTIVE').length
+      return {
+        icon: <Icon weight="duotone" aria-hidden="true" />,
+        name: c.name,
+        desc: categoryCopy[normalizeArabic(c.name)] ?? c.description ?? '',
+        tone,
+        to: `/games?category=${c.id}`,
+        meta:
+          count === 0
+            ? t('قريباً', 'Coming soon')
+            : count === 1
+              ? t('لعبة وحدة', '1 game')
+              : count === 2
+                ? t('لعبتين', '2 games')
+                : t(`${count} ألعاب`, `${count} games`),
+      }
+    })
+  }, [catalog.data, t])
+
+  const partnerCafes = (cafes.data ?? []).filter((c) => c.status === 'ACTIVE').slice(0, 2)
+
+  const findGame = (item: GameItem) => catalog.data?.games.find((g) => g.id === item.id)
+  const handleAdd = (mode: 'RENTAL' | 'PURCHASE') => (item: GameItem) => {
+    const game = findGame(item)
+    if (game) addToCart(game, mode)
+  }
 
   return (
     <main>
       {/* ══════════════════════ HERO ══════════════════════ */}
       <section className="hero-section" id="home">
+        <FloatingPieces pieces={HERO_PIECES} parallax />
 
         {/* ── ديكور اليسار ── */}
 
-        {/* كرت ديناري أبيض */}
-        <img
-          src={imgCard}
-          className="d dh-cl1"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد أزرق */}
-        <img
-          src={imgDiceBlue}
-          className="d dh-dl1"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* كرت بستوني */}
-        <img
-          src={imgCardPurple}
-          className="d dh-cl2"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد أخضر */}
-        <img
-          src={imgDiceGreenDark}
-          className="d dh-dl2"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* كرت هارتس */}
-        <img
-          src={imgCard}
-          className="d dh-cl3"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد برتقالي */}
-        <img
-          src={imgDiceBrown}
-          className="d dh-dl3"
-          alt=""
-          aria-hidden="true"
-        />
-
         {/* ── ديكور اليمين ── */}
-
-        {/* كرت ديناري أحمر */}
-        <img
-          src={imgCard}
-          className="d dh-cr"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد برتقالي يمين */}
-        <img
-          src={imgDiceBrown}
-          className="d dh-dr"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* صندوق الألعاب */}
-        <img
-          src={heroBox}
-          className="d dh-box"
-          alt=""
-          aria-hidden="true"
-        />
 
         {/* ── محتوى HERO ── */}
         <div className="hero-copy">
-          <h1>بتبدأ من هون!</h1>
+          <h1>{t('بتبدأ من هون!', 'It all starts here!')}</h1>
 
           <p>
-            لمّة أصحاب، تحدّي عائلي، أو سهرة ما بتنتسى ...
+            {t('لمّة أصحاب، تحدّي عائلي، أو سهرة ما بتنتسى ...', 'A hangout with friends, a family showdown, or an unforgettable night...')}
             <br />
-            اختار لعبتك و خلي الباقي علينا !
+            {t('اختار لعبتك و خلي الباقي علينا !', "Pick your game and leave the rest to us!")}
             <br />
-            استمتع بتجربة اللعبة لفترة، أو امتلكها لتكون جزء من كل لَمّة.
+            {t(
+              'استمتع بتجربة اللعبة لفترة، أو امتلكها لتكون جزء من كل لَمّة.',
+              'Enjoy a game for a while, or own it and make it part of every get-together.',
+            )}
           </p>
 
           <div className="hero-actions">
-            <a className="primary-btn" href="#games">
-              اطلب والعب
-              <Dice5 size={15} />
-            </a>
+            <Link className="primary-btn" to="/games">
+              {t('اطلب والعب', 'Order & play')}
+              <ShoppingBagOpen size={19} weight="bold" />
+            </Link>
 
-            <a className="ghost-btn" href="#about">
-              محتار؟
-              <ArrowLeft size={14} />
-            </a>
-          </div>
-
-          <div className="hero-stats">
-            <div>
-              <b>+45 لعبة</b>
-              <span>متنوعة لكل الأعمار</span>
-            </div>
-
-            <i />
-
-            <div>
-              <b>حتى قبل الشراء</b>
-              <span>جرّب الألعاب المختارة</span>
-            </div>
-
-            <i />
-
-            <div>
-              <b>توصيل أو استلام</b>
-              <span>مرونة كاملة إلك</span>
-            </div>
+            <Link className="ghost-btn" to="/quiz">
+              {t('محتار؟', 'Not sure?')}
+              <ArrowLeft size={15} className="dir-flip" />
+            </Link>
           </div>
         </div>
 
@@ -327,51 +361,23 @@ export default function Home() {
         <img
           src={heroImg}
           className="hero-main-img"
-          alt="عيلة وأصحاب حوالين طاولة ألعاب"
+          alt={t('عيلة وأصحاب حوالين طاولة ألعاب', 'Family and friends around a game table')}
         />
       </section>
 
       {/* ══════════════════════ REASONS ══════════════════════ */}
       <section className="section reasons" id="about">
-
-        {/* نرد أخضر يسار */}
-        <img
-          src={imgDiceGreenDark}
-          className="d dr-dl"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* كرت بستوني يسار */}
-        <img
-          src={imgCardPurple}
-          className="d dr-cl"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* كرت ديناري يمين */}
-        <img
-          src={imgCard}
-          className="d dr-cr"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد برتقالي يمين */}
-        <img
-          src={imgDiceBrown}
-          className="d dr-dr"
-          alt=""
-          aria-hidden="true"
-        />
+        <FloatingPieces pieces={REASON_PIECES} />
 
         <div className="container">
           <div className="section-heading">
-            <span className="eyebrow">اللعبة اللي بتجمعكم!</span>
-            <h2>مين قال اللعب إلو وقت محدد؟</h2>
+            <span className="eyebrow">{t('اللعبة اللي بتجمعكم!', 'The game that brings you together!')}</span>
+            <h2>{t('مين قال اللعب إلو وقت محدد؟', 'Who says playtime has a schedule?')}</h2>
             <p>
-              وين ما كنت ومع مين ما كنت، عنا اللعبة اللي بتحوّل أي قعدة لذكرى حلوة.
+              {t(
+                'وين ما كنت ومع مين ما كنت، عنا اللعبة اللي بتحوّل أي قعدة لذكرى حلوة.',
+                "Wherever you are and whoever you're with, we've got the game that turns any hangout into a great memory.",
+              )}
             </p>
           </div>
 
@@ -392,209 +398,210 @@ export default function Home() {
 
       {/* ══════════════════════ TYPES ══════════════════════ */}
       <section className="section types-section">
-
-        {/* نرد أخضر 3D يسار */}
-        <img
-          src={imgDiceGreen3D}
-          className="d dt-dl"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد برتقالي يمين */}
-        <img
-          src={imgDiceBrown}
-          className="d dt-dr"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* ورق UNO يمين أسفل */}
-        <img
-          src={imgUno1}
-          className="d dt-br"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* ورق شطي يسار أسفل */}
-        <img
-          src={imgUno2}
-          className="d dt-bl"
-          alt=""
-          aria-hidden="true"
-        />
+        <FloatingPieces pieces={TYPE_PIECES} />
 
         <div className="container">
           <div className="section-heading">
-            <span className="eyebrow">اختر مود السهرة</span>
-            <h2>شو جوّك اليوم؟</h2>
+            <span className="eyebrow">{t('اختر مود السهرة', 'Set the mood')}</span>
+            <h2>{t('شو جوّك اليوم؟', "What's your vibe today?")}</h2>
             <p>
-              اختار الفئة اللي بتشبه مزاج قعدتكم وبلّش المغامرة فوراً.
+              {t(
+                'اختار الفئة اللي بتشبه مزاج قعدتكم وبلّش المغامرة فوراً.',
+                "Pick the category that matches your crowd's mood and start the adventure right away.",
+              )}
             </p>
           </div>
 
-          <TypesCarousel items={types} autoplayDelay={3600} />
+          {typeItems.length > 0 ? (
+            <TypesCarousel items={typeItems} autoplayDelay={3600} />
+          ) : catalog.loading ? (
+            <TypesSkeleton />
+          ) : (
+            <p className="home-api-note">
+              {t('تعذّر تحميل التصنيفات حالياً.', "Couldn't load categories right now.")}{' '}
+              <Link to="/games">{t('تصفّح كل الألعاب', 'Browse all games')}</Link>
+            </p>
+          )}
         </div>
       </section>
 
       {/* ══════════════════════ GAMES ══════════════════════ */}
       <section className="section games-section" id="games">
+        <FloatingPieces pieces={GAMES_PIECES} />
+
         <div className="container">
           <div className="section-heading">
-            <span className="eyebrow">ألعاب بدك تجربها</span>
-            <h2>ألعاب رح تحب تجربها!</h2>
+            <span className="eyebrow">{t('ألعاب بدك تجربها', 'Games to try')}</span>
+            <h2>{t('ألعاب رح تحب تجربها!', "Games you'll love to try!")}</h2>
             <p>
-              اخترنا إلك شوية ألعاب بتستاهل تكون جزء من لَمّتك.
+              {t('اخترنا إلك شوية ألعاب بتستاهل تكون جزء من لَمّتك.', "We've picked a few games worth bringing to your next get-together.")}
             </p>
           </div>
 
-          <GamesCarousel items={games} autoplayDelay={4000} onRent={handleRent} onBuy={handleBuy} />
+          {carouselItems.length > 0 ? (
+            <GamesCarousel
+              items={carouselItems}
+              autoplayDelay={4000}
+              onRent={handleAdd('RENTAL')}
+              onBuy={handleAdd('PURCHASE')}
+              isFavorite={(item) => (item.id ? isFavorite(item.id) : false)}
+              onToggleFavorite={(item) => item.id && toggleFavoriteWithToast(item.id, item.title)}
+            />
+          ) : catalog.loading ? (
+            <CarouselSkeleton />
+          ) : (
+            <p className="home-api-note">
+              {catalog.error
+                ? t('تعذّر تحميل الألعاب حالياً.', "Couldn't load games right now.")
+                : t('ما في ألعاب بعد.', 'No games yet.')}{' '}
+              <Link to="/games">{t('تصفّح كل الألعاب', 'Browse all games')}</Link>
+            </p>
+          )}
+
+          {carouselItems.length > 0 && (
+            <div className="section-more">
+              <Link to="/games">
+                {t('شوف كل الألعاب', 'See all games')}
+                <ArrowLeft size={15} aria-hidden="true" className="dir-flip" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
       {/* ══════════════════════ PLACES ══════════════════════ */}
       <section className="section places-section" id="places">
+        <FloatingPieces pieces={PLACES_PIECES} />
+
         <div className="container">
           <div className="section-heading">
-            <span className="eyebrow">وين بتلاقي ألعابنا؟</span>
-            <h2>مقاهي شركائنا... اللعب عند أصوله!</h2>
+            <span className="eyebrow">
+              <Coffee size={12} aria-hidden="true" />
+              {t('وين بتلاقي ألعابنا؟', 'Where to find our games')}
+            </span>
+            <h2>{t('مقاهي شركائنا... العب على أصوله!', 'Our partner cafés... play it right!')}</h2>
             <p>
-              حابب تجرب ألعابنا مع فنجان قهوة ولمة حلوة؟
-              هدول المقاهي عندهم تشكيلة من ألعاب كرت ونرد جاهزة إلك!
+              {t(
+                'حابب تجرب ألعابنا مع فنجان قهوة ولمة حلوة؟ هدول المقاهي عندهم مكتبة من ألعاب كرت ونرد جاهزة إلك!',
+                'Want to try our games over a cup of coffee with good company? These cafés have a library of Kart W Nard games ready for you!',
+              )}
             </p>
           </div>
 
+          {partnerCafes.length === 0 ? (
+            cafes.loading ? <CafeGridSkeleton count={2} compact /> : (
+              <p className="home-api-note">
+                {cafes.error
+                  ? t('تعذّر تحميل المقاهي حالياً.', "Couldn't load cafés right now.")
+                  : t('رح نضيف مقاهي شريكة قريباً.', "We'll be adding partner cafés soon.")}
+              </p>
+            )
+          ) : (
           <div className="place-grid">
-            {places.map((place) => (
-              <article className="place-card" key={place}>
-                <div className={`place-photo cafe-${place}`}>
-                  <span className="cafe-scene">
-                    <i />
-                    <i />
-                    <i />
-                    <b>COFFEE</b>
-                  </span>
+            {partnerCafes.map((cafe, i) => (
+              <article className="place-card" key={cafe.id}>
+                <div className={`place-photo cafe-${(i % 2) + 1}`}>
+                  {cafe.primary_image_url ? (
+                    <img className="place-photo-img" src={cafe.primary_image_url} alt={cafe.name} loading="lazy" />
+                  ) : (
+                    <span className="cafe-scene">
+                      <i />
+                      <i />
+                      <i />
+                      <b>COFFEE</b>
+                    </span>
+                  )}
                 </div>
 
                 <div className="place-info">
-                  <h3>مقهى نَفَس وقهوة - الشعلان</h3>
+                  <h3>{cafe.name}</h3>
 
-                  <p>
-                    زاوية دافئة بتلاقي فيها المكان المخصص لعشاق ألعاب الطاولة
-                    والقهوة المختصة مع طاولات واسعة للّعب الجماعي.
-                  </p>
+                  <p>{cafe.description}</p>
 
                   <div className="place-bottom">
                     <span className="place-hours">
-                      <Clock3 size={12} />
-                      يومياً من 11:00 صباحاً حتى 12:30 منتصف الليل
+                      <Clock size={13} />
+                      {cafeHours(cafe)}
                     </span>
 
                     <span className="place-count">
-                      <ShoppingBag size={12} />
-                      5 ألعاب متوفرة
+                      <MapPin size={13} />
+                      {cafe.address}
                     </span>
 
-                    <button className="primary-btn">
-                      اكتشف ألعاب المكان
-                      <ArrowLeft size={12} />
-                    </button>
+                    <Link className="primary-btn" to={`/cafes/${cafe.id}`}>
+                      {t('اكتشف ألعاب المكان', "Explore this café's games")}
+                      <ArrowLeft size={12} className="dir-flip" />
+                    </Link>
                   </div>
                 </div>
               </article>
             ))}
+          </div>
+          )}
+
+          <div className="section-more">
+            <Link to="/cafes">
+              {t('شوف كل المقاهي الشريكة', 'See all partner cafés')}
+              <ArrowLeft size={15} aria-hidden="true" className="dir-flip" />
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ══════════════════════ ASSISTANT ══════════════════════ */}
       <section className="container assistant-banner">
-
-        {/* نرد أزرق/سماوي صغير */}
-        <img
-          src={imgDiceSmBlue}
-          className="d d--a-dice1"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* نرد بنفسجي صغير */}
-        <img
-          src={imgDiceSmPurple}
-          className="d d--a-dice2"
-          alt=""
-          aria-hidden="true"
-        />
+        <FloatingPieces pieces={ASSISTANT_PIECES} />
 
         <div className="assistant-icon">
-          <Bot size={39} />
-          <small>رفيق اللعبة</small>
-          <small>5 أسئلة بس!</small>
+          <Robot size={42} weight="duotone" />
+          <small>{t('رفيق اللعبة', 'Game buddy')}</small>
+          <small>{t('5 أسئلة بس!', 'Just 5 questions!')}</small>
         </div>
 
         <div className="assistant-copy">
           <span className="eyebrow">
-            اختيار تفاعلي سريع
-            <Sparkles size={11} />
+            {t('اختيار تفاعلي سريع', 'Quick interactive picker')}
+            <Sparkle size={12} weight="fill" />
           </span>
 
           <h2>
-            مو عارف شو اللعبة المناسبة؟ رفيق اللعبة بيساعدك!
+            {t('مو عارف شو اللعبة المناسبة؟ رفيق اللعبة بيساعدك!', "Not sure which game is right? Game buddy's got you!")}
           </h2>
 
           <p>
-            جاوب على كم سؤال صغير ومنلاقي اللعبة اللي بتناسب جوّك
-            وعدد اللاعبين والوقت المتاح عندكم.
+            {t(
+              'جاوب على كم سؤال صغير ومنلاقي اللعبة اللي بتناسب جوّك وعدد اللاعبين والوقت المتاح عندكم.',
+              "Answer a few quick questions and we'll find the game that fits your vibe, your group size and the time you have.",
+            )}
           </p>
 
-          <button
-            className="primary-btn"
-            onClick={() =>
-              document.getElementById('games')?.scrollIntoView({
-                behavior: 'smooth',
-              })
-            }
-          >
-            خلينا نختار لعبتك
-            <ArrowLeft size={13} />
-          </button>
+          <Link className="primary-btn" to="/quiz">
+            {t('خلينا نختار لعبتك', "Let's pick your game")}
+            <ArrowLeft size={13} className="dir-flip" />
+          </Link>
         </div>
       </section>
 
       {/* ══════════════════════ STEPS ══════════════════════ */}
       <section className="section steps-section">
+        <FloatingPieces pieces={STEPS_PIECES} />
+
         <div className="container">
           <div className="section-heading">
-            <h2>اللعب أسهل مما بتتخيل!</h2>
+            <h2>{t('اللعب أسهل مما بتتخيل!', 'Playing is easier than you think!')}</h2>
             <p>
-              اضغط على أي خطوة لتشوف كيف بتمشي رحلتك مع كرت ونرد.
+              {t('اضغط على أي خطوة لتشوف كيف بتمشي رحلتك مع كرت ونرد.', 'Tap any step to see how your journey with Kart W Nard works.')}
             </p>
           </div>
 
-          <div className="steps-progress">
-            <div className="steps-progress-fill" />
+          <StepsJourney steps={steps} />
 
-            <span
-              className="steps-marker"
-              style={{ right: `${8 + activeStep * 28}%` }}
-            >
-              ⚄
-            </span>
-          </div>
-
-          <div className="steps-grid">
-            {steps.map((step, i) => (
-              <button
-                className={`step-card ${activeStep === i ? 'active' : ''}`}
-                key={`${step.title}-${i}`}
-                onClick={() => setActiveStep(i)}
-              >
-                <b>{step.n}</b>
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-              </button>
-            ))}
+          <div className="section-more">
+            <Link to="/about">
+              {t('كيف بتشتغل كرت ونرد بالتفصيل', 'How Kart W Nard works, in detail')}
+              <ArrowLeft size={15} aria-hidden="true" className="dir-flip" />
+            </Link>
           </div>
         </div>
       </section>
@@ -603,9 +610,12 @@ export default function Home() {
       <section className="section reviews-section">
         <div className="container">
           <div className="section-heading">
-            <h2>اللعب أحلى لما تشاركنا تجاربكم!</h2>
+            <h2>{t('اللعب أحلى لما تشاركونا تجاربكم!', 'Playing is better when you share your stories!')}</h2>
             <p>
-              آراء نموذجية من مجتمع اللاعبين في كرت ونرد (محتوى تجريبي للعرض).
+              {t(
+                'آراء نموذجية من مجتمع اللاعبين في كرت ونرد (محتوى تجريبي للعرض).',
+                'Sample reviews from the Kart W Nard player community (demo content for display).',
+              )}
             </p>
           </div>
 
@@ -618,18 +628,34 @@ export default function Home() {
 
       {/* ══════════════════════ FINAL CTA ══════════════════════ */}
       <section className="final-cta">
-        <div className="container">
-          <h2>جاهز تخلي اللمة أحلى؟</h2>
+        <FloatingPieces pieces={CTA_PIECES} parallax />
+        <div className="container final-cta-inner">
+          <div className="final-cta-copy">
+            <h2>{t('جاهز تخلي اللمة أحلى؟', 'Ready to make your get-togethers even better?')}</h2>
 
-          <p>
-            مئات اللحظات الحلوة والضحك بانتظارك.
-            اختار لعبتك، خلّي السهرة غير!
-          </p>
+            <p>
+              {t(
+                'مئات اللحظات الحلوة والضحك بانتظارك. اختار لعبتك، خلّي السهرة غير!',
+                'Hundreds of great moments and laughs are waiting for you. Pick your game and make the night one to remember!',
+              )}
+            </p>
 
-          <a href="#games" className="primary-btn">
-            <Dice5 size={15} />
-            يلا نلعب!
-          </a>
+            <Link to="/games" className="primary-btn">
+              <RocketLaunch size={19} weight="bold" />
+              {t('يلا نلعب!', "Let's play!")}
+            </Link>
+          </div>
+
+          {/* <figure className="final-cta-media">
+            <img
+              src={ctaImg}
+              alt="أصحاب عم يلعبوا لعبة لوحية بسهرة دافية"
+              loading="lazy"
+              decoding="async"
+              width={536}
+              height={358}
+            />
+          </figure> */}
         </div>
       </section>
     </main>

@@ -1,10 +1,234 @@
-:root{
-  --gold:#F3BA5A;--gold-dark:#B8862E;--orange:#FF6D06;--pink:#C27D93;--purple:#4E498E;
-  --bg:#15132A;--surface:#1F1C3B;--surface-2:#2A2650;--border:#3B354D;
-  --text:#FFFFFF;--muted:#C5C0D6;--subtle:#87849F;--success:#38D39F;--danger:#EF4444;--rating:#FACC15;
-  --orange-gradient:linear-gradient(135deg,#FF852E,#FF6D06);
-  --progress-gradient:linear-gradient(90deg,#4E498E,#C27D93 55%,#FF6D06);
-  --font-display:'Lalezar','Tajawal',system-ui,sans-serif;
-  --font-body:'Tajawal',system-ui,sans-serif;
-  font-family:var(--font-body);color:var(--text);background:var(--bg);font-synthesis:none;text-rendering:optimizeLegibility;
+/* ═══════════════════════════════════════════════════════════════════════
+   كرت ونرد — Design Tokens
+   ───────────────────────────────────────────────────────────────────────
+   القاعدة: ما في لون مكتوب مباشرة بملفات المكونات. كل لون = token من هون.
+   - ألوان البراند ثابتة بالوضعين.
+   - الأسطح والنصوص والحدود بتتبدّل حسب [data-theme].
+   - للشفافية استخدم قنوات RGB:  rgb(var(--purple-rgb) / 0.35)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Brand (ثابتة) ── */
+  --gold: #F3BA5A;
+  --gold-hover: #F7C870;
+  --gold-dark: #B8862E;
+  --orange: #FF6D06;
+  --pink: #C27D93;
+  --purple: #4E498E;
+  --blue: #45AEDD;
+  --green: #38D39F;
+
+  --gold-rgb: 243 186 90;
+  --orange-rgb: 255 109 6;
+  --pink-rgb: 194 125 147;
+  --purple-rgb: 78 73 142;
+  --blue-rgb: 69 174 221;
+  --green-rgb: 56 211 159;
+  --red-rgb: 239 68 68;
+
+  --orange-gradient: linear-gradient(135deg, #FF852E, #FF6D06);
+  --gold-gradient: linear-gradient(135deg, #F7C870, #F3BA5A 55%, #E9A63A);
+  --progress-gradient: linear-gradient(90deg, #4E498E, #C27D93 55%, #FF6D06);
+
+  /* ── Typography ── */
+  --font-display: 'Zain', system-ui, sans-serif;
+  --font-body: 'Zain', system-ui, sans-serif;
+
+  --fs-2xs: 11px;  /* شارات صغيرة جداً فقط */
+  --fs-xs: 12px;   /* تسميات، بيانات وصفية */
+  --fs-sm: 13px;   /* نص ثانوي، أزرار صغيرة */
+  --fs-base: 15px; /* نص أساسي */
+  --fs-md: 16px;
+  --fs-lg: 18px;   /* عناوين البطاقات */
+  --fs-xl: 22px;   /* عناوين فرعية */
+  --fs-2xl: clamp(26px, 3.2vw, 34px);   /* عناوين الأقسام */
+  --fs-3xl: clamp(30px, 4.2vw, 44px);   /* عناوين الصفحات */
+  --fs-display: clamp(40px, 6.5vw, 76px);
+
+  --lh-tight: 1.3;
+  --lh-normal: 1.7;
+  --lh-relaxed: 1.9;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --fw-black: 900;
+  --fw-display: 800; /* وزن العناوين */
+
+  /* ── Spacing (4px grid) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --section-y: clamp(56px, 8vw, 96px);
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 32px);
+
+  /* ── Radius ── */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* ── Motion ── */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 0.15s;
+  --dur: 0.25s;
+  --dur-slow: 0.45s;
+
+  /* ── Layers ── */
+  --z-header: 100;
+  --z-dropdown: 150;
+  --z-toast: 300;
+
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═════════════════════════ الوضع الليلي (الافتراضي) ═════════════════════════ */
+:root,
+[data-theme='dark'] {
+  /* شارات العدّادات (السلة، المفضلة): بنفسجي مشبّع وصافي بدل الباهت، بيبرز عالغامق، تباين مع الأبيض ≈ 4.9:1 */
+  --badge-bg: linear-gradient(135deg, #8B7CF6, #6D5AE6);
+  --badge-shadow: 0 2px 10px rgb(109 90 230 / 0.5);
+  color-scheme: dark;
+
+  --bg: #15132A;
+  --bg-rgb: 21 19 42;
+  --surface: #1F1C3B;          /* بطاقات */
+  --surface-2: #2A2650;        /* عناصر مرفوعة، hover */
+  --surface-3: #352F63;        /* شرائح نشطة */
+  --surface-sunken: #18152F;   /* حقول إدخال، صناديق داخلية */
+  --surface-rgb: 31 28 59;
+
+  --border: rgb(var(--purple-rgb) / 0.32);
+  --border-strong: rgb(var(--purple-rgb) / 0.6);
+  --divider: rgb(var(--purple-rgb) / 0.22);
+
+  --text: #FFFFFF;
+  --text-rgb: 255 255 255;
+  --muted: #C5C0D6;
+  --subtle: #8F8BA8;
+  --heading: #FFFFFF;
+
+  --accent-text: var(--gold);  /* نص ذهبي على خلفية الصفحة */
+  --focus-ring: var(--gold);   /* إطار التركيز بالكيبورد */
+  --on-gold: #15132A;          /* نص فوق زر ذهبي */
+  --link: var(--gold);
+
+  --success: #38D39F;
+  --danger: #FF8A8A;
+  --danger-solid: #EF4444;
+  --rating: #FACC15;
+  --info: #B9B3F5;
+
+  --success-soft: rgb(var(--green-rgb) / 0.14);
+  --danger-soft: rgb(var(--red-rgb) / 0.14);
+  --gold-soft: rgb(var(--gold-rgb) / 0.14);
+  --purple-soft: rgb(var(--purple-rgb) / 0.3);
+  --blue-soft: rgb(var(--blue-rgb) / 0.16);
+
+  --header-bg: rgb(21 19 42 / 0.82);
+  --overlay: rgb(10 9 22 / 0.8);      /* شارات فوق الصور */
+  --img-bg: #2A2650;
+
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.22);
+  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 0.42);
+  --shadow-gold: 0 10px 30px rgb(var(--gold-rgb) / 0.22);
+  --btn-depth: 0 4px 0 var(--gold-dark);
+
+  --skeleton-base: rgb(255 255 255 / 0.06);
+  --skeleton-shine: rgb(255 255 255 / 0.12);
+
+  --glow-a: rgb(var(--pink-rgb) / 0.13);
+  --glow-b: rgb(var(--pink-rgb) / 0.10);
+  --glow-c: rgb(var(--purple-rgb) / 0.12);
+
+  --decor-opacity: 1;
+  /* السكرول بالليلي: مسار بلون خلفية الصفحة + مقبض ذهبي (لون الهوية) */
+  --scrollbar-track: var(--bg);
+  --scrollbar-thumb: linear-gradient(180deg, #F7CC7E 0%, var(--gold) 45%, var(--gold-dark) 100%);
+  --scrollbar-thumb-hover: linear-gradient(180deg, #FFD991 0%, var(--gold-hover) 50%, var(--gold) 100%);
+  --scrollbar-solid: var(--gold); /* لفايرفوكس (ما بيدعم التدرّج) */
+}
+
+/* ═════════════════════════ الوضع النهاري ═════════════════════════ */
+[data-theme='light'] {
+  /* شارات العدّادات (السلة، المفضلة): بنفسجي البراند، تباين مع الأبيض ≈ 7.9:1 */
+  --badge-bg: linear-gradient(135deg, #5D57A8, var(--purple));
+  --badge-shadow: 0 2px 6px rgb(var(--purple-rgb) / 0.35);
+  color-scheme: light;
+
+  --bg: #F6F4FB;
+  --bg-rgb: 246 244 251;
+  --surface: #FFFFFF;
+  --surface-2: #F1EEF9;
+  --surface-3: #E7E2F6;
+  --surface-sunken: #F7F5FC;
+  --surface-rgb: 255 255 255;
+
+  --border: #E4DFF1;
+  --border-strong: #CBC3E4;
+  --divider: #ECE8F6;
+
+  --text: #1D1936;
+  --text-rgb: 29 25 54;
+  --muted: #57526F;
+  --subtle: #6E6889;          /* كان أفتح (تباين 3.4) — صار مقروء على الأبيض */
+  --heading: #17142E;
+
+  --accent-text: #8F5C00;      /* ذهبي غني بيحقق تباين مريح على الأبيض (بدل البني الباهت) */
+  --focus-ring: var(--purple); /* الذهبي ما بيبين عالفاتح (1.75:1)، البنفسجي واضح */
+  --on-gold: #1D1936;
+  --link: #8A5600;
+
+  --success: #0B7A54;          /* أغمق شوي ليحقق تباين 4.5+ على الأبيض */
+  --danger: #C62828;
+  --danger-solid: #DC2626;
+  --rating: #E6A700;
+  --info: #4E498E;
+
+  --success-soft: rgb(var(--green-rgb) / 0.16);
+  --danger-soft: rgb(var(--red-rgb) / 0.1);
+  --gold-soft: rgb(var(--gold-rgb) / 0.22);
+  --purple-soft: rgb(var(--purple-rgb) / 0.1);
+  --blue-soft: rgb(var(--blue-rgb) / 0.14);
+
+  --header-bg: rgb(255 255 255 / 0.75); /* أشفّ بالفاتح، والـ blur بيحافظ على وضوح النص */
+  --overlay: rgb(255 255 255 / 0.9);
+  --img-bg: #EEEAF7;
+
+  --shadow-sm: 0 1px 3px rgb(39 30 84 / 0.08), 0 1px 2px rgb(39 30 84 / 0.05);
+  --shadow-md: 0 8px 24px rgb(39 30 84 / 0.09);
+  --shadow-lg: 0 20px 50px rgb(39 30 84 / 0.13);
+  --shadow-gold: 0 10px 26px rgb(var(--gold-rgb) / 0.35);
+  --btn-depth: 0 4px 0 #D99A2B;
+
+  --skeleton-base: #ECE8F5;
+  --skeleton-shine: #F8F6FC;
+
+  --glow-a: rgb(var(--pink-rgb) / 0.12);
+  --glow-b: rgb(var(--gold-rgb) / 0.14);
+  --glow-c: rgb(var(--purple-rgb) / 0.08);
+
+  --decor-opacity: 0.9;
+  /* السكرول بالنهاري: مسار بلون خلفية الصفحة + مقبض بنفسجي (لون الهوية) */
+  --scrollbar-track: var(--bg);
+  --scrollbar-thumb: linear-gradient(180deg, #7E78D2 0%, var(--purple) 55%, #3E3A78 100%);
+  --scrollbar-thumb-hover: linear-gradient(180deg, #8F89E0 0%, #5D57A8 55%, var(--purple) 100%);
+  --scrollbar-solid: var(--purple);
 }

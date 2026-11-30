@@ -1,0 +1,125 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   إشعارات react-toastify بهوية الموقع (بتتبع الثيم الفاتح/الغامق)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --toastify-font-family: var(--font-body, 'Zain', system-ui, sans-serif);
+  --toastify-z-index: var(--z-toast);
+  --toastify-toast-width: 360px;
+  --toastify-toast-min-height: 60px;
+  --toastify-toast-bd-radius: var(--r-md);
+  --toastify-toast-padding: 12px 14px;
+}
+
+.Toastify__toast.kt-toast {
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold, 700);
+  line-height: var(--lh-normal);
+  overflow: hidden;
+}
+
+/* شريط لون جانبي حسب النوع */
+.Toastify__toast.kt-toast::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--kt-accent);
+}
+
+.kt-toast--success { --kt-accent: var(--success, #22c55e); }
+.kt-toast--error { --kt-accent: var(--danger, #ef4444); }
+.kt-toast--info { --kt-accent: var(--blue, #3b82f6); }
+.kt-toast--removed { --kt-accent: var(--orange); }
+
+.kt-toast .Toastify__toast-icon {
+  width: 22px;
+  margin: 0;
+  color: var(--kt-accent);
+}
+
+.kt-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.kt-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kt-action {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid rgb(var(--gold-rgb) / 0.45);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.kt-action:hover {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.kt-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.kt-toast .Toastify__close-button {
+  /* المكتبة بتحطه absolute بالزاوية؛ منرجّعه جزء من الصف ليكون بنص الإشعار وما يغطي الحافة */
+  position: static;
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-xs);
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.kt-toast .Toastify__close-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.kt-toast .Toastify__close-button:hover {
+  opacity: 1;
+}
+
+/* شريط الوقت المتبقي */
+.kt-toast .Toastify__progress-bar {
+  background: var(--kt-accent);
+  opacity: 0.85 !important;
+}
+
+.kt-toast .Toastify__progress-bar--bg {
+  background: var(--divider);
+}
+
+@media (max-width: 480px) {
+  .Toastify__toast-container {
+    padding: var(--space-2);
+  }
+
+  .Toastify__toast.kt-toast {
+    margin-bottom: var(--space-2);
+  }
+}

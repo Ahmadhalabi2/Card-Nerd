@@ -1,415 +1,289 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  Search,
-  Heart,
-  ShoppingBag,
-  SlidersHorizontal,
-  X,
-  Users,
-  Clock3,
-  Star,
-  ShoppingCart,
-} from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Heart, MagnifyingGlass, SlidersHorizontal, Tote, X } from '@phosphor-icons/react'
 
 import './Games.css'
-import gameImage from '../../assets/images/Container (15).svg'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
-import { games } from '../../data/games'
+import GamesPager from './GamesPager'
+import { ErrorState } from '../../components/ui/ui'
+import { GameGridSkeleton } from '../../components/ui/Skeleton'
+import { categoriesApi, gamesApi } from '../../lib/endpoints'
+import { LEVEL_LABEL, normalizeArabic } from '../../lib/format'
+import type { Category, GameListItem, TopRatedGame } from '../../lib/types'
+import { useAsync } from '../../lib/useAsync'
+import { useShopActions } from '../../lib/useShopActions'
+import { usePageMeta } from '../../lib/usePageMeta'
+import { usePreferences } from '../../context/PreferencesContext'
 
-type CartItem = { id: number; type: 'rent' | 'buy'; title: string }
+const ALL = 'all'
 
-const categories = [
-  { label: 'الفئة', value: 'الكل' },
-  { label: 'ألغاز', value: 'ألغاز' },
-  { label: 'أطفال', value: 'أطفال' },
-  { label: 'استراتيجية', value: 'استراتيجية' },
-  { label: 'حفلات ولمّات', value: 'حفلات ولمّات' },
-]
+// دالة مش ثوابت: النصوص بتنحسب وقت الرندر حسب اللغة
+type T = (ar: string, en: string) => string
 
-const playerOptions = [
-  { label: 'عدد اللاعبين', value: 'عدد اللاعبين' },
-  { label: '2-4 لاعبين', value: '2-4 لاعبين' },
-  { label: '5-8 لاعبين', value: '5-8 لاعبين' },
-  { label: '9 لاعبين أو أكثر', value: '9 لاعبين أو أكثر' },
-]
+const getFilterOptions = (t: T) => ({
+  playerOptions: [
+    { label: t('عدد اللاعبين', 'Players'), value: ALL },
+    { label: t('2-4 لاعبين', '2-4 players'), value: '2-4' },
+    { label: t('5-8 لاعبين', '5-8 players'), value: '5-8' },
+    { label: t('9 لاعبين أو أكثر', '9+ players'), value: '9+' },
+  ],
+  timeOptions: [
+    { label: t('مدة اللعب', 'Play time'), value: ALL },
+    { label: t('أقل من 30 دقيقة', 'Under 30 min'), value: '<30' },
+    { label: t('30-60 دقيقة', '30-60 min'), value: '30-60' },
+    { label: t('أكثر من 60 دقيقة', 'Over 60 min'), value: '>60' },
+  ],
+  ageOptions: [
+    { label: t('العمر المناسب', 'Age'), value: ALL },
+    { label: t('ألعاب أطفال (أقل من 8)', 'Kids (under 8)'), value: '<8' },
+    { label: t('ألعاب يافعين (8-11)', 'Tweens (8-11)'), value: '8-11' },
+    { label: t('ألعاب الكبار (12 وأكثر)', 'Teens & adults (12+)'), value: '12+' },
+  ],
+  difficultyOptions: [
+    { label: t('الصعوبة', 'Difficulty'), value: ALL },
+    { label: LEVEL_LABEL.EASY, value: 'EASY' },
+    { label: LEVEL_LABEL.MEDIUM, value: 'MEDIUM' },
+    { label: LEVEL_LABEL.HARD, value: 'HARD' },
+  ],
+})
 
-const timeOptions = [
-  { label: 'مدة اللعب', value: 'مدة اللعب' },
-  { label: 'أقل من 30 دقيقة', value: 'أقل من 30 دقيقة' },
-  { label: '30-60 دقيقة', value: '30-60 دقيقة' },
-  { label: 'أكثر من 60 دقيقة', value: 'أكثر من 60 دقيقة' },
-]
+// اللعبة بتناسب المدى إذا في تقاطع بين [min_players, max_players] والمدى المختار
+function matchesPlayers(g: GameListItem, v: string) {
+  if (v === '2-4') return g.min_players <= 4 && g.max_players >= 2
+  if (v === '5-8') return g.min_players <= 8 && g.max_players >= 5
+  if (v === '9+') return g.max_players >= 9
+  return true
+}
 
-const ageOptions = [
-  { label: 'العمر المناسب', value: 'العمر' },
-  { label: 'ألعاب أطفال (أقل من 8)', value: 'أقل من 8 سنوات' },
-  { label: 'ألعاب يافعين (8-11)', value: '8-11 سنة' },
-  { label: 'ألعاب الكبار (12 وأكثر)', value: '12 سنة أو أكثر' },
-]
+function matchesTime(g: GameListItem, v: string) {
+  const m = g.play_duration_minutes
+  if (v === '<30') return m < 30
+  if (v === '30-60') return m >= 30 && m <= 60
+  if (v === '>60') return m > 60
+  return true
+}
 
-const difficultyOptions = [
-  { label: 'الصعوبة', value: 'الصعوبة' },
-  { label: 'سهل', value: 'سهل' },
-  { label: 'متوسط', value: 'متوسط' },
-  { label: 'صعب', value: 'صعب' },
-]
+function matchesAge(g: GameListItem, v: string) {
+  if (v === '<8') return g.min_age < 8
+  if (v === '8-11') return g.min_age >= 8 && g.min_age <= 11
+  if (v === '12+') return g.min_age >= 12
+  return true
+}
+
+interface CatalogData {
+  games: GameListItem[]
+  categories: Category[]
+  ratings: Map<number, TopRatedGame>
+}
+
+export async function loadCatalog(): Promise<CatalogData> {
+  const [games, categories, top] = await Promise.all([
+    gamesApi.list(),
+    categoriesApi.list(),
+    gamesApi.topRated().catch(() => [] as TopRatedGame[]), // التقييمات إضافية، ما بتوقف الصفحة
+  ])
+  return { games, categories, ratings: new Map(top.map((t) => [t.id, t])) }
+}
 
 export default function Games() {
+  const { t } = usePreferences()
+  usePageMeta(
+    t('كل الألعاب', 'All games'),
+    t(
+      'تصفّح مكتبة ألعاب الطاولة: استراتيجية، حفلات، ألغاز، أطفال وأكتر. فلتر حسب عدد اللاعبين والوقت والعمر.',
+      'Browse our board game library: strategy, party, puzzles, kids and more. Filter by players, play time and age.',
+    ),
+  )
+  const { playerOptions, timeOptions, ageOptions, difficultyOptions } = useMemo(() => getFilterOptions(t), [t])
+  const [params, setParams] = useSearchParams()
+  const { data, error, loading, reload } = useAsync(() => loadCatalog(), [])
+  const { count: cartCount, favorites } = useShopActions()
+
+  const category = params.get('category') ?? ALL
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('الكل')
-  const [players, setPlayers] = useState('عدد اللاعبين')
-  const [time, setTime] = useState('مدة اللعب')
-  const [age, setAge] = useState('العمر')
-  const [difficulty, setDifficulty] = useState('الصعوبة')
-  const [favorites, setFavorites] = useState<number[]>([])
-  const [cart, setCart] = useState<CartItem[]>([])
+  const [players, setPlayers] = useState(ALL)
+  const [time, setTime] = useState(ALL)
+  const [age, setAge] = useState(ALL)
+  const [difficulty, setDifficulty] = useState(ALL)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
 
-  const cartCount = cart.length
-
-  const addToCart = (id: number, type: 'rent' | 'buy') => {
-    const game = games.find((g) => g.id === id)
-    if (!game) return
-    setCart((cur) => [...cur, { id, type, title: game.title }])
+  const setCategory = (value: string) => {
+    const next = new URLSearchParams(params)
+    if (value === ALL) next.delete('category')
+    else next.set('category', value)
+    setParams(next, { replace: true })
   }
 
-  const filteredGames = useMemo(() => {
-    return games.filter((game) => {
-      const term = search.trim()
+  const categoryName = useMemo(() => new Map(data?.categories.map((c) => [c.id, c.name]) ?? []), [data])
 
-      const matchesSearch =
-        game.title.includes(term) ||
-        game.category.includes(term)
+  const categoryOptions = useMemo(
+    () => [{ label: t('الفئة', 'Category'), value: ALL }, ...(data?.categories.map((c) => ({ label: c.name, value: String(c.id) })) ?? [])],
+    [data, t],
+  )
 
-      const matchesCategory =
-        category === 'الكل' || game.category === category
-
-      const matchesPlayers =
-        players === 'عدد اللاعبين' ||
-        (players === '2-4 لاعبين' &&
-          game.players >= 2 &&
-          game.players <= 4) ||
-        (players === '5-8 لاعبين' &&
-          game.players >= 5 &&
-          game.players <= 8) ||
-        (players === '9 لاعبين أو أكثر' &&
-          game.players >= 9)
-
-      const matchesTime =
-        time === 'مدة اللعب' ||
-        (time === 'أقل من 30 دقيقة' &&
-          game.minutes < 30) ||
-        (time === '30-60 دقيقة' &&
-          game.minutes >= 30 &&
-          game.minutes <= 60) ||
-        (time === 'أكثر من 60 دقيقة' &&
-          game.minutes > 60)
-
-      const matchesAge =
-        age === 'العمر' ||
-        (age === 'أقل من 8 سنوات' && game.age < 8) ||
-        (age === '8-11 سنة' &&
-          game.age >= 8 &&
-          game.age <= 11) ||
-        (age === '12 سنة أو أكثر' && game.age >= 12)
-
-      const matchesDifficulty =
-        difficulty === 'الصعوبة' ||
-        game.difficulty === difficulty
-
+  const visibleGames = useMemo(() => {
+    const games = data?.games ?? []
+    // المفضلة قائمة شخصية: بتنعرض كاملة بدون بحث ولا فلاتر (والفلاتر بتضل محفوظة للرجعة)
+    if (onlyFavorites) return games.filter((g) => favorites.includes(g.id))
+    const term = normalizeArabic(search)
+    return games.filter((g) => {
+      const haystack = normalizeArabic(`${g.name} ${categoryName.get(g.category_id) ?? ''} ${g.description}`)
       return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesPlayers &&
-        matchesTime &&
-        matchesAge &&
-        matchesDifficulty
+        (!term || haystack.includes(term)) &&
+        (category === ALL || String(g.category_id) === category) &&
+        matchesPlayers(g, players) &&
+        matchesTime(g, time) &&
+        matchesAge(g, age) &&
+        (difficulty === ALL || g.level_game === difficulty)
       )
     })
-  }, [search, category, players, time, age, difficulty])
+  }, [data, search, category, players, time, age, difficulty, onlyFavorites, favorites, categoryName])
 
   const resetFilters = () => {
     setSearch('')
-    setCategory('الكل')
-    setPlayers('عدد اللاعبين')
-    setTime('مدة اللعب')
-    setAge('العمر')
-    setDifficulty('الصعوبة')
-  }
-
-  const toggleFavorite = (id: number) => {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    )
+    setCategory(ALL)
+    setPlayers(ALL)
+    setTime(ALL)
+    setAge(ALL)
+    setDifficulty(ALL)
+    setOnlyFavorites(false)
   }
 
   return (
-    <main className="games-page" dir="rtl">
+    <main className="games-page">
       <div className="games-container">
-
         {/* عنوان الصفحة */}
         <header className="games-heading">
-          <div className="games-heading-actions">
-            <button
-              className="games-icon-button"
-              aria-label="المفضلة"
-            >
-              <Heart size={17} />
-              {favorites.length > 0 && (
-                <span className="games-badge">{favorites.length}</span>
-              )}
-            </button>
-
-            <button
-              className="games-icon-button"
-              aria-label="سلة التسوق"
-            >
-              <ShoppingBag size={17} />
-              {cartCount > 0 && (
-                <span className="games-badge">{cartCount}</span>
-              )}
-            </button>
-          </div>
-
           <div>
-            <span className="games-eyebrow">
-              مكتبة كرت ونرد
-            </span>
-
-            <h1>كل الألعاب بمكان واحد!</h1>
-
-            <p>
-              دور، اكتشف، واختار اللعبة اللي على جوّك.
-            </p>
+            {onlyFavorites ? (
+              <>
+                <span className="games-eyebrow">{t('مفضلتك', 'Your favorites')}</span>
+                <h1>{t('ألعابك المفضلة', 'Your favorite games')}</h1>
+                <p>{t('الألعاب اللي حفظتها لترجعلها بسرعة.', 'The games you saved to come back to quickly.')}</p>
+              </>
+            ) : (
+              <>
+                <span className="games-eyebrow">{t('مكتبة كرت ونرد', 'The Kart W Nard library')}</span>
+                <h1>{t('كل الألعاب بمكان واحد!', 'All the games in one place!')}</h1>
+                <p>{t('دور، اكتشف، واختار اللعبة اللي على جوّك.', 'Browse, discover, and pick the game that matches your vibe.')}</p>
+              </>
+            )}
           </div>
         </header>
 
-        {/* البحث والفلاتر */}
-        <section
-          className="games-filter-panel"
-          aria-label="البحث وتصفية الألعاب"
-        >
+        {/* البحث والفلاتر (مخفية بوضع المفضلة) */}
+        {!onlyFavorites && (
+        <section className="games-filter-panel" aria-label={t('البحث وتصفية الألعاب', 'Search and filter games')}>
           <label className="games-search">
-            <Search size={16} />
-
+            <MagnifyingGlass size={16} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="ابحث باسم اللعبة، الفئة، أو كلمة مفتاحية..."
+              placeholder={t('ابحث باسم اللعبة، الفئة، أو كلمة مفتاحية...', 'Search by game name, category, or keyword...')}
+              aria-label={t('بحث', 'Search')}
             />
-
             {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label="مسح البحث"
-              >
+              <button type="button" onClick={() => setSearch('')} aria-label={t('مسح البحث', 'Clear search')}>
                 <X size={15} />
               </button>
             )}
           </label>
 
           <div className="games-filter-row">
-
-            <CustomSelect
-              placeholder="الفئة"
-              value={category}
-              onChange={setCategory}
-              options={categories}
-            />
-
-            <CustomSelect
-              placeholder="عدد اللاعبين"
-              value={players}
-              onChange={setPlayers}
-              options={playerOptions}
-            />
-
-            <CustomSelect
-              placeholder="مدة اللعب"
-              value={time}
-              onChange={setTime}
-              options={timeOptions}
-            />
-
-            <CustomSelect
-              placeholder="العمر"
-              value={age}
-              onChange={setAge}
-              options={ageOptions}
-            />
-
-            <CustomSelect
-              placeholder="الصعوبة"
-              value={difficulty}
-              onChange={setDifficulty}
-              options={difficultyOptions}
-            />
-
+            <CustomSelect placeholder={t('الفئة', 'Category')} value={category} onChange={setCategory} options={categoryOptions} />
+            <CustomSelect placeholder={t('عدد اللاعبين', 'Players')} value={players} onChange={setPlayers} options={playerOptions} />
+            <CustomSelect placeholder={t('مدة اللعب', 'Play time')} value={time} onChange={setTime} options={timeOptions} />
+            <CustomSelect placeholder={t('العمر', 'Age')} value={age} onChange={setAge} options={ageOptions} />
+            <CustomSelect placeholder={t('الصعوبة', 'Difficulty')} value={difficulty} onChange={setDifficulty} options={difficultyOptions} />
           </div>
         </section>
-
-        {/* عدد النتائج */}
-        <div className="games-results-bar">
-          <div className="games-results-count">
-            <SlidersHorizontal size={14} />
-
-            عرض <b>{filteredGames.length}</b> من أصل{' '}
-            <b>{games.length}</b> لعبة
-          </div>
-
-          <button
-            className="games-reset"
-            onClick={resetFilters}
-          >
-            مسح الفلاتر <X size={12} />
-          </button>
-        </div>
-
-        {category !== 'الكل' && (
-          <div className="games-active-filter">
-            الفئة: {category}
-
-            <button
-              onClick={() => setCategory('الكل')}
-              aria-label="إزالة فلتر الفئة"
-            >
-              <X size={12} />
-            </button>
-          </div>
         )}
 
-        {/* بطاقات الألعاب */}
-        {filteredGames.length > 0 ? (
-          <section
-            className="games-grid"
-            aria-label="قائمة الألعاب"
-          >
-            {filteredGames.map((game) => (
-              <article
-                className="game-product-card"
-                key={game.id}
-              >
-                <div className="game-product-image">
-                  <img
-                    src={gameImage}
-                    alt={game.title}
-                  />
-
-                  <span className="game-product-tag">
-                    {game.tag}
-                  </span>
-
-                  <button
-                    className={`game-favorite ${
-                      favorites.includes(game.id)
-                        ? 'is-favorite'
-                        : ''
-                    }`}
-                    onClick={() => toggleFavorite(game.id)}
-                    aria-label={`إضافة ${game.title} للمفضلة`}
-                    aria-pressed={favorites.includes(game.id)}
-                  >
-                    <Heart
-                      size={14}
-                      fill={
-                        favorites.includes(game.id)
-                          ? 'currentColor'
-                          : 'none'
-                      }
-                    />
-                  </button>
-
-                  <span className="game-rating">
-                    <Star size={11} fill="currentColor" />
-                    {game.rating}
-                  </span>
-                </div>
-
-                <div className="game-product-content">
-                  <span className="game-product-category">
-                    {game.category}
-                  </span>
-
-                  <h2>
-                    <Link
-                      to={`/games/${game.id}`}
-                      className="game-product-link"
-                    >
-                      {game.title}
-                    </Link>
-                  </h2>
-
-                  <p className="game-product-description">
-                    لعبة ممتعة مليانة حماس وتحديات،
-                    بتجمع الأصحاب والعيلة بأجواء حلوة.
-                  </p>
-
-                  <div className="game-product-meta">
-                    <span>
-                      <Users size={12} />
-                      2-{game.players} لاعبين
-                    </span>
-
-                    <span>
-                      <Clock3 size={12} />
-                      {game.minutes} دقيقة
-                    </span>
-                  </div>
-
-                  <div className="game-product-prices">
-                    <div>
-                      <small>استئجار يوم</small>
-                      <b className="rent-price">
-                        {game.rent} ل.س
-                      </b>
-                    </div>
-
-                    <div>
-                      <small>شراء</small>
-                      <b>
-                        {game.buy.toLocaleString('en-US')} ل.س
-                      </b>
-                    </div>
-                  </div>
-
-                  <div className="game-product-actions">
-                    <button
-                      className="game-rent-button"
-                      onClick={() => addToCart(game.id, 'rent')}
-                    >
-                      <ShoppingBag size={13} />
-                      استئجار
-                    </button>
-
-                    <button
-                      className="game-buy-button"
-                      onClick={() => addToCart(game.id, 'buy')}
-                    >
-                      <ShoppingCart size={13} />
-                      اشتري
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </section>
+        {loading && !data ? (
+          <GameGridSkeleton count={9} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={reload} />
         ) : (
-          <div className="games-empty">
-            <Search size={25} />
+          <>
+            {/* عدد النتائج */}
+            <div className="games-results-bar">
+              <div className="games-results-count">
+                {onlyFavorites ? (
+                  <>
+                    <Heart size={14} weight="fill" />
+                    <b>{visibleGames.length}</b> {t('لعبة بالمفضلة', visibleGames.length === 1 ? 'favorite game' : 'favorite games')}
+                  </>
+                ) : (
+                  <>
+                    <SlidersHorizontal size={14} />
+                    {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{data?.games.length ?? 0}</b>{' '}
+                    {t('لعبة', 'games')}
+                  </>
+                )}
+              </div>
 
-            <h2>ما لقينا ألعاب بهالمواصفات</h2>
+              {/* أدوات سريعة: المفضلة والسلة جنب نتائج البحث، قريبة من البطاقات اللي بتأثر فيها */}
+              <div className="games-toolbar">
+                <button
+                  type="button"
+                  className={`games-tool ${onlyFavorites ? 'is-active' : ''}`}
+                  aria-pressed={onlyFavorites}
+                  onClick={() => setOnlyFavorites((v) => !v)}
+                  title={onlyFavorites ? t('عرض كل الألعاب', 'Show all games') : t('عرض المفضلة فقط', 'Show favorites only')}
+                >
+                  <Heart size={15} weight={onlyFavorites ? 'fill' : 'bold'} aria-hidden="true" />
+                  {t('المفضلة', 'Favorites')}
+                  {favorites.length > 0 && <span className="games-tool-count">{favorites.length}</span>}
+                </button>
 
-            <p>
-              جرّب تغيّر كلمات البحث أو امسح الفلاتر.
-            </p>
+                <Link className="games-tool" to="/cart" aria-label={t(`السلة، ${cartCount} عناصر`, `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`)}>
+                  <Tote size={15} aria-hidden="true" />
+                  {t('السلة', 'Cart')}
+                  {cartCount > 0 && <span className="games-tool-count">{cartCount}</span>}
+                </Link>
 
-            <button onClick={resetFilters}>
-              عرض كل الألعاب
-            </button>
-          </div>
+                {!onlyFavorites && (
+                  <>
+                    <span className="games-toolbar-divider" aria-hidden="true" />
+                    <button className="games-reset" onClick={resetFilters}>
+                      {t('مسح الفلاتر', 'Clear filters')} <X size={12} />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {!onlyFavorites && category !== ALL && (
+              <div className="games-active-filter">
+                {t('الفئة', 'Category')}: {categoryName.get(Number(category)) ?? category}
+                <button onClick={() => setCategory(ALL)} aria-label={t('إزالة فلتر الفئة', 'Remove category filter')}>
+                  <X size={12} />
+                </button>
+              </div>
+            )}
+
+            {/* بطاقات الألعاب */}
+            {visibleGames.length > 0 ? (
+              <GamesPager games={visibleGames} categoryName={categoryName} ratings={data?.ratings} />
+            ) : (
+              onlyFavorites ? (
+                // المفضلة فاضية: منشرح كيف تنضاف الألعاب بدل رسالة "ما لقينا نتائج"
+                <div className="games-empty games-empty--fav">
+                  <Heart size={25} weight="fill" />
+                  <h2>{t('مفضلتك لسا فاضية', 'Your favorites list is empty')}</h2>
+                  <p>{t('اكبس على ♡ بأي لعبة بتعجبك، بتنحفظ هون لترجعلها بسرعة.', 'Tap ♡ on any game you like and it will be saved here for later.')}</p>
+                  <button onClick={() => setOnlyFavorites(false)}>{t('تصفّح الألعاب', 'Browse games')}</button>
+                </div>
+              ) : (
+                <div className="games-empty">
+                  <MagnifyingGlass size={25} />
+                  <h2>{t('ما لقينا ألعاب بهالمواصفات', 'No games match these filters')}</h2>
+                  <p>{t('جرّب تغيّر كلمات البحث أو امسح الفلاتر.', 'Try different search words or clear the filters.')}</p>
+                  <button onClick={resetFilters}>{t('عرض كل الألعاب', 'Show all games')}</button>
+                </div>
+              )
+            )}
+          </>
         )}
       </div>
     </main>

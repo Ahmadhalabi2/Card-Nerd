@@ -1,8 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { CalendarClock, ChevronLeft, ChevronRight, Clock3, Heart, ShoppingBag, Star, Users } from 'lucide-react'
+import { CalendarCheck, CaretLeft, CaretRight, Clock, Heart, ShoppingCartSimple, Star, Users } from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
+import { usePreferences } from '../../context/PreferencesContext'
 import './GamesCarousel.css'
 
 export interface GameItem {
+  id?: number
+  /** متوسط التقييم إذا موجود، مثال "4.5" */
+  rating?: string
+  available?: boolean
   icon: string
   image?: string
   title: string
@@ -20,11 +26,17 @@ interface Props {
   autoplayDelay?: number
   onRent?: (item: GameItem) => void
   onBuy?: (item: GameItem) => void
+  isFavorite?: (item: GameItem) => boolean
+  onToggleFavorite?: (item: GameItem) => void
 }
 
-export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onBuy }: Props) {
+export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onBuy, isFavorite, onToggleFavorite }: Props) {
+  const { t } = usePreferences()
   const [active, setActive] = useState(0)
-  const [favs, setFavs] = useState<Set<number>>(new Set())
+  const [localFavs, setFavs] = useState<Set<number>>(new Set())
+  const favs = {
+    has: (i: number) => (isFavorite ? isFavorite(items[i]) : localFavs.has(i)),
+  }
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const count = items.length
 
@@ -52,6 +64,7 @@ export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onB
 
   function toggleFav(i: number, e: React.MouseEvent) {
     e.stopPropagation()
+    if (onToggleFavorite) return onToggleFavorite(items[i])
     setFavs(prev => {
       const next = new Set(prev)
       next.has(i) ? next.delete(i) : next.add(i)
@@ -79,55 +92,64 @@ export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onB
             >
               {/* ── Art area ── */}
               <div className="gc-art">
-                <span className="gc-available"><i />متاحة</span>
+                <span className="gc-available"><i />{item.available === false ? t('غير متاحة', 'Unavailable') : t('متاحة', 'Available')}</span>
                 <button
                   className={`gc-fav${favs.has(i) ? ' gc-fav--active' : ''}`}
-                  aria-label="أضف للمفضلة"
+                  aria-label={favs.has(i) ? t(`إزالة ${item.title} من المفضلة`, `Remove ${item.title} from favorites`) : t(`إضافة ${item.title} للمفضلة`, `Add ${item.title} to favorites`)}
+                  aria-pressed={favs.has(i)}
                   onClick={(e) => toggleFav(i, e)}
                 >
-                  <Heart size={15} fill={favs.has(i) ? 'currentColor' : 'none'} />
+                  <Heart size={16} weight={favs.has(i) ? 'fill' : 'bold'} />
                 </button>
-                {item.image
-                  ? <img src={item.image} className="gc-art-img" alt={item.title} />
-                  : <span className="gc-emoji">{item.icon}</span>
-                }
-                <span className="gc-rating"><Star size={11} fill="currentColor" />4.9</span>
+                {/* صورة الكرت النشط بتفتح صفحة اللعبة (الكروت الجانبية بتنقل الكاروسيل بس) */}
+                {item.id && isActive ? (
+                  <Link to={`/games/${item.id}`} className="gc-art-link" aria-label={t(`تفاصيل ${item.title}`, `${item.title} details`)} tabIndex={-1}>
+                    {item.image ? <img src={item.image} className="gc-art-img" alt="" /> : <span className="gc-emoji">{item.icon}</span>}
+                  </Link>
+                ) : item.image ? (
+                  <img src={item.image} className="gc-art-img" alt={item.title} />
+                ) : (
+                  <span className="gc-emoji">{item.icon}</span>
+                )}
+                {item.rating && <span className="gc-rating"><Star size={12} weight="fill" />{item.rating}</span>}
               </div>
 
               {/* ── Content ── */}
               <div className="gc-content">
                 <small className="gc-tag">{item.tag}</small>
-                <h3>{item.title}</h3>
+                <h3>{item.id && isActive ? <Link to={`/games/${item.id}`}>{item.title}</Link> : item.title}</h3>
                 <p>{item.desc}</p>
 
                 <div className="gc-meta">
-                  <span><Users size={12} />{item.players}</span>
-                  <span><Clock3 size={12} />{item.time}</span>
+                  <span><Users size={13} />{item.players}</span>
+                  <span><Clock size={13} />{item.time}</span>
                 </div>
 
                 <div className="gc-price">
                   <div>
-                    <small>استئجار من</small>
+                    <small>{t('استئجار من', 'Rent from')}</small>
                     <b>{item.rent}</b>
                   </div>
                   <div>
-                    <small>شراء</small>
+                    <small>{t('شراء', 'Buy')}</small>
                     <b>{item.buy}</b>
                   </div>
                 </div>
 
                 <div className="gc-actions">
                   <button
-                    className="gc-btn-secondary"
-                    onClick={(e) => { e.stopPropagation(); onBuy?.(item) }}
-                  >
-                    <ShoppingBag size={12} />اشتري
-                  </button>
-                  <button
                     className="gc-btn-primary"
+                    disabled={item.available === false}
                     onClick={(e) => { e.stopPropagation(); onRent?.(item) }}
                   >
-                    <CalendarClock size={12} />استأجر
+                    <CalendarCheck size={14} />{t('استأجر', 'Rent')}
+                  </button>
+                  <button
+                    className="gc-btn-secondary"
+                    disabled={item.available === false}
+                    onClick={(e) => { e.stopPropagation(); onBuy?.(item) }}
+                  >
+                    <ShoppingCartSimple size={14} />{t('اشتري', 'Buy')}
                   </button>
                 </div>
               </div>
@@ -138,8 +160,8 @@ export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onB
 
       {/* ── Controls: arrow · dots · arrow ── */}
       <div className="gc-controls">
-        <button className="gc-arrow" onClick={() => goTo(active - 1)} aria-label="اللعبة السابقة">
-          <ChevronRight size={17} />
+        <button className="gc-arrow" onClick={() => goTo(active - 1)} aria-label={t('اللعبة السابقة', 'Previous game')}>
+          <CaretRight size={18} className="dir-flip" />
         </button>
 
         <div className="gc-dots" role="tablist">
@@ -150,13 +172,13 @@ export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onB
               onClick={() => goTo(i)}
               role="tab"
               aria-selected={i === active}
-              aria-label={`لعبة ${i + 1}`}
+              aria-label={t(`لعبة ${i + 1}`, `Game ${i + 1}`)}
             />
           ))}
         </div>
 
-        <button className="gc-arrow" onClick={() => goTo(active + 1)} aria-label="اللعبة التالية">
-          <ChevronLeft size={17} />
+        <button className="gc-arrow" onClick={() => goTo(active + 1)} aria-label={t('اللعبة التالية', 'Next game')}>
+          <CaretLeft size={18} className="dir-flip" />
         </button>
       </div>
     </div>

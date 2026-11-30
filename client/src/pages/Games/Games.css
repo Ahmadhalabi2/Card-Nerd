@@ -1,348 +1,338 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   صفحة الألعاب — كل الألوان من tokens (variables.css)
+   ═══════════════════════════════════════════════════════════════════════ */
+
 .games-page {
-  --games-bg: #15132a;
-  --games-panel: #211e3d;
-  --games-card: #211e3b;
-  --games-border: #39335f;
-  --games-gold: #f5b943;
-  --games-muted: #b7b1c9;
-
   min-height: calc(100vh - 150px);
-  padding: 72px 24px 110px;
-  color: #f7f4ff;
-
-  background:
-    radial-gradient(
-      ellipse at 50% 32%,
-      rgba(80, 57, 91, .16),
-      transparent 55%
-    ),
-    var(--games-bg);
-
-  font-family: inherit;
+  padding: var(--space-16) var(--gutter) var(--space-20);
+  color: var(--text);
 }
 
 .games-container {
-  width: min(100%, 1344px);
-  margin: 0 auto;
+  width: min(100%, 1280px);
+  margin-inline: auto;
 }
 
-/* العنوان */
+/* ═══════════════════ العنوان ═══════════════════ */
 
 .games-heading {
   position: relative;
-  min-height: 150px;
-
+  min-height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
-
+  margin-bottom: var(--space-8);
   text-align: center;
-  margin-bottom: 22px;
 }
 
 .games-heading h1 {
-  margin: 0 0 8px;
-  color: #f7f4ff;
-  font-size: clamp(30px, 3vw, 42px);
-  font-weight: 800;
+  margin: 0 0 var(--space-2);
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
 }
 
 .games-heading p {
   margin: 0;
-  color: var(--games-muted);
-  font-size: 14px;
+  color: var(--muted);
+  font-size: var(--fs-base);
 }
 
 .games-eyebrow {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgb(var(--gold-rgb) / 0.35);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-normal);
 }
 
-.games-heading-actions {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-
-  display: flex;
-  gap: 12px;
-}
-
-.games-icon-button {
-  position: relative;
-  width: 42px;
-  height: 42px;
-
-  border: 1px solid var(--games-border);
-  border-radius: 12px;
-
-  display: grid;
-  place-items: center;
-
-  color: #f7f4ff;
-  background: var(--games-panel);
-  cursor: pointer;
-}
-
-.games-badge {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: var(--games-gold);
-  color: #15132a;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.games-icon-button:hover {
-  color: var(--games-gold);
-  border-color: var(--games-gold);
-}
-
-/* البحث والفلاتر */
+/* ═══════════════════ البحث والفلاتر ═══════════════════ */
 
 .games-filter-panel {
-  padding: 13px;
-
-  border: 1px solid #302b4d;
-  border-radius: 19px;
-
-  background: rgba(35, 31, 63, .9);
-
-  box-shadow: 0 12px 30px rgba(0,0,0,.13);
+  position: relative;
+  z-index: 3;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 
 .games-search {
-  height: 43px;
-  padding: 0 14px;
-
+  width: 100%;
+  height: 48px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--subtle);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
 
-  border: 1px solid #393451;
-  border-radius: 10px;
+.games-search:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+  color: var(--accent-text);
+}
 
-  color: #aaa4bd;
-  background: #17152d;
+.games-search svg {
+  flex-shrink: 0;
 }
 
 .games-search input {
+  flex: 1;
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: 0;
-
-  color: #f7f4ff;
   background: transparent;
-
+  color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .games-search input::placeholder {
-  color: #817b97;
+  color: var(--subtle);
 }
 
 .games-search button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
   border: 0;
-  color: #aaa4bd;
-  background: transparent;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
   cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.games-search button:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .games-filter-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
-/* قوائم الاختيار Select */
-
-.games-filter-row select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
-  direction: rtl;
-  text-align: right;
-
-  width: 100%;
-  min-width: 0;
-  height: 46px;
-
-  padding: 0 15px 0 40px;
-
-  border: 1px solid rgba(112, 101, 157, 0.38);
-  border-radius: 12px;
-
-  outline: none;
-
-  color: #eeeaf8;
-  background-color: #19172f;
-
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5b943' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-  background-repeat: no-repeat;
-  background-position: left 14px center;
-  background-size: 16px;
-
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition:
-    border-color .2s ease,
-    background-color .2s ease,
-    box-shadow .2s ease;
-}
-
-.games-filter-row select:hover {
-  border-color: rgba(245, 185, 67, 0.65);
-  background-color: #211e3d;
-}
-
-.games-filter-row select:focus {
-  border-color: var(--games-gold);
-  background-color: #211e3d;
-
-  box-shadow:
-    0 0 0 3px rgba(245, 185, 67, 0.12),
-    0 5px 16px rgba(0, 0, 0, 0.12);
-}
-
-.games-filter-row select option {
-  padding: 12px;
-  color: #eeeaf8;
-  background-color: #211e3d;
-
-  font-family: inherit;
-  font-size: 12px;
-}
-
-.games-filter-row select option:checked {
-  color: var(--games-gold);
-  background-color: #30294e;
-}
-
-/* النتائج */
+/* ═══════════════════ النتائج ═══════════════════ */
 
 .games-results-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-
-  margin: 25px 0 15px;
-  color: #d3cede;
-  font-size: 12px;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 var(--space-4);
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .games-results-count {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
+}
+
+.games-results-count b {
+  color: var(--heading);
+  font-weight: var(--fw-heavy);
 }
 
 .games-results-count svg {
-  color: var(--games-gold);
+  color: var(--accent-text);
+}
+
+.games-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.games-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.games-tool:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+}
+
+.games-tool:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.games-tool.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.games-tool svg {
+  flex: none;
+}
+
+/* عدّاد صغير جوّا الزر */
+.games-tool-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  /* نفس شارة السلة بالنافبار: بنفسجي مع نص أبيض حسب الثيم */
+  background: var(--badge-bg);
+  box-shadow: var(--badge-shadow);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.games-toolbar-divider {
+  width: 1px;
+  height: 22px;
+  margin-inline: var(--space-1);
+  background: var(--divider);
 }
 
 .games-reset {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-
-  padding: 8px 12px;
-
-  border: 1px solid #39335f;
-  border-radius: 9px;
-
-  color: #e9e4f3;
-  background: #211e3b;
-
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .games-reset:hover {
-  border-color: var(--games-gold);
-  color: var(--games-gold);
+  border-color: var(--gold);
+  color: var(--accent-text);
 }
 
 .games-active-filter {
   width: fit-content;
-
   display: flex;
   align-items: center;
-  gap: 7px;
-
-  margin: -4px 0 14px;
-  padding: 6px 10px;
-
-  border-radius: 20px;
-
-  color: var(--games-gold);
-  background: rgba(245,185,67,.12);
-
-  font-size: 11px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 1px solid rgb(var(--gold-rgb) / 0.4);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 
 .games-active-filter button {
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-
   padding: 0;
   border: 0;
-
-  color: inherit;
+  border-radius: var(--r-pill);
   background: transparent;
+  color: inherit;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
-/* شبكة الألعاب */
+.games-active-filter button:hover {
+  background: rgb(var(--gold-rgb) / 0.25);
+}
+
+/* ═══════════════════ شبكة الألعاب ═══════════════════ */
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px 13px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: var(--space-6) var(--space-5);
+  align-items: stretch;
 }
 
 .game-product-card {
-  position: relative;            /* ← جديد: مرجع لتغطية الرابط */
+  position: relative;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  padding: 7px;
-
-  border: 1px solid #85652c;
-  border-radius: 17px;
-
-  background: var(--games-card);
-
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   transition:
-    transform .2s ease,
-    box-shadow .2s ease;
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 
 .game-product-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  border-color: rgb(var(--gold-rgb) / 0.45);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
 }
 
-/* ═══ الكرت كله قابل للضغط (رابط ممدّد فوق الكرت) ═══ */
+/* الكرت كله قابل للضغط (رابط ممدّد فوق الكرت) */
 
 .game-product-link {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .game-product-link::after {
@@ -350,7 +340,11 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 17px;           /* نفس radius الكرت */
+  border-radius: var(--r-lg);
+}
+
+.game-product-card:hover .game-product-link {
+  color: var(--accent-text);
 }
 
 .game-product-link:focus-visible {
@@ -358,374 +352,570 @@
 }
 
 .game-product-link:focus-visible::after {
-  outline: 2px solid var(--games-gold);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
-/* صورة اللعبة */
+/* ═══════════════════ صورة اللعبة ═══════════════════ */
 
 .game-product-image {
   position: relative;
-  height: 145px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-
-  border-radius: 10px;
-  background: #f4f1f5;
+  background: var(--img-bg);
 }
 
 .game-product-image img {
   width: 100%;
   height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
 
-  object-fit: contain;
-  padding: 8px;
+.game-product-card:hover .game-product-image img {
+  transform: scale(1.05);
 }
 
 .game-product-tag {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--overlay);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.6;
+}
 
-  padding: 4px 8px;
-  border-radius: 20px;
+.game-product-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--r-pill);
+  background: var(--success);
+}
 
-  color: #fff;
-  background: #34304d;
+.game-product-tag.is-unavailable {
+  color: var(--danger);
+}
 
-  font-size: 9px;
+.game-product-tag.is-unavailable::before {
+  background: var(--danger);
 }
 
 .game-favorite {
   position: absolute;
-  z-index: 2;                    /* ← جديد: فوق الرابط */
-  top: 7px;
-  left: 7px;
-
-  width: 25px;
-  height: 25px;
-
+  z-index: 2;
+  top: var(--space-3);
+  left: var(--space-3);
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
-
   padding: 0;
   border: 0;
-  border-radius: 50%;
-
-  color: #e9e5f1;
-  background: rgba(35,31,61,.9);
-
+  border-radius: var(--r-pill);
+  background: var(--overlay);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.game-favorite:hover {
+  color: var(--danger);
+  transform: scale(1.1);
 }
 
 .game-favorite.is-favorite {
-  color: #ff6b80;
+  color: var(--danger);
 }
 
 .game-rating {
   position: absolute;
-  bottom: 7px;
-  left: 7px;
-
-  display: flex;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: inline-flex;
   align-items: center;
-  gap: 3px;
-
-  padding: 4px 6px;
-  border-radius: 20px;
-
-  color: #fff;
-  background: rgba(35,31,61,.92);
-
-  font-size: 9px;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--r-pill);
+  background: var(--overlay);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  line-height: 1.6;
 }
 
 .game-rating svg {
-  color: var(--games-gold);
+  color: var(--rating);
 }
 
-/* معلومات اللعبة */
+/* ═══════════════════ معلومات اللعبة ═══════════════════ */
 
 .game-product-content {
-  padding: 9px 3px 3px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
 }
 
 .game-product-category {
   display: block;
-  margin-bottom: 4px;
-
-  color: var(--games-gold);
-  font-size: 10px;
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .game-product-content h2 {
+  margin: 0 0 var(--space-2);
   overflow: hidden;
-
-  margin: 0 0 6px;
-
-  color: #f8f5ff;
-  font-size: 15px;
-  font-weight: 800;
-
+  color: var(--heading);
+  font-size: 17px;
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .game-product-description {
-  min-height: 35px;
-
-  margin: 0 0 9px;
-
-  color: #bcb6ca;
-  font-size: 10px;
-  line-height: 1.8;
+  display: -webkit-box;
+  min-height: calc(2em * var(--lh-normal));
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* عدد اللاعبين والوقت */
 
 .game-product-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-
-  margin-bottom: 9px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .game-product-meta span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-
-  padding: 5px 7px;
-  border-radius: 20px;
-
-  color: #e0d9eb;
-  background: #302b4b;
-
-  font-size: 9px;
+  gap: 6px;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: 1.8;
   white-space: nowrap;
 }
 
 .game-product-meta svg {
-  color: var(--games-gold);
+  flex-shrink: 0;
+  color: var(--accent-text);
 }
 
-/* الأسعار */
+/* ═══════════════════ الأسعار ═══════════════════ */
 
 .game-product-prices {
   display: grid;
   grid-template-columns: 1fr 1fr;
-
-  margin-bottom: 9px;
-  padding: 7px 3px;
-
-  border-top: 1px solid #393451;
-  border-bottom: 1px solid #393451;
+  margin-top: auto;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
 }
 
 .game-product-prices > div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
   text-align: center;
 }
 
 .game-product-prices > div + div {
-  border-right: 1px solid #393451;
+  border-right: 1px solid var(--divider);
 }
 
 .game-product-prices small {
-  color: #aaa3bd;
-  font-size: 9px;
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
 }
 
 .game-product-prices b {
-  color: #f6f1ff;
-  font-size: 11px;
+  color: var(--heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  line-height: var(--lh-tight);
 }
 
 .game-product-prices .rent-price {
-  color: var(--games-gold);
+  color: var(--accent-text);
 }
 
-/* الأزرار */
+/* ═══════════════════ الأزرار ═══════════════════ */
 
 .game-product-actions {
-  position: relative;            /* ← جديد: فوق الرابط */
+  position: relative;
   z-index: 2;
-
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .game-product-actions button {
-  min-height: 34px;
-
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-
-  border-radius: 9px;
-
+  gap: 6px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-sm);
   font: inherit;
-  font-size: 10px;
-  font-weight: 700;
-
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
   cursor: pointer;
-}
-
-.game-rent-button {
-  border: 1px solid #393451;
-  color: #f4efff;
-  background: #17152d;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
 }
 
 .game-buy-button {
-  border: 1px solid var(--games-gold);
-  color: #21182a;
-  background: var(--games-gold);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.game-product-actions button:hover {
-  filter: brightness(1.08);
+.game-buy-button:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--accent-text);
 }
 
-/* لا توجد نتائج */
+.game-rent-button {
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--btn-depth);
+}
+
+.game-rent-button:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.game-rent-button:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+/* معطّل: إطار متقطّع وبدون تعبئة ولا ظل، ليبان فوراً إنو مش قابل للضغط */
+.game-product-actions button:disabled {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--subtle);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ═══════════════════ لا توجد نتائج ═══════════════════ */
 
 .games-empty {
-  padding: 65px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-4);
+  padding: var(--space-16) var(--space-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--muted);
   text-align: center;
-  color: var(--games-muted);
 }
 
 .games-empty svg {
-  color: var(--games-gold);
+  width: 56px;
+  height: 56px;
+  padding: var(--space-3);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+/* المفضلة الفاضية: قلب أحمر بدل العدسة */
+.games-empty--fav svg {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .games-empty h2 {
-  margin: 12px 0 5px;
-  color: #fff;
-  font-size: 20px;
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--heading);
+  font-size: var(--fs-xl);
 }
 
 .games-empty p {
-  font-size: 13px;
+  margin: 0;
+  font-size: var(--fs-sm);
 }
 
 .games-empty button {
-  margin-top: 10px;
-  padding: 10px 18px;
-
+  min-height: 44px;
+  margin-top: var(--space-5);
+  padding: 0 var(--space-6);
   border: 0;
-  border-radius: 9px;
-
-  color: #21182a;
-  background: var(--games-gold);
-
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--btn-depth);
   font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
   cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
 }
 
-/* التابلت */
+.games-empty button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
 
-@media (max-width: 1050px) {
-  .games-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* ═══════════════════ Responsive ═══════════════════ */
 
+@media (max-width: 1024px) {
   .games-filter-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
 }
 
-/* الموبايل */
-
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .games-page {
-    padding: 45px 15px 70px;
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-16);
   }
 
   .games-heading {
-    min-height: 120px;
-    margin-bottom: 18px;
+    min-height: 0;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
   }
 
-  .games-heading-actions {
-    top: 0;
-    transform: none;
-  }
-
-  .games-heading h1 {
-    font-size: 29px;
-  }
 
   .games-heading p {
-    font-size: 12px;
+    font-size: var(--fs-sm);
+  }
+
+  .games-filter-panel {
+    padding: var(--space-3);
+    border-radius: var(--r-md);
   }
 
   .games-filter-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--space-2);
   }
 
-  .games-filter-row select {
-    height: 43px;
-    padding-right: 11px;
-    padding-left: 34px;
-
-    background-position: left 10px center;
-    background-size: 14px;
-
-    border-radius: 10px;
-    font-size: 11px;
+  .games-filter-row > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .games-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 9px;
-  }
-
-  .game-product-image {
-    height: 125px;
-  }
-
-  .game-product-content h2 {
-    font-size: 13px;
-  }
-
-  .game-product-description {
-    font-size: 9px;
-  }
-
-  .game-product-meta span {
-    font-size: 8px;
-    padding: 4px 5px;
-  }
-
-  .game-product-actions button {
-    font-size: 9px;
+    gap: var(--space-4);
   }
 }
 
-/* الشاشات الصغيرة جداً */
-
-@media (max-width: 390px) {
+@media (max-width: 560px) {
   .games-grid {
     grid-template-columns: 1fr;
   }
 
   .game-product-image {
-    height: 175px;
+    aspect-ratio: 16 / 10;
   }
 }
 
-/* تقليل الحركة عند الحاجة */
+@media (max-width: 480px) {
+  .games-results-bar {
+    margin-top: var(--space-6);
+  }
+
+  .game-product-content {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+}
+
+/* ═══════════════════ تقليل الحركة ═══════════════════ */
 
 @media (prefers-reduced-motion: reduce) {
   .game-product-card,
-  .games-filter-row select {
+  .game-product-image img,
+  .games-tool,
+  .game-favorite,
+  .game-product-actions button,
+  .games-empty button {
     transition: none;
+  }
+
+  .game-product-card:hover,
+  .games-tool:hover,
+  .game-favorite:hover,
+  .game-rent-button:hover:not(:disabled),
+  .games-empty button:hover {
+    transform: none;
+  }
+
+  .game-product-card:hover .game-product-image img {
+    transform: none;
+  }
+}
+
+/* ═══════════════════ شبكة الألعاب المقسّمة لصفحات (Swiper) ═══════════════════ */
+
+.games-pager {
+  scroll-margin-top: 96px;
+  /* فاصل واضح بين الألعاب والقسم اللي تحتها (الفوتر) */
+  margin-bottom: var(--space-16);
+}
+
+.games-pager-swiper {
+  /* مساحة صغيرة لظل البطاقات وحركة الهوفر ما تنقص */
+  padding: 8px 6px 24px;
+  margin: -8px -6px 0;
+}
+
+.games-grid--paged {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.games-pager-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.games-pager-arrow {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.games-pager-arrow:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  background: var(--surface-2);
+}
+
+.games-pager-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.games-pager-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.games-pager-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.games-pager-dot.is-active {
+  width: 26px;
+  background: var(--gold);
+}
+
+.games-pager-count {
+  min-width: 3.5em;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.games-pager :is(button):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1024px) {
+  .games-grid--paged {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .games-pager {
+    margin-bottom: var(--space-12);
+  }
+}
+
+@media (max-width: 480px) {
+  .games-pager-nav {
+    gap: var(--space-3);
+  }
+
+  .games-pager-count {
+    display: none;
   }
 }

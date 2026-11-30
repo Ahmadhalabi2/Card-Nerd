@@ -1,0 +1,695 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   لوحة تحكم الإدارة
+   ألوان الرسوم (مفحوصة لعمى الألوان والتباين بسكربت dataviz):
+     ليلي: إيجار #C88F30 · شراء #7A74D6 على #1F1C3B
+     نهاري: إيجار #B8801C · شراء #4E498E على #FFFFFF
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root,
+[data-theme='dark'] {
+  --chart-rent: #c88f30;
+  --chart-buy: #7a74d6;
+  --chart-grid: rgb(255 255 255 / 0.07);
+}
+
+[data-theme='light'] {
+  --chart-rent: #b8801c;
+  --chart-buy: #4e498e;
+  --chart-grid: rgb(30 27 58 / 0.08);
+}
+
+/* ───────── التبويبات ───────── */
+.adm-tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+  padding: var(--space-1);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.adm-tab:hover {
+  color: var(--accent-text);
+}
+
+.adm-tab.is-active {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.adm-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ───────── الهيكل ───────── */
+.adm {
+  display: grid;
+  /* عمود محدود بعرض الشاشة: بدونه الشبكة بتتمدد لعرض أعرض جدول */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.adm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.adm-grid--wide {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.adm-card {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.adm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.adm-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  color: var(--heading);
+}
+
+.adm-muted {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.adm-ic-danger {
+  color: var(--danger);
+}
+
+.adm-ic-warn {
+  color: var(--orange);
+}
+
+.adm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  text-decoration: none;
+}
+
+.adm-link:hover {
+  text-decoration: underline;
+}
+
+.adm-empty {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.adm-games-btn {
+  margin-top: var(--space-4);
+}
+
+.adm-note {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+}
+
+/* ───────── الأرقام الرئيسية ───────── */
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.adm-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--dur-fast), transform var(--dur-fast);
+}
+
+.adm-kpi.is-link:hover {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  transform: translateY(-2px);
+}
+
+.adm-kpi.is-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.adm-kpi.is-warn {
+  border-color: rgb(var(--orange-rgb) / 0.45);
+}
+
+.adm-kpi.is-danger {
+  border-color: rgb(var(--red-rgb) / 0.45);
+}
+
+.adm-kpi-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--r-md);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.adm-kpi-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.adm-kpi-icon.is-warn {
+  background: rgb(var(--orange-rgb) / 0.15);
+  color: var(--orange);
+}
+
+.adm-kpi-icon.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.adm-kpi-icon.is-good {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.adm-kpi-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.adm-kpi-value {
+  color: var(--heading);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.adm-kpi-hint {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+/* إيجار / شراء */
+.adm-split {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.adm-split-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+}
+
+.adm-split-bar i {
+  display: block;
+  min-width: 4px;
+  border-radius: var(--r-pill);
+}
+
+.adm-split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+}
+
+.adm-split-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.adm-split-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.is-rent {
+  background: var(--chart-rent);
+}
+
+.is-buy {
+  background: var(--chart-buy);
+}
+
+/* ───────── الرسم اليومي ───────── */
+.adm-chart {
+  padding-inline-start: 28px; /* مكان أرقام المحور */
+}
+
+.adm-chart-plot {
+  position: relative;
+  height: 200px;
+}
+
+.adm-chart-grid {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+  border-top: 1px solid var(--chart-grid);
+}
+
+.adm-chart-grid em {
+  position: absolute;
+  inset-inline-start: -28px;
+  top: -8px;
+  width: 22px;
+  color: var(--subtle);
+  font-size: 10px;
+  font-style: normal;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-chart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 2px; /* فراغ السطح بين الأعمدة */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-chart-bars li {
+  flex: 1;
+  display: flex;
+}
+
+.adm-chart-col {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.adm-chart-col:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.adm-chart-bar {
+  width: min(100%, 24px);
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-rent);
+  opacity: 0.75;
+  transition: opacity var(--dur-fast), filter var(--dur-fast);
+}
+
+.adm-chart-bars li.is-today .adm-chart-bar {
+  opacity: 1;
+}
+
+.adm-chart-col:hover .adm-chart-bar,
+.adm-chart-col:focus-visible .adm-chart-bar {
+  opacity: 1;
+  filter: brightness(1.12);
+}
+
+/* التلميح */
+.adm-tip {
+  position: absolute;
+  bottom: calc(var(--h, 0%) + 8px);
+  inset-inline-start: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 1px;
+  min-width: 96px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-md);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  text-align: start;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+}
+
+[dir='rtl'] .adm-tip {
+  transform: translate(50%, 4px);
+}
+
+/* أعمدة الأطراف: التلميح بيلزق بالحافة الداخلية بدل ما يطلع برّا الكرت */
+.adm-chart-bars li:nth-child(-n + 2) .adm-tip {
+  inset-inline-start: 0;
+}
+
+.adm-chart-bars li:nth-last-child(-n + 2) .adm-tip {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.adm-chart-bars li:nth-child(-n + 2) .adm-tip,
+.adm-chart-bars li:nth-last-child(-n + 2) .adm-tip,
+[dir='rtl'] .adm-chart-bars li:nth-child(-n + 2) .adm-tip,
+[dir='rtl'] .adm-chart-bars li:nth-last-child(-n + 2) .adm-tip {
+  transform: translateY(4px);
+}
+
+.adm-chart-bars li:nth-child(-n + 2) .adm-chart-col:hover .adm-tip,
+.adm-chart-bars li:nth-last-child(-n + 2) .adm-chart-col:hover .adm-tip,
+.adm-chart-bars li:nth-child(-n + 2) .adm-chart-col:focus-visible .adm-tip,
+.adm-chart-bars li:nth-last-child(-n + 2) .adm-chart-col:focus-visible .adm-tip {
+  transform: none;
+}
+
+.adm-tip b {
+  color: var(--heading);
+  font-size: var(--fs-sm);
+}
+
+.adm-chart-col:hover .adm-tip,
+.adm-chart-col:focus-visible .adm-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[dir='rtl'] .adm-chart-col:hover .adm-tip,
+[dir='rtl'] .adm-chart-col:focus-visible .adm-tip {
+  transform: translate(50%, 0);
+}
+
+.adm-chart-x {
+  display: flex;
+  gap: 2px;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border-strong);
+  padding-top: var(--space-2);
+}
+
+.adm-chart-x span {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  color: var(--subtle);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ───────── أشرطة أفقية (الحالات / الألعاب) ───────── */
+.adm-bars {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-bars a,
+.adm-bars-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-fast);
+}
+
+.adm-bars a:hover {
+  background: var(--surface-2);
+}
+
+.adm-bars a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.adm-bars--games .adm-bars-row {
+  grid-template-columns: 22px minmax(70px, 120px) minmax(0, 1fr) 28px;
+}
+
+.adm-bars-name {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-bars-track {
+  height: 10px;
+}
+
+.adm-bars-fill {
+  display: block;
+  height: 100%;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--chart-buy);
+}
+
+.adm-bars-fill.is-pending {
+  background: var(--chart-rent);
+}
+
+.adm-bars b {
+  color: var(--heading);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-rank {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-black);
+}
+
+/* ───────── قوائم ───────── */
+.adm-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-list li + li {
+  border-top: 1px solid var(--divider);
+}
+
+.adm-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.adm-list a:hover b {
+  color: var(--accent-text);
+}
+
+.adm-list a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-radius: var(--r-xs);
+}
+
+.adm-list-main {
+  display: grid;
+  min-width: 0;
+}
+
+.adm-list-main b {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--heading);
+}
+
+.adm-list-main small {
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+.adm-due,
+.adm-stock {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-heavy);
+  white-space: nowrap;
+}
+
+.adm-due.is-today,
+.adm-stock {
+  background: rgb(var(--orange-rgb) / 0.14);
+  color: var(--orange);
+}
+
+.adm-due.is-late,
+.adm-stock.is-out {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* المكتبة */
+.adm-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-facts li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+
+.adm-facts svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+}
+
+.adm-facts span {
+  flex: 1;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.adm-facts b {
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+}
+
+/* ═══════════════════ Responsive ═══════════════════ */
+@media (max-width: 1200px) {
+  .adm-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .adm-grid,
+  .adm-grid--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .adm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-kpis > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .adm-kpi {
+    padding: var(--space-4);
+  }
+
+  .adm-chart-x span:nth-child(3n + 1):not(:first-child):not(:last-child) {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-kpi,
+  .adm-tip,
+  .adm-chart-bar {
+    transition: none;
+  }
+
+  .adm-kpi.is-link:hover {
+    transform: none;
+  }
+}

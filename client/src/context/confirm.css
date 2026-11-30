@@ -1,0 +1,146 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   نافذة التأكيد (ConfirmDialog)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.kc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) - 1);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(8 7 18 / 0.6);
+  backdrop-filter: blur(4px);
+  animation: kc-fade var(--dur) var(--ease);
+}
+
+.kc-dialog {
+  width: min(420px, 100%);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: kc-pop var(--dur) var(--ease);
+}
+
+.kc-backdrop.is-closing {
+  animation: kc-fade 0.16s var(--ease) reverse forwards;
+}
+
+.kc-backdrop.is-closing .kc-dialog {
+  animation: kc-pop 0.16s var(--ease) reverse forwards;
+}
+
+.kc-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-4);
+  border-radius: 50%;
+  background: var(--purple-soft);
+  color: var(--info);
+}
+
+.kc-dialog--danger .kc-icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.kc-dialog h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
+  color: var(--heading);
+}
+
+.kc-dialog p {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  color: var(--muted);
+}
+
+.kc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.kc-btn {
+  min-height: 46px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    border-color var(--dur-fast),
+    transform var(--dur-fast);
+}
+
+.kc-btn:active {
+  transform: scale(0.97);
+}
+
+.kc-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.kc-btn--cancel {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.kc-btn--cancel:hover {
+  border-color: var(--gold);
+}
+
+.kc-btn--default {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.kc-btn--default:hover {
+  background: var(--gold-hover);
+}
+
+.kc-btn--danger {
+  background: var(--danger-solid);
+  color: #fff;
+}
+
+.kc-btn--danger:hover {
+  filter: brightness(1.08);
+}
+
+@keyframes kc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-backdrop,
+  .kc-dialog,
+  .kc-backdrop.is-closing,
+  .kc-backdrop.is-closing .kc-dialog {
+    animation-duration: 0.01ms;
+  }
+}

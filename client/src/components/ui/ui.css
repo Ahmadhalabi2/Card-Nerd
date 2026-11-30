@@ -1,0 +1,579 @@
+/* ═══════════════════════════════════════════════════════════════
+   مكونات مشتركة: الصفحات الداخلية (حساب، سلة، طلبات، مقاهي، لوحة التحكم)
+   كل الألوان من tokens بـ styles/variables.css
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ───────── هيكل الصفحة ───────── */
+
+.ui-page {
+  width: min(var(--container), calc(100% - var(--gutter) * 2));
+  min-height: 62vh;
+  margin: 0 auto;
+  padding: var(--space-10) 0 var(--space-20);
+}
+
+.ui-page--narrow {
+  width: min(480px, calc(100% - var(--gutter) * 2));
+  padding-top: var(--space-12);
+}
+
+.ui-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+
+.ui-page--narrow .ui-page-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: var(--space-6);
+}
+
+.ui-page-head h1 {
+  margin: var(--space-2) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-3xl);
+  letter-spacing: 0;
+}
+
+.ui-page-head p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+}
+
+.ui-page-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.ui-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+}
+
+/* ───────── البطاقات ───────── */
+
+.ui-card {
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-card + .ui-card {
+  margin-top: var(--space-5);
+}
+
+.ui-card h2,
+.ui-card h3 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+}
+
+.ui-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.ui-grid-2 > .ui-card + .ui-card {
+  margin-top: 0;
+}
+
+/* ───────── الأزرار ───────── */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: var(--btn-depth);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast),
+    box-shadow var(--dur-fast),
+    background-color var(--dur-fast),
+    border-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.ui-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.ui-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-dark);
+}
+
+.ui-btn:disabled {
+  opacity: 0.55;
+}
+
+.ui-btn--ghost {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-btn--ghost:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  filter: none;
+}
+
+.ui-btn--ghost:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.ui-btn--danger {
+  border: 1px solid rgb(var(--red-rgb) / 0.45);
+  background: transparent;
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.ui-btn--danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  filter: none;
+}
+
+.ui-btn--danger:active:not(:disabled) {
+  box-shadow: none;
+}
+
+.ui-btn--sm {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+
+.ui-btn--block {
+  width: 100%;
+}
+
+.ui-link {
+  color: var(--link);
+  font-weight: var(--fw-heavy);
+  text-underline-offset: 3px;
+}
+
+.ui-link:hover {
+  text-decoration: underline;
+}
+
+/* ───────── النماذج ───────── */
+
+.ui-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ui-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ui-field > span,
+.ui-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+}
+
+.ui-field small {
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+}
+
+.ui-input,
+.ui-field input,
+.ui-field textarea,
+.ui-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-base);
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast),
+    background-color var(--dur-fast);
+}
+
+.ui-input::placeholder,
+.ui-field input::placeholder,
+.ui-field textarea::placeholder {
+  color: var(--subtle);
+}
+
+.ui-field textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: var(--lh-normal);
+}
+
+.ui-input:hover,
+.ui-field input:hover,
+.ui-field textarea:hover,
+.ui-field select:hover {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+}
+
+.ui-input:focus,
+.ui-field input:focus,
+.ui-field textarea:focus,
+.ui-field select:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgb(var(--gold-rgb) / 0.18);
+}
+
+.ui-field input[aria-invalid='true'],
+.ui-field textarea[aria-invalid='true'] {
+  border-color: var(--danger-solid);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.ui-field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.ui-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.ui-form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--red-rgb) / 0.35);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.ui-form-error svg {
+  flex-shrink: 0;
+}
+
+.ui-note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--purple-soft);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.ui-auth-foot {
+  margin: var(--space-5) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  text-align: center;
+}
+
+/* ───────── حالات (خطأ / فاضي) ───────── */
+
+.ui-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-16) var(--space-5);
+  color: var(--muted);
+  text-align: center;
+}
+
+.ui-state > svg:first-child {
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--purple-soft);
+  color: var(--accent-text);
+}
+
+.ui-state h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.ui-state p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.ui-state .ui-btn {
+  margin-top: var(--space-2);
+}
+
+.ui-state--error {
+  color: var(--danger);
+}
+
+.ui-state--error > svg:first-child {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ui-spin {
+  color: var(--accent-text);
+  animation: ui-spin 0.9s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ───────── الشارات ───────── */
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.ui-badge--gold {
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.ui-badge--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.ui-badge--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ui-badge--info {
+  background: var(--purple-soft);
+  color: var(--info);
+}
+
+/* ───────── الجداول والقوائم ───────── */
+
+.ui-table-wrap {
+  margin-inline: calc(var(--space-2) * -1);
+  overflow-x: auto;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.ui-table th,
+.ui-table td {
+  padding: 14px var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.ui-table th {
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+}
+
+.ui-table tbody tr {
+  transition: background-color var(--dur-fast);
+}
+
+.ui-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.ui-dl dt {
+  color: var(--subtle);
+  font-weight: var(--fw-bold);
+}
+
+.ui-dl dd {
+  margin: 0;
+  font-weight: var(--fw-heavy);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.ui-filters {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+
+.ui-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.ui-stepper {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+}
+
+.ui-stepper button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  transition: background-color var(--dur-fast);
+}
+
+.ui-stepper button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.ui-stepper button:disabled {
+  opacity: 0.35;
+}
+
+.ui-stepper input {
+  width: 48px;
+  height: 34px;
+  border: 0;
+  border-inline: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--fw-heavy);
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* التوست صار بـ react-toastify — شوف context/toast.css */
+
+/* ───────── Responsive ───────── */
+
+@media (max-width: 860px) {
+  .ui-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ui-page {
+    padding-top: var(--space-6);
+  }
+
+  .ui-page-head {
+    align-items: flex-start;
+    margin-bottom: var(--space-6);
+  }
+
+  .ui-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-card {
+    padding: var(--space-4);
+    border-radius: var(--r-md);
+  }
+
+  .ui-filters .custom-select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spin {
+    animation: none;
+  }
+}

@@ -1,43 +1,68 @@
-/* ─── Types 3-D Coverflow ─────────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════
+   TypesCarousel — 3D coverflow لتصنيفات الألعاب
+   ═══════════════════════════════════════════════════════════════════════ */
 
 .tyc-root {
+  /* درجات الخفوت للبطاقات الجانبية */
+  --tyc-d1-veil: 0.42;
+  --tyc-d2-veil: 0.68;
+  --tyc-move: 0.55s;
+
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 0 0;
-  user-select: none;
-  /* overflow hidden clips the floaty decor at the edges */
+  padding-top: var(--space-4);
   overflow: hidden;
+  user-select: none;
 }
 
-/* ════════════════════ FLOATING DECOR ════════════════════ */
+/* في النهاري: التعتيم بالـ brightness بيعطي بطاقات رمادية — منكتفي بالشفافية */
+[data-theme='light'] .tyc-root {
+  --tyc-d1-veil: 0.38;
+  --tyc-d2-veil: 0.62;
+}
+
+/* ═══════════════════ Floating decor (مخفي حالياً) ═══════════════════ */
+
 .tyc-decor {
   position: absolute;
-  font-size: 72px;
-  pointer-events: none;
-  opacity: 0.55;
-  filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
   z-index: 0;
+  font-size: 72px;
+  opacity: calc(var(--decor-opacity) * 0.55);
+  pointer-events: none;
+  animation: tyc-float 7s var(--ease) infinite;
 }
 
-.tyc-decor--dice-left  { display: none }
-.tyc-decor--dice-right { display: none }
-.tyc-decor--cards-left { display: none }
-.tyc-decor--cards-right{ display: none }
+.tyc-decor--dice-left,
+.tyc-decor--dice-right,
+.tyc-decor--cards-left,
+.tyc-decor--cards-right {
+  display: none;
+}
 
 @keyframes tyc-float {
-  0%,100% { transform: translateY(0)   rotate(0deg)   }
-  33%      { transform: translateY(-14px) rotate(4deg)  }
-  66%      { transform: translateY(8px)  rotate(-3deg) }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  33% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+
+  66% {
+    transform: translateY(8px) rotate(-3deg);
+  }
 }
 
-/* ════════════════════ STAGE ════════════════════ */
+/* ═══════════════════ Stage ═══════════════════ */
+
 .tyc-stage {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 310px;
+  height: 340px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,201 +70,391 @@
   perspective-origin: 50% 46%;
 }
 
-/* ════════════════════ CARD BASE ════════════════════ */
+/* ═══════════════════ Card ═══════════════════ */
+
 .tyc-card {
   position: absolute;
-  width: 200px;
-  min-height: 265px;
-  padding: 28px 20px 22px;
-  border-radius: 22px;
-  background: #1f1c3b;
-  border: 1px solid rgba(78, 73, 142, 0.5);
+  width: 224px;
+  min-height: 290px;
+  padding: var(--space-8) var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
   text-align: center;
-  color: #fff;
   cursor: pointer;
   transition:
-    transform 0.52s cubic-bezier(0.25, 0.8, 0.25, 1),
-    opacity   0.52s ease,
-    filter    0.52s ease,
-    box-shadow 0.52s ease;
+    transform var(--tyc-move) var(--ease),
+    opacity var(--tyc-move) var(--ease),
+    filter var(--tyc-move) var(--ease),
+    box-shadow var(--tyc-move) var(--ease),
+    border-color var(--tyc-move) var(--ease);
   will-change: transform, opacity;
 }
 
-/* ── CENTER (active) ── */
+/* طبقة تخفيت معتمة (بدل opacity) حتى ما تبين البطاقات اللي ورا */
+.tyc-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: rgb(var(--bg-rgb) / var(--tyc-veil, 0));
+  pointer-events: none;
+  transition: background-color var(--tyc-move) var(--ease);
+}
+
+/* ── البطاقة الوسطى ── */
+
 .tyc-card--center {
+  z-index: 10;
   transform: translateX(0) rotateY(0deg) scale(1);
   opacity: 1;
   filter: none;
-  z-index: 10;
-  cursor: default;
-  border-color: var(--gold, #f3ba5a);
+  border-color: var(--gold);
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--gold-soft), transparent 70%),
+    var(--surface);
   box-shadow:
-    0 0 0 1px rgba(243,186,90,.55),
-    0 0 38px rgba(243,186,90,.18),
-    0 20px 48px rgba(0,0,0,.38);
+    0 0 0 1px rgb(var(--gold-rgb) / 0.45),
+    var(--shadow-gold),
+    var(--shadow-lg);
+  cursor: default;
 }
 
-/* ── DEPTH 1 ── */
+/* ── العمق 1 ── */
+
+.tyc-card--depth1 {
+  z-index: 6;
+  --tyc-veil: var(--tyc-d1-veil);
+  filter: saturate(0.8);
+}
+
 .tyc-card--left.tyc-card--depth1 {
-  transform: translateX(-220px) rotateY(26deg) scale(0.84);
-  opacity: 0.70;
-  filter: brightness(0.72) saturate(0.65);
-  z-index: 6;
+  transform: translateX(-236px) rotateY(26deg) scale(0.84);
 }
+
 .tyc-card--right.tyc-card--depth1 {
-  transform: translateX(220px) rotateY(-26deg) scale(0.84);
-  opacity: 0.70;
-  filter: brightness(0.72) saturate(0.65);
-  z-index: 6;
+  transform: translateX(236px) rotateY(-26deg) scale(0.84);
 }
 
-/* ── DEPTH 2 ── */
+/* ── العمق 2 ── */
+
+.tyc-card--depth2 {
+  z-index: 3;
+  --tyc-veil: var(--tyc-d2-veil);
+  filter: saturate(0.6);
+  box-shadow: var(--shadow-sm);
+}
+
 .tyc-card--left.tyc-card--depth2 {
-  transform: translateX(-370px) rotateY(36deg) scale(0.68);
-  opacity: 0.35;
-  filter: brightness(0.52) saturate(0.45);
-  z-index: 3;
-}
-.tyc-card--right.tyc-card--depth2 {
-  transform: translateX(370px) rotateY(-36deg) scale(0.68);
-  opacity: 0.35;
-  filter: brightness(0.52) saturate(0.45);
-  z-index: 3;
+  transform: translateX(-396px) rotateY(36deg) scale(0.68);
 }
 
-/* ════════════════════ ICON BOX ════════════════════ */
+.tyc-card--right.tyc-card--depth2 {
+  transform: translateX(396px) rotateY(-36deg) scale(0.68);
+}
+
+.tyc-card--depth1:hover {
+  --tyc-veil: 0.22;
+  border-color: var(--border-strong);
+}
+
+/* ═══════════════════ Icon ═══════════════════ */
+
 .tyc-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  margin-bottom: var(--space-4);
   display: grid;
   place-items: center;
-  font-size: 30px;
-  margin-bottom: 16px;
-  flex-shrink: 0;
+  border-radius: var(--r-md);
+  font-size: 32px;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
 }
 
-.tyc-icon--orange { background: #ff6d06 }
-.tyc-icon--blue   { background: #299ec4 }
-.tyc-icon--yellow { background: #e8aa39 }
-.tyc-icon--green  { background: #38d39f }
-.tyc-icon--purple { background: #514b91 }
-.tyc-icon--muted  { background: #4a4560 }
+.tyc-icon--orange {
+  background: var(--orange);
+}
 
-/* ════════════════════ TEXT ════════════════════ */
+.tyc-icon--blue {
+  background: var(--blue);
+}
+
+.tyc-icon--yellow {
+  background: var(--gold);
+}
+
+.tyc-icon--green {
+  background: var(--green);
+}
+
+.tyc-icon--purple {
+  background: var(--purple);
+}
+
+.tyc-icon--muted {
+  background: var(--pink);
+}
+
+/* ═══════════════════ Text ═══════════════════ */
+
 .tyc-name {
-  font-family: var(--font-display, 'Lalezar', sans-serif);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.2;
-  margin-bottom: 10px;
-  color: #fff;
+  margin-bottom: var(--space-2);
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
 }
 
 .tyc-desc {
-  font-size: 10px;
-  line-height: 1.85;
-  color: var(--muted, #c5c0d6);
+  min-height: 44px;
   margin: 0 0 auto;
-  min-height: 40px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
 }
 
-/* ════════════════════ CTA BUTTON ════════════════════ */
+/* ═══════════════════ CTA ═══════════════════ */
+
 .tyc-cta {
-  margin-top: 18px;
+  margin-top: var(--space-5);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 14px;
-  border-radius: 99px;
-  background: var(--gold, #f3ba5a);
-  color: #1e1838;
-  font-size: 9px;
-  font-weight: 900;
-  text-decoration: none;
-  transition: filter .18s, transform .15s;
+  gap: var(--space-2);
+  min-height: 38px;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
   white-space: nowrap;
+  box-shadow: 0 3px 0 var(--gold-dark);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
-.tyc-cta:hover  { filter: brightness(1.08) }
-.tyc-cta:active { transform: translateY(1px) }
 
-/* depth cards: dim the CTA too */
+.tyc-cta svg {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.tyc-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.tyc-cta:hover svg {
+  transform: translateX(-3px);
+}
+
+.tyc-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-dark);
+}
+
 .tyc-card--depth1 .tyc-cta,
-.tyc-card--depth2 .tyc-cta { pointer-events: none }
+.tyc-card--depth2 .tyc-cta {
+  pointer-events: none;
+  box-shadow: none;
+}
 
-/* ════════════════════ CONTROLS ════════════════════ */
+/* ═══════════════════ Controls ═══════════════════ */
+
 .tyc-controls {
   position: relative;
   z-index: 2;
+  margin-top: var(--space-6);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 24px;
+  gap: var(--space-4);
 }
 
 .tyc-arrow {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(78, 73, 142, 0.5);
-  border-radius: 50%;
-  background: #211e3c;
-  color: var(--muted, #c5c0d6);
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  transition: border-color .2s, color .2s, background .2s;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
+
 .tyc-arrow:hover {
-  border-color: var(--gold, #f3ba5a);
-  color: var(--gold, #f3ba5a);
-  background: #2a2650;
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+  transform: scale(1.06);
+}
+
+.tyc-arrow:active {
+  transform: scale(0.96);
 }
 
 .tyc-dots {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
+
 .tyc-dot {
-  width: 7px;
-  height: 7px;
+  position: relative;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border: 0;
-  border-radius: 20px;
-  background: rgba(243, 186, 90, 0.35);
+  border-radius: var(--r-pill);
+  background: rgb(var(--gold-rgb) / 0.35);
   cursor: pointer;
-  transition: width .25s ease, background .25s ease;
-}
-.tyc-dot--active {
-  width: 22px;
-  background: var(--gold, #f3ba5a);
+  transition: width var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 
-/* ════════════════════ RESPONSIVE ════════════════════ */
-@media (max-width: 860px) {
-  .tyc-stage { height: 295px; perspective: 900px }
-  .tyc-card  { width: 182px; min-height: 250px }
+/* مساحة نقر أكبر بدون تكبير النقطة */
+.tyc-dot::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
 
-  .tyc-card--left.tyc-card--depth1  { transform: translateX(-188px) rotateY(24deg) scale(0.82) }
-  .tyc-card--right.tyc-card--depth1 { transform: translateX( 188px) rotateY(-24deg) scale(0.82) }
-  .tyc-card--left.tyc-card--depth2  { transform: translateX(-308px) rotateY(34deg) scale(0.65) }
-  .tyc-card--right.tyc-card--depth2 { transform: translateX( 308px) rotateY(-34deg) scale(0.65) }
+.tyc-dot:hover {
+  background: rgb(var(--gold-rgb) / 0.6);
+}
 
-  .tyc-decor { font-size: 54px }
-  .tyc-decor--cards-left,.tyc-decor--cards-right { font-size: 68px }
+.tyc-dot--active,
+.tyc-dot--active:hover {
+  width: 26px;
+  background: var(--gold);
+}
+
+/* ═══════════════════ Responsive ═══════════════════ */
+
+@media (max-width: 1024px) {
+  .tyc-stage {
+    height: 320px;
+    perspective: 900px;
+  }
+
+  .tyc-card {
+    width: 204px;
+    min-height: 274px;
+  }
+
+  .tyc-card--left.tyc-card--depth1 {
+    transform: translateX(-200px) rotateY(24deg) scale(0.82);
+  }
+
+  .tyc-card--right.tyc-card--depth1 {
+    transform: translateX(200px) rotateY(-24deg) scale(0.82);
+  }
+
+  .tyc-card--left.tyc-card--depth2 {
+    transform: translateX(-330px) rotateY(34deg) scale(0.65);
+  }
+
+  .tyc-card--right.tyc-card--depth2 {
+    transform: translateX(330px) rotateY(-34deg) scale(0.65);
+  }
+
+  .tyc-decor {
+    font-size: 54px;
+  }
 }
 
 @media (max-width: 600px) {
-  .tyc-stage { height: 275px; perspective: 740px }
-  .tyc-card  { width: 68vw; min-height: 240px; padding: 22px 16px 18px }
+  .tyc-stage {
+    height: 300px;
+    perspective: 740px;
+  }
 
-  .tyc-card--left.tyc-card--depth1  { transform: translateX(-50vw) rotateY(22deg) scale(0.78) }
-  .tyc-card--right.tyc-card--depth1 { transform: translateX( 50vw) rotateY(-22deg) scale(0.78) }
-  .tyc-card--left.tyc-card--depth2  { transform: translateX(-76vw) rotateY(30deg) scale(0.60) }
-  .tyc-card--right.tyc-card--depth2 { transform: translateX( 76vw) rotateY(-30deg) scale(0.60) }
+  .tyc-card {
+    width: min(66vw, 250px);
+    min-height: 262px;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
 
-  .tyc-decor { display: none }
+  .tyc-card--left.tyc-card--depth1 {
+    transform: translateX(-50vw) rotateY(22deg) scale(0.78);
+  }
+
+  .tyc-card--right.tyc-card--depth1 {
+    transform: translateX(50vw) rotateY(-22deg) scale(0.78);
+  }
+
+  .tyc-card--left.tyc-card--depth2 {
+    transform: translateX(-76vw) rotateY(30deg) scale(0.6);
+  }
+
+  .tyc-card--right.tyc-card--depth2 {
+    transform: translateX(76vw) rotateY(-30deg) scale(0.6);
+  }
+
+  .tyc-decor {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tyc-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+  }
+
+  .tyc-name {
+    font-size: var(--fs-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tyc-root {
+    --tyc-move: 0.01ms;
+  }
+
+  .tyc-decor {
+    animation: none;
+  }
+}
+
+/* ═══════════════════ أيقونات SVG وعدد الألعاب ═══════════════════ */
+
+/* أيقونة بيضاء فوق لون البراند (ثابتة بالوضعين) */
+.tyc-icon {
+  color: rgb(255 255 255);
+}
+
+.tyc-icon--yellow {
+  color: var(--on-gold);
+}
+
+.tyc-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.tyc-meta {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
 }

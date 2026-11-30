@@ -9,6 +9,34 @@ npm install
 npm run dev
 ```
 
+## التشغيل مع الباك إند
+
+1. انسخ `server/.env.example` إلى `server/.env` وعدّل `DATABASE_URL`، وخلي `SESSION_SECRET` و`OTP_SECRET` بطول 32 حرف على الأقل.
+2. ثبّت مكتبات السيرفر (من داخل `server`): `npm ci --prefix .`
+3. جهّز قاعدة البيانات (من داخل `server`):
+   ```bash
+   npm run migration:run
+   npm run seed -- roles.seeder.ts
+   npm run seed -- categories.seeder.ts
+   npm run seed -- games.seeder.ts
+   ```
+4. شغّل السيرفر: `npm run dev:server` (على المنفذ 3000)، والواجهة: `npm run dev` (على 5173).
+
+الواجهة بتحكي مع `/api/v1` عبر بروكسي Vite، فكوكي الجلسة بيشتغل بدون إعدادات CORS إضافية.
+لتغيير عنوان السيرفر: `VITE_API_TARGET` (للبروكسي) أو `VITE_API_URL` (لعنوان API كامل).
+
+### الصفحات
+
+| المسار | الوصف | الـ API |
+|---|---|---|
+| `/games`، `/games/:id` | الألعاب والتفاصيل | `GET /games`، `/games/:id`، `/games/top-rated`، `/categories` |
+| `/cafes`، `/cafes/:id` | المقاهي الشريكة | `GET /cafes`، `/cafes/:id` |
+| `/login`، `/register`، `/verify` | الحساب وتأكيد الإيميل | `/auth/*` |
+| `/account` | معلوماتي وعناويني | `/auth/me`، `/addresses` |
+| `/cart` | السلة وتأكيد الطلب | `POST /orders` |
+| `/orders`، `/orders/:id` | طلباتي | `GET /orders` |
+| `/admin/orders`، `/admin/categories` | لوحة المسؤول | `/admin/orders`، `/categories` |
+
 ## البناء للإنتاج
 
 ```bash
@@ -20,7 +48,6 @@ npm run preview
 
 - React + TypeScript + Vite
 - React Router
-- Swiper 11 (Coverflow + Autoplay)
 - Lucide React icons
 
 ## نظام التصميم

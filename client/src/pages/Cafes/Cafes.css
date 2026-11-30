@@ -1,0 +1,220 @@
+/* ═══════════════ المقاهي ═══════════════ */
+
+.cafe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-6);
+}
+
+.cafe-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur);
+}
+
+.cafe-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--gold-rgb) / 0.45);
+  box-shadow: var(--shadow-md);
+}
+
+.cafe-card-photo,
+.cafe-gallery-main {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--img-bg);
+  color: var(--accent-text);
+}
+
+.cafe-card-photo {
+  aspect-ratio: 16 / 9;
+}
+
+.cafe-card-photo img,
+.cafe-gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
+
+.cafe-card:hover .cafe-card-photo img {
+  transform: scale(1.04);
+}
+
+.cafe-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.cafe-card-body h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+}
+
+.cafe-card-body h2 a {
+  transition: color var(--dur-fast);
+}
+
+.cafe-card-body h2 a:hover {
+  color: var(--accent-text);
+}
+
+.cafe-card-body .ui-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.cafe-card-desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cafe-meta {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--divider);
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.cafe-meta li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cafe-meta svg {
+  flex-shrink: 0;
+  color: var(--orange);
+}
+
+.cafe-meta a:hover {
+  color: var(--accent-text);
+}
+
+/* ── تفاصيل المقهى ── */
+
+.cafe-gallery-main {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
+}
+
+.cafe-thumbs {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  overflow-x: auto;
+}
+
+.cafe-thumbs button {
+  flex-shrink: 0;
+  width: 76px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--img-bg);
+  opacity: 0.7;
+  transition: opacity var(--dur-fast), border-color var(--dur-fast);
+}
+
+.cafe-thumbs button:hover,
+.cafe-thumbs button.active {
+  opacity: 1;
+}
+
+.cafe-thumbs button.active {
+  border-color: var(--gold);
+}
+
+.cafe-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cafe-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+
+.cafe-game {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  transition:
+    border-color var(--dur-fast),
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur);
+}
+
+.cafe-game:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  box-shadow: var(--shadow-sm);
+}
+
+.cafe-game img {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--r-sm);
+  background: var(--img-bg);
+  object-fit: cover;
+}
+
+.cafe-game div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cafe-game b {
+  font-size: var(--fs-base);
+}
+
+.cafe-game small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.ui-grid-2 + .ui-card {
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 560px) {
+  .cafe-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}

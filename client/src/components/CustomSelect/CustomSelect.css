@@ -1,165 +1,274 @@
+/* ═══════════════════ القائمة المنسدلة المخصصة ═══════════════════
+   مكوّن واحد لكل القوائم بالموقع (فلاتر، نماذج، تغيير حالة الطلب).
+   الأحجام: md للنماذج (46px) — sm للأشرطة والجداول (40px). */
 
 .custom-select {
+  --cs-h: 46px;
+  --cs-pad: var(--space-4);
   position: relative;
   width: 100%;
   min-width: 0;
-  direction: rtl;
   z-index: 1;
 }
 
-.custom-select.is-open {
-  z-index: 50;
+.custom-select--sm {
+  --cs-h: 40px;
+  --cs-pad: var(--space-3);
 }
 
-/* الزر الرئيسي */
+.custom-select--inline {
+  width: auto;
+  min-width: 180px;
+}
+
+.custom-select.is-open {
+  z-index: var(--z-dropdown);
+}
+
+/* ── الزر ── */
 
 .custom-select-trigger {
   width: 100%;
-  height: 46px;
-
+  height: var(--cs-h);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding: 0 14px;
-
-  border: 1px solid rgba(112, 101, 157, .38);
-  border-radius: 12px;
-
-  color: #eeeaf8;
-  background: #19172f;
-
+  gap: var(--space-2);
+  padding: 0 var(--cs-pad);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: right;
-
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-align: start;
   cursor: pointer;
-
-  transition: all .2s ease;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
-.custom-select-trigger:hover {
-  border-color: rgba(245, 185, 67, .65);
-  background: #211e3d;
+.custom-select-trigger:hover:not(:disabled) {
+  border-color: rgb(var(--gold-rgb) / 0.7);
+}
+
+.custom-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent);
 }
 
 .custom-select.is-open .custom-select-trigger {
-  border-color: #f5b943;
-  border-radius: 12px 12px 9px 9px;
-
-  box-shadow: 0 0 0 3px rgba(245, 185, 67, .09);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.2);
 }
 
-.custom-select-trigger .placeholder {
-  color: #918ba8;
+.custom-select.is-disabled .custom-select-trigger {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: var(--subtle);
+  cursor: not-allowed;
+}
+
+.cs-lead {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--subtle);
+}
+
+.cs-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-value.placeholder {
+  color: var(--subtle);
+  font-weight: var(--fw-medium);
 }
 
 .select-chevron {
   flex-shrink: 0;
-  color: #f5b943;
+  color: var(--subtle);
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
 
-  transition: transform .25s ease;
+.custom-select-trigger:hover .select-chevron,
+.custom-select.is-open .select-chevron {
+  color: var(--accent-text);
 }
 
 .custom-select.is-open .select-chevron {
   transform: rotate(180deg);
 }
 
-/* القائمة المنسدلة */
+/* ── القائمة ── */
 
 .custom-select-menu {
   position: absolute;
-  top: calc(100% + 7px);
-  right: 0;
-  left: 0;
-
+  z-index: var(--z-dropdown);
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
-
-  border: 1px solid rgba(112, 101, 157, .45);
-  border-radius: 13px;
-
-  background: #211e3d;
-
-  box-shadow:
-    0 16px 35px rgba(0, 0, 0, .35),
-    0 4px 12px rgba(0, 0, 0, .15);
-
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-
-  transform: translateY(-7px) scale(.98);
+  transform: translateY(-4px) scale(0.98);
   transform-origin: top center;
-
   transition:
-    opacity .2s ease,
-    transform .2s ease,
-    visibility .2s ease;
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    visibility var(--dur-fast) var(--ease);
+}
 
-  max-height: 230px;
-  overflow-y: auto;
+/* ما في مكان تحت: بتفتح لفوق */
+.custom-select.is-up .custom-select-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: translateY(4px) scale(0.98);
+  transform-origin: bottom center;
 }
 
 .custom-select.is-open .custom-select-menu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-
-  transform: translateY(0) scale(1);
+  transform: none;
 }
 
-/* عناصر القائمة */
+/* ── الخيارات ── */
 
 .custom-select-option {
-  width: 100%;
-  min-height: 39px;
-
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-
-  padding: 9px 11px;
-
-  border: 0;
-  border-radius: 8px;
-
-  color: #d9d4e7;
-  background: transparent;
-
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  text-align: right;
-
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   cursor: pointer;
-
+  user-select: none;
   transition:
-    color .18s ease,
-    background .18s ease;
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
-.custom-select-option:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .07);
+.custom-select-option + .custom-select-option {
+  margin-top: 2px;
+}
+
+/* النشط (ماوس أو أسهم الكيبورد) */
+.custom-select-option.is-active {
+  background: var(--surface-2);
 }
 
 .custom-select-option.selected {
-  color: #f5b943;
-  background: rgba(245, 185, 67, .12);
-  font-weight: 700;
+  color: var(--accent-text);
+  font-weight: var(--fw-heavy);
 }
 
-.custom-select-option.selected svg {
-  color: #f5b943;
+.custom-select-option.selected:not(.is-active) {
+  background: var(--gold-soft);
 }
 
-/* شريط التمرير */
+.custom-select-option.is-disabled {
+  color: var(--subtle);
+  cursor: not-allowed;
+}
+
+.cs-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.cs-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-hint {
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  white-space: normal;
+}
+
+.cs-opt-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.custom-select-option.selected .cs-opt-icon {
+  background: rgb(var(--gold-rgb) / 0.25);
+  color: var(--accent-text);
+}
+
+.custom-select-trigger .cs-opt-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--accent-text);
+}
+
+.cs-check {
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+/* ── نقاط الحالة ── */
+
+.cs-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--subtle);
+}
+
+.cs-dot--neutral { background: var(--subtle); }
+.cs-dot--gold    { background: var(--gold); }
+.cs-dot--info    { background: var(--purple); }
+.cs-dot--blue    { background: var(--blue); }
+.cs-dot--orange  { background: var(--orange); }
+.cs-dot--success { background: var(--success); }
+.cs-dot--danger  { background: var(--danger-solid); }
+
+[data-theme='dark'] .cs-dot--info {
+  background: var(--info);
+}
+
+/* ── شريط التمرير ── */
 
 .custom-select-menu::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 
 .custom-select-menu::-webkit-scrollbar-track {
@@ -167,32 +276,38 @@
 }
 
 .custom-select-menu::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  background: #51476f;
+  border-radius: var(--r-pill);
+  background: var(--border-strong);
 }
 
-.custom-select-menu::-webkit-scrollbar-thumb:hover {
-  background: #f5b943;
-}
+/* ── الموبايل ── */
 
-/* الموبايل */
-
-@media (max-width: 700px) {
-  .custom-select-trigger {
-    height: 43px;
-    padding: 0 11px;
-    font-size: 11px;
+@media (max-width: 768px) {
+  .custom-select {
+    --cs-h: 44px;
+    --cs-pad: var(--space-3);
   }
 
-  .custom-select-option {
-    min-height: 37px;
-    font-size: 11px;
+  .custom-select--sm {
+    --cs-h: 40px;
+  }
+}
+
+/* بالشاشات الصغيرة القائمة بعرض حقلها بالضبط حتى ما تطلع برّا الشاشة */
+@media (max-width: 560px) {
+  .custom-select-menu {
+    min-width: 0;
+  }
+
+  .custom-select--inline {
+    min-width: 0;
+    flex: 1 1 150px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .custom-select *,
-  .custom-select {
+  .custom-select,
+  .custom-select * {
     transition: none;
   }
 }

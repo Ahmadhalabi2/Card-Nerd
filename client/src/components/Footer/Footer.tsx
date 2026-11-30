@@ -1,10 +1,101 @@
 import { Link } from 'react-router-dom'
-import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react'
+import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, YoutubeLogo } from '@phosphor-icons/react'
 import logoImg from '../../assets/images/logo.svg'
+// نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
+import logoLightImg from '../../assets/images/كرت ونرد.svg'
+import { useAuth } from '../../context/AuthContext'
+import { usePreferences } from '../../context/PreferencesContext'
+import { useHomeLink } from '../../lib/useHomeLink'
 import './Footer.css'
-export default function Footer(){return <footer className="footer"><div className="container footer-grid">
-  <div className="footer-about"><Link to="/" aria-label="كرت ونرد - الرئيسية"><img src={logoImg} alt="كرت ونرد" className="footer-logo" /></Link><p>منصة سورية ذكية لتأجير وشراء ألعاب الطاولة. هدفنا نرجّع روح اللمة والضحك والتحدي الحقيقي لكل بيت وكافيه ومناسبة.</p><div className="socials"><a href="#instagram" aria-label="Instagram"><Instagram size={15}/></a><a href="#facebook" aria-label="Facebook"><Facebook size={15}/></a><a href="#youtube" aria-label="Youtube"><Youtube size={15}/></a></div></div>
-  <div><h4>روابط سريعة</h4><Link to="/">الرئيسية</Link><Link to="/games">كل الألعاب</Link><Link to="/about">محتار؟</Link><Link to="/stores">اشترائنا</Link><Link to="/about">كيف تشتغل؟</Link></div>
-  <div><h4>تصنيفات الألعاب</h4><Link to="/games">ألعاب ألغاز</Link><Link to="/games">ألعاب استراتيجية</Link><Link to="/games">ألعاب أطفال</Link><Link to="/games">حفلات ولمّات</Link></div>
-  <div className="footer-contact"><h4>السياسات والتواصل</h4><Link to="/about">سياسة الاستئجار والتأمين المسترد</Link><p><MapPin size={12}/> دمشق - الغوطة - مركز كرت ونرد</p><p><Phone size={12}/> 0933 456 789</p><p><Mail size={12}/> salam@kartwnard.sy</p></div>
-</div><div className="container footer-bottom"><span>© 2026 كرت ونرد | Kart W Nard - جميع الحقوق محفوظة.</span><span>صُمّم بحب لكل محبي ألعاب الطاولة واللقاءات الحلوة 🎲</span></div></footer>}
+
+const SOCIALS = [
+  { href: '#instagram', label: 'Instagram', Icon: InstagramLogo },
+  { href: '#facebook', label: 'Facebook', Icon: FacebookLogo },
+  { href: '#youtube', label: 'YouTube', Icon: YoutubeLogo },
+]
+
+export default function Footer() {
+  const onHomeClick = useHomeLink()
+  const { t, theme } = usePreferences()
+  const { isAdmin } = useAuth()
+
+  const NAV = [
+    { to: '/games', label: t('الألعاب', 'Games') },
+    { to: '/cafes', label: t('المقاهي', 'Cafés') },
+    { to: '/quiz', label: t('محتار؟', 'Not sure?') },
+    { to: '/about', label: t('كيف تشتغل؟', 'How it works') },
+    { to: '/rental-policy', label: t('سياسة الاستئجار', 'Rental policy') },
+  ]
+
+  // المدير: فوتر مختصر (سطر الحقوق بس) بلا روابط الموقع العامة
+  if (isAdmin) {
+    return (
+      <footer className="footer footer--admin">
+        <div className="container footer-bottom">
+          <span>{t('© 2026 كرت ونرد — لوحة الإدارة', '© 2026 Kart W Nard — Admin panel')}</span>
+        </div>
+      </footer>
+    )
+  }
+
+  return (
+    <footer className="footer">
+      <div className="container">
+        {/* الصف الأول: الهوية + التواصل الاجتماعي */}
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Link to="/" aria-label={t('كرت ونرد - الرئيسية', 'Kart W Nard - Home')} onClick={onHomeClick}>
+              <img src={theme === 'light' ? logoLightImg : logoImg} alt={t('كرت ونرد', 'Kart W Nard')} className="footer-logo" />
+            </Link>
+            <p>
+              {t(
+                'منصة سورية لتأجير وشراء ألعاب الطاولة، لنرجّع روح اللمة لكل بيت وكافيه ومناسبة.',
+                'A Syrian platform for renting and buying board games, bringing back the joy of getting together to every home, café, and occasion.',
+              )}
+            </p>
+          </div>
+
+          <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
+            {SOCIALS.map(({ href, label, Icon }) => (
+              <a key={label} href={href} aria-label={label}>
+                <Icon size={18} />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* الصف الثاني: الروابط + معلومات التواصل */}
+        <div className="footer-mid">
+          <nav className="footer-nav" aria-label={t('روابط الفوتر', 'Footer links')}>
+            <Link to="/" onClick={onHomeClick}>
+              {t('الرئيسية', 'Home')}
+            </Link>
+            {NAV.map((l) => (
+              <Link key={l.to} to={l.to}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+
+          <address className="footer-contact">
+            <span>
+              <MapPin size={15} aria-hidden="true" /> {t('دمشق - الغوطة', 'Damascus - Ghouta')}
+            </span>
+            <a href="tel:+963933456789" dir="ltr">
+              <Phone size={15} aria-hidden="true" /> 0933 456 789
+            </a>
+            <a href="mailto:salam@kartwnard.sy" dir="ltr">
+              <EnvelopeSimple size={15} aria-hidden="true" /> salam@kartwnard.sy
+            </a>
+          </address>
+        </div>
+
+        {/* الشريط السفلي */}
+        <div className="footer-bottom">
+          <span>{t('© 2026 كرت ونرد — جميع الحقوق محفوظة.', '© 2026 Kart W Nard — All rights reserved.')}</span>
+          <span>{t('صُمّم بحب لكل محبي ألعاب الطاولة 🎲', 'Made with love for board game fans everywhere 🎲')}</span>
+        </div>
+      </div>
+    </footer>
+  )
+}
