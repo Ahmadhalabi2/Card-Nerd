@@ -7,8 +7,9 @@ import { AddressesModule } from './modules/addresses/addresses.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { GamesModule } from './games/games.module.js';
 import { CafesModule } from './modules/cafe/cafes.module.js';
-// import { GamesModule } from './modules/games/games.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
+import { FavoritesModule } from './modules/favorites/favorites.module.js';
+import { ReviewsModule } from './modules/reviews/reviews.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,8 @@ import { OrdersModule } from './modules/orders/orders.module.js';
     GamesModule,
     CafesModule,
     OrdersModule,
+    FavoritesModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
