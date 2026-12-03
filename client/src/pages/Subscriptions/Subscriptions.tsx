@@ -8,7 +8,7 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../../lib/api'
 import { useAsync } from '../../lib/useAsync'
 import { cafeApplicationsApi, packagesApi, subscriptionsApi } from '../../lib/endpoints'
@@ -903,12 +903,20 @@ function StepGames({
         </p>
       )}
 
+      {/* الكتالوج بدو تسجيل دخول (401 للزائر): منطلب الدخول بدل ما نعرض ألعاب وهمية */}
+      {!catalogLoading && !catalog && (
+        <p className="subs-loading-note" style={{ textAlign: 'center', padding: '2rem 0' }}>
+          <Info size={14} />{' '}
+          {t('سجّل دخول لتشوف الألعاب المتاحة لاشتراكك وتختار منها.', 'Log in to see the games available for your subscription.')}{' '}
+          <Link to="/login?next=/subscriptions">{t('تسجيل الدخول', 'Log in')}</Link>
+        </p>
+      )}
+
       {/* قسم كل فئة */}
       {tiers.map((tier) => {
         const alloc = plan.tiers.find((x) => x.tier === tier)?.count ?? 0
-        /* إذا الكتالوج موجود نستعمله، وإلا نرجع للثابت */
-        const games: (StaticGame | import('../../lib/types').SubscriptionCatalogGame)[] =
-          catalog ? catalog[tier] : STATIC_GAMES.filter((g) => g.tier === tier)
+        /* الألعاب الحقيقية بس؛ بلا كتالوج ما منعرض شي */
+        const games: import('../../lib/types').SubscriptionCatalogGame[] = catalog ? catalog[tier] : []
         const chosen = selectedGames[tier].length
         return (
           <div key={tier} className="subs-tier-section">
