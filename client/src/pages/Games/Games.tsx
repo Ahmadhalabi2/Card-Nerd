@@ -17,6 +17,13 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 
 const ALL = 'all'
+// قيم الفلاتر المسموحة بالرابط (/games?players=2-4&time=<30&age=12%2B&level=EASY)، متل ما بيبعتها «محتار؟»
+export const FILTER_VALUES = {
+  players: ['2-4', '5-8', '9+'],
+  time: ['<30', '30-60', '>60'],
+  age: ['<8', '8-11', '12+'],
+  level: ['EASY', 'MEDIUM', 'HARD'],
+} as const
 
 // دالة مش ثوابت: النصوص بتنحسب وقت الرندر حسب اللغة
 type T = (ar: string, en: string) => string
@@ -143,10 +150,15 @@ export default function Games() {
 
   const category = params.get('category') ?? ALL
   const [search, setSearch] = useState('')
-  const [players, setPlayers] = useState(ALL)
-  const [time, setTime] = useState(ALL)
-  const [age, setAge] = useState(ALL)
-  const [difficulty, setDifficulty] = useState(ALL)
+  // الفلاتر بتبلش من الرابط إذا جاية من «محتار؟»، وإلا «الكل»
+  const fromUrl = (key: keyof typeof FILTER_VALUES) => {
+    const v = params.get(key)
+    return v && (FILTER_VALUES[key] as readonly string[]).includes(v) ? v : ALL
+  }
+  const [players, setPlayers] = useState(() => fromUrl('players'))
+  const [time, setTime] = useState(() => fromUrl('time'))
+  const [age, setAge] = useState(() => fromUrl('age'))
+  const [difficulty, setDifficulty] = useState(() => fromUrl('level'))
   const [onlyFavorites, setOnlyFavorites] = useState(false)
 
   const setCategory = (value: string) => {
@@ -183,7 +195,7 @@ export default function Games() {
 
   const resetFilters = () => {
     setSearch('')
-    setCategory(ALL)
+    setParams(new URLSearchParams(), { replace: true }) // الفئة وفلاتر «محتار؟» من الرابط
     setPlayers(ALL)
     setTime(ALL)
     setAge(ALL)
