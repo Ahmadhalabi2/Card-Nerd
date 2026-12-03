@@ -198,6 +198,8 @@
   .auth-page { align-items: flex-start; padding-top: var(--space-6); }
   .auth-card { border-radius: var(--r-lg); }
   .auth-header { padding: var(--space-5) var(--space-4) var(--space-4); }
-  .auth-tabs { padding: var(--space-3) var(--space-4); }
+  .auth-tabs { padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+  /* «إنشاء حساب جديد» كان ينكسر لسطرين جوّا الزر */
+  .auth-tab { padding: 0 var(--space-2); gap: 6px; white-space: nowrap; }
   .auth-form { padding: var(--space-4); }
 }

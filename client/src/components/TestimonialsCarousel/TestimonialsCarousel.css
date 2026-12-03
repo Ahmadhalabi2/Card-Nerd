@@ -394,3 +394,10 @@
     animation: none;
   }
 }
+
+/* الموبايل: مساحة النقر للنقاط بطول 40px */
+@media (max-width: 560px) {
+  .tc-dot::before {
+    inset: -16px -4px;
+  }
+}

@@ -126,6 +126,11 @@
     color var(--dur-fast);
 }
 
+/* الأيقونة ما لازم تنضغط لعرض صفر لما يضيق الزر (كانت تختفي بأزرار الجداول) */
+.ui-btn svg {
+  flex: none;
+}
+
 .ui-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.05);
@@ -417,6 +422,9 @@
 /* ───────── الجداول والقوائم ───────── */
 
 .ui-table-wrap {
+  /* position: relative حتى العناصر المطلقة جوّا الجدول (مثل .sr-only بالعناوين)
+     تنقص مع التمرير وما توسّع الصفحة كلها (كانت صفحة المقاهي تصير 595px على الموبايل) */
+  position: relative;
   margin-inline: calc(var(--space-2) * -1);
   overflow-x: auto;
 }
@@ -451,6 +459,108 @@
 
 .ui-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/* ── الجداول على الموبايل والتابلت: كل صف بيصير بطاقة. الاسم فوق بعرض كامل، وباقي الخانات
+   بعمودين (اسم الخانة فوق القيمة، من data-label)، والأزرار آخر سطر.
+   960 مش 720: على التابلت (768) جدول الألعاب (815px) والمقاهي (876px) كانوا أعرض من الصفحة
+   وعمود الحالة والأزرار ينقصّوا. جدول الألعاب بيحتاج شاشة ≥ 925px ليوسع ── */
+@media (max-width: 960px) {
+  .ui-table-wrap {
+    margin-inline: 0;
+    overflow: visible;
+  }
+
+  .ui-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .ui-table,
+  .ui-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .ui-table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ui-table tbody tr,
+  .ui-table tbody tr:hover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .ui-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--divider);
+    white-space: normal;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table tbody tr:last-child td:not(:last-child) {
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .ui-table tbody tr td:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--subtle);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+  }
+
+  .ui-table td.ui-td-main,
+  .ui-table td.ui-td-wide,
+  .ui-table td.ui-td-actions,
+  .ui-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+
+  .ui-table td.ui-td-main {
+    order: -1;
+    font-size: var(--fs-md);
+  }
+
+  .ui-table td.ui-td-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    min-height: 56px;
+  }
+
+  .ui-table td.ui-td-actions .ui-btn {
+    min-height: 40px;
+  }
+
+  .ui-table td.ui-td-actions .ui-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .ui-table td[colspan] {
+    display: block;
+  }
 }
 
 .ui-dl {
@@ -543,8 +653,9 @@
 /* ───────── Responsive ───────── */
 
 @media (max-width: 860px) {
+  /* minmax(0, 1fr): بـ 1fr العادي المحتوى العريض (مراحل الطلب) كان يمط الصفحة على 320px */
   .ui-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -576,5 +687,17 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-spin {
     animation: none;
+  }
+}
+
+/* التابلت: بطاقتين بكل سطر بدل بطاقة وحدة عريضة */
+@media (min-width: 601px) and (max-width: 960px) {
+  .ui-table tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .ui-table tbody tr:has(td[colspan]) {
+    grid-column: 1 / -1;
   }
 }

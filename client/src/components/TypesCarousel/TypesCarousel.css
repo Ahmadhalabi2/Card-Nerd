@@ -458,3 +458,10 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
 }
+
+/* الموبايل: مساحة النقر للنقاط بطول 40px */
+@media (max-width: 560px) {
+  .tyc-dot::before {
+    inset: -16px -4px;
+  }
+}

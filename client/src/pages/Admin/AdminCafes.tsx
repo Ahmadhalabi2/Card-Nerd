@@ -139,7 +139,7 @@ export default function AdminCafes() {
                 {rows.map((cafe: CafeListItem) => (
                   <tr key={cafe.id}>
                     {/* الاسم + صورة */}
-                    <td>
+                    <td className="ui-td-main">
                       <span className="acf-cafe">
                         <span className="acf-cafe-img">
                           {cafe.primary_image_url
@@ -152,17 +152,17 @@ export default function AdminCafes() {
                         </span>
                       </span>
                     </td>
-                    <td className="acf-address">{cafe.address}</td>
-                    <td dir="ltr" className="acf-phone">{cafe.phone}</td>
-                    <td className="acf-hours" dir="ltr">
-                      {cafe.opens_at} – {cafe.closes_at}
+                    <td className="acf-address ui-td-wide" data-label={t('العنوان', 'Address')}>{cafe.address}</td>
+                    <td className="acf-phone" data-label={t('الهاتف', 'Phone')}><span dir="ltr">{cafe.phone}</span></td>
+                    <td className="acf-hours" data-label={t('أوقات العمل', 'Hours')}>
+                      <span dir="ltr">{cafe.opens_at} – {cafe.closes_at}</span>
                     </td>
-                    <td>
+                    <td data-label={t('الحالة', 'Status')}>
                       {cafe.status === 'ACTIVE'
                         ? <StatusBadge tone="success">{t('فعّال', 'Active')}</StatusBadge>
                         : <StatusBadge tone="neutral">{t('موقوف', 'Inactive')}</StatusBadge>}
                     </td>
-                    <td>
+                    <td className="ui-td-actions">
                       <span className="acf-actions">
                         <Link
                           className="ui-btn ui-btn--ghost ui-btn--sm"

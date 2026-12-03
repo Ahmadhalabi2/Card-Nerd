@@ -59,13 +59,13 @@ export default function OrdersTable({ orders, basePath, showUser = false }: { or
         <tbody>
           {orders.map((o) => (
             <tr key={o.id}>
-              <td><b>#{o.id}</b></td>
-              {showUser && <td>#{o.user_id}</td>}
-              <td>{ORDER_TYPE_LABEL[o.order_type]}</td>
-              <td><StatusBadge tone={orderStatusTone(o.status)}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge></td>
-              <td>{formatPrice(o.total_amount)}</td>
-              <td>{formatDate(o.created_at)}</td>
-              <td><Link className="ui-link" to={`${basePath}/${o.id}`}>{t('التفاصيل', 'Details')}</Link></td>
+              <td className="ui-td-main"><b>#{o.id}</b></td>
+              {showUser && <td data-label={t('المستخدم', 'User')}>#{o.user_id}</td>}
+              <td data-label={t('النوع', 'Type')}>{ORDER_TYPE_LABEL[o.order_type]}</td>
+              <td data-label={t('الحالة', 'Status')}><StatusBadge tone={orderStatusTone(o.status)}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge></td>
+              <td data-label={t('الإجمالي', 'Total')}>{formatPrice(o.total_amount)}</td>
+              <td data-label={t('التاريخ', 'Date')}>{formatDate(o.created_at)}</td>
+              <td className="ui-td-actions"><Link className="ui-link" to={`${basePath}/${o.id}`}>{t('التفاصيل', 'Details')}</Link></td>
             </tr>
           ))}
         </tbody>

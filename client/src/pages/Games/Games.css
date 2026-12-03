@@ -988,3 +988,28 @@
     display: none;
   }
 }
+
+/* ═══════════════════ الموبايل (≤560px) ═══════════════════
+   قاعدة .games-grid--paged (≤1024px) بتجي بعد قاعدة العمود الواحد وكانت تغلبها، فكانت البطاقات
+   تنحشر بعمودين: زر «اشتري» ينقص والأسعار تنكسر لسطرين. هون بطاقة وحدة بالسطر متل ما كان مقصود. */
+@media (max-width: 560px) {
+  .games-grid--paged {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-favorite {
+    width: 40px;
+    height: 40px;
+  }
+
+  .games-pager-dot {
+    position: relative;
+  }
+
+  /* مساحة نقر أكبر بدون تكبير النقطة */
+  .games-pager-dot::before {
+    content: '';
+    position: absolute;
+    inset: -16px -4px;
+  }
+}

@@ -122,7 +122,7 @@ export default function AdminGames() {
               <tbody>
                 {rows.map((g) => (
                   <tr key={g.id}>
-                    <td>
+                    <td className="ui-td-main">
                       <span className="agm-game">
                         <img src={gameImage(g.primary_image_url)} alt="" loading="lazy" />
                         <span>
@@ -131,21 +131,21 @@ export default function AdminGames() {
                         </span>
                       </span>
                     </td>
-                    <td>{catName.get(g.category_id) ?? '—'}</td>
-                    <td>{LEVEL_LABEL[g.level_game]}</td>
-                    <td>{formatPrice(g.rental_price_per_day)}</td>
-                    <td>{formatPrice(g.purchase_price)}</td>
-                    <td>
+                    <td data-label={t('التصنيف', 'Category')}>{catName.get(g.category_id) ?? '—'}</td>
+                    <td data-label={t('الصعوبة', 'Level')}>{LEVEL_LABEL[g.level_game]}</td>
+                    <td data-label={t('إيجار/يوم', 'Rent/day')}>{formatPrice(g.rental_price_per_day)}</td>
+                    <td data-label={t('شراء', 'Buy')}>{formatPrice(g.purchase_price)}</td>
+                    <td data-label={t('المتاح', 'Available')}>
                       <span className={`agm-qty ${g.available_quantity === 0 ? 'is-out' : g.available_quantity <= 1 ? 'is-low' : ''}`}>{g.available_quantity}</span>
                     </td>
-                    <td>
+                    <td data-label={t('الحالة', 'Status')}>
                       {g.status === 'ACTIVE' ? (
                         <StatusBadge tone="success">{t('فعّالة', 'Active')}</StatusBadge>
                       ) : (
                         <StatusBadge tone="neutral">{t('موقوفة', 'Inactive')}</StatusBadge>
                       )}
                     </td>
-                    <td>
+                    <td className="ui-td-actions">
                       <Link className="ui-btn ui-btn--ghost ui-btn--sm" to={`/admin/games/${g.id}`} aria-label={t(`تعديل ${g.name}`, `Edit ${g.name}`)}>
                         <PencilSimple size={14} aria-hidden="true" /> {t('تعديل', 'Edit')}
                       </Link>

@@ -400,3 +400,15 @@
 
 .agm-media-del:hover:not(:disabled) { opacity: 1; }
 .agm-media-del:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* الموبايل: فلاتر وأزرار حذف الصور أكبر للإصبع */
+@media (max-width: 560px) {
+  .agm-chip {
+    min-height: 40px;
+  }
+
+  .agm-media-del {
+    width: 34px;
+    height: 34px;
+  }
+}

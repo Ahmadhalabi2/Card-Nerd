@@ -125,13 +125,18 @@
   font-size: var(--fs-2xs);
 }
 
+/* العنوان بينزل لسطرين بدل ما يمط الجدول (على 920px كان الجدول 876px بصندوق 810px) */
 .acf-address {
+  min-width: 140px;
   max-width: 220px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
   color: var(--muted);
   font-size: var(--fs-sm);
+}
+
+/* ui.css بيعطي كل خانات الجدول nowrap (أقوى من .acf-address لحالها) */
+.ui-table td.acf-address {
+  white-space: normal;
 }
 
 .acf-phone {
@@ -264,9 +269,23 @@
     align-items: stretch;
   }
 
-  .acf-address,
-  .acf-phone,
-  .acf-hours {
-    display: none;
+  /* بالعمود، flex-basis: 240px كان يصير ارتفاع ويترك فراغ كبير فوق البحث */
+  .acf-search {
+    flex: none;
+  }
+}
+
+/* تحت 960 الجدول بيصير بطاقات (ui.css)، فالعنوان بياخد عرض البطاقة كله */
+@media (max-width: 960px) {
+  .acf-address {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* الموبايل: فلاتر أكبر للإصبع */
+@media (max-width: 560px) {
+  .acf-chip {
+    min-height: 40px;
   }
 }

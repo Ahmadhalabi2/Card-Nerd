@@ -548,14 +548,16 @@ export function AccountBookings() {
                   return (
                     <tr key={b.id}>
                       <td className="acc-booking-id">{b.id}</td>
-                      <td>{b.cafeName}</td>
-                      <td><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
-                      <td>
-                        <span className="acc-booking-game">{b.gameName}</span>
-                        <small> ({b.players} {t('لاعبين', 'players')})</small>
+                      <td data-label={t('المقهى', 'Café')}>{b.cafeName}</td>
+                      <td data-label={t('الحالة', 'Status')}><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
+                      <td data-label={t('اللعبة / اللاعبين', 'Game / Players')}>
+                        <span>
+                          <span className="acc-booking-game">{b.gameName}</span>
+                          <small> ({b.players} {t('لاعبين', 'players')})</small>
+                        </span>
                       </td>
-                      <td dir="ltr" style={{ textAlign: 'end' }}>{b.date} • {b.slot}</td>
-                      <td>
+                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.slot}</span></td>
+                      <td className="acc-booking-actions">
                         <button
                           type="button"
                           className="acc-booking-detail-btn"

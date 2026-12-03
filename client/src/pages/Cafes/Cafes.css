@@ -781,3 +781,20 @@
   border-color: var(--gold);
   color: var(--gold);
 }
+
+/* الموبايل: مساحات نقر أكبر لرابط الرجوع ونقاط الصفحات */
+@media (max-width: 560px) {
+  .cd-back-link {
+    min-height: 44px;
+  }
+
+  .cafes-pag-dot {
+    position: relative;
+  }
+
+  .cafes-pag-dot::before {
+    content: '';
+    position: absolute;
+    inset: -16px -4px;
+  }
+}

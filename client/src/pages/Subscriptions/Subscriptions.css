@@ -1914,3 +1914,31 @@
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--gold-dark);
 }
+
+/* الموبايل: الشارات الصغيرة (متاحة، التقييم، الفئة، السعر) كانت 10–11px */
+@media (max-width: 560px) {
+  .sg-available,
+  .sg-rating,
+  .sg-price-label,
+  .subs-confirm-chip-tier,
+  .b2b-tier-badge,
+  .b2b-demo-game-tier {
+    font-size: var(--fs-xs);
+  }
+
+  /* مربعات «فئة A/B/C» بالباقة: على 320px كانت «فئة» و«C» تنكسر لسطرين */
+  .subs-tier-item {
+    align-items: center;
+    padding: var(--space-2) var(--space-1);
+    text-align: center;
+  }
+
+  .subs-tier-badge,
+  .subs-tier-count {
+    white-space: nowrap;
+  }
+
+  .subs-tier-badge {
+    padding-inline: 6px;
+  }
+}

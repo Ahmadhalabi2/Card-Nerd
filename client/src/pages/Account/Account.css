@@ -386,12 +386,16 @@
 /* ════════════════ Responsive ════════════════ */
 
 @media (max-width: 860px) {
+  /* minmax(0, 1fr) بدل 1fr: شريط التبويبات كان يمط العمود لعرض كل التبويبات (731px على الموبايل) */
+  /* align-content: start: الصفحة إلها min-height، فالسطرين كانوا يتمطّوا ويتركوا فراغ كبير تحت التبويبات */
   .acc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     padding-top: var(--space-6);
   }
 
   .acc-sidebar {
+    min-width: 0;
     position: static;
     flex-direction: row;
     flex-wrap: wrap;
@@ -424,14 +428,16 @@
 }
 
 @media (max-width: 540px) {
+  /* كل التبويبات ظاهرة على سطرين بدل شريط بيتمرر بلا إشارة إنو في تبويبات مخفية */
   .acc-nav {
     width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
-  .acc-nav::-webkit-scrollbar { display: none; }
+  .acc-nav-item {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 /* ════════════════ قسائمي ════════════════ */
@@ -749,4 +755,91 @@
   color: var(--gold);
   font-weight: var(--fw-bold);
   background: rgb(var(--gold-rgb) / 0.08);
+}
+
+/* ── جدول الحجوزات على الموبايل: كل حجز بطاقة، وكل خانة سطر مع اسمها ── */
+@media (max-width: 720px) {
+  .acc-booking-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .acc-booking-table,
+  .acc-booking-table tbody,
+  .acc-booking-table tr,
+  .acc-booking-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .acc-booking-table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .acc-booking-table tr {
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .acc-booking-table td,
+  .acc-booking-table tr:hover td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--divider);
+    background: none;
+    text-align: end;
+  }
+
+  .acc-booking-table tr:last-child td:not(:last-child) {
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .acc-booking-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .acc-booking-table td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--subtle);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+    text-align: start;
+  }
+
+  .acc-booking-actions {
+    justify-content: flex-end;
+  }
+
+  .acc-booking-detail-btn {
+    min-height: 44px;
+  }
+}
+
+/* الموبايل: العنوان فوق، والفلاتر تحته بعرض كامل (كانت الفلاتر تنضغط جنب العنوان على سطرين) */
+@media (max-width: 540px) {
+  .acc-head:has(.acc-booking-filters) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acc-booking-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .acc-booking-filters > * {
+    min-width: 0;
+    width: 100%;
+  }
 }

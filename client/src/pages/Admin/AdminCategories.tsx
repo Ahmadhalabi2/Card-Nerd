@@ -96,10 +96,10 @@ export default function AdminCategories() {
                       </tr>
                     ) : (
                       <tr key={c.id}>
-                        <td>{c.id}</td>
-                        <td><b>{c.name}</b></td>
-                        <td style={{ whiteSpace: 'normal', color: 'var(--muted)' }}>{c.description ?? '—'}</td>
-                        <td>
+                        <td data-label="#">{c.id}</td>
+                        <td className="ui-td-main"><b>{c.name}</b></td>
+                        <td data-label={t('الوصف', 'Description')} style={{ whiteSpace: 'normal', color: 'var(--muted)' }}>{c.description ?? '—'}</td>
+                        <td className="ui-td-actions">
                           <span style={{ display: 'inline-flex', gap: 6 }}>
                             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setEditing(c.id)} aria-label={t(`تعديل ${c.name}`, `Edit ${c.name}`)}>
                               <PencilSimple size={14} />

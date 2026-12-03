@@ -850,10 +850,17 @@
     font-size: clamp(36px, 11vw, 44px);
   }
 
+  .hero-actions {
+    gap: var(--space-3);
+  }
+
+  /* «اطلب والعب» كان ينكسر لسطرين على 320px: حشوة أصغر بتخلّيه سطر واحد */
   .hero-actions .primary-btn,
   .hero-actions .ghost-btn {
     flex: 1 1 0;
     min-width: 0;
+    gap: 6px;
+    padding-inline: var(--space-3);
   }
 
   .reason-grid {
