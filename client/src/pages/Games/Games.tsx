@@ -220,7 +220,8 @@ export default function Games() {
             aria-label={onlyFavorites ? t('عرض كل الألعاب', 'Show all games') : t('عرض المفضلة', 'Show favorites')}
           >
             <Heart size={15} weight={onlyFavorites ? 'fill' : 'regular'} aria-hidden="true" />
-            {t('المفضلة', 'Favorites')}
+            {/* النص بـ span لحتى ينخفى عالموبايل ويضل القلب لحاله (الاسم للقارئ من aria-label) */}
+            <span className="games-fav-label">{t('المفضلة', 'Favorites')}</span>
             {favorites.length > 0 && (
               <span className="games-fav-count">{favorites.length > 99 ? '99+' : favorites.length}</span>
             )}
