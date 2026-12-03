@@ -1,68 +1,290 @@
-# Kart W Nard — React + TypeScript
+# كرت ونرد | Kart W Nard
 
-واجهة الصفحة الرئيسية مبنية باستخدام React 18 وTypeScript وVite، مع اعتماد ملف نظام التصميم والصور المرجعية المرفقة.
+## 🎮 وصف المشروع
 
-## التشغيل
+منصة لإيجار وشراء ألعاب الطاولة (Board Games) مع نظام اشتراكات ومقاهي الألعاب.
 
-```bash
-npm install
-npm run dev
+---
+
+## 🚀 الوضع الحالي: Frontend Standalone
+
+**التطبيق حالياً يعمل على Mock Data بدون الحاجة لـ Backend!**
+
+تم تحويل المشروع ليعمل بشكل مستقل باستخدام بيانات افتراضية (Mock Data) محلية، مما يسمح بـ:
+- ✅ تشغيل التطبيق بدون الحاجة لقاعدة بيانات
+- ✅ تطوير واختبار الواجهة الأمامية بشكل مستقل
+- ✅ نشر التطبيق كـ Static Site على أي منصة (Netlify, Vercel, GitHub Pages...)
+- ✅ ربط Backend جديد بشكل تدريجي (قسم قسم)
+
+---
+
+## 📁 بنية المشروع
+
+```
+kart_w_nard/
+├── client/                    # تطبيق React Frontend
+│   ├── src/
+│   │   ├── components/       # مكونات React
+│   │   ├── pages/           # صفحات التطبيق
+│   │   ├── lib/             # Utilities & API
+│   │   └── mocks/           # 🆕 Mock Data & API
+│   │       ├── data.ts      # بيانات افتراضية (ألعاب، مقاهي، مستخدمين...)
+│   │       ├── mockApi.ts   # Mock API functions
+│   │       └── index.ts     # Exports
+│   ├── public/              # ملفات ثابتة (صور، أيقونات...)
+│   └── package.json
+├── design-reference/         # مراجع التصميم
+└── README.md
 ```
 
-## التشغيل مع الباك إند
+---
 
-1. انسخ `server/.env.example` إلى `server/.env` وعدّل `DATABASE_URL`، وخلي `SESSION_SECRET` و`OTP_SECRET` بطول 32 حرف على الأقل.
-2. ثبّت مكتبات السيرفر (من داخل `server`): `npm ci --prefix .`
-3. جهّز قاعدة البيانات (من داخل `server`):
-   ```bash
-   npm run migration:run
-   npm run seed -- roles.seeder.ts
-   npm run seed -- categories.seeder.ts
-   npm run seed -- games.seeder.ts
-   ```
-4. شغّل السيرفر: `npm run dev:server` (على المنفذ 3000)، والواجهة: `npm run dev` (على 5173).
+## 🛠️ التشغيل
 
-الواجهة بتحكي مع `/api/v1` عبر بروكسي Vite، فكوكي الجلسة بيشتغل بدون إعدادات CORS إضافية.
-لتغيير عنوان السيرفر: `VITE_API_TARGET` (للبروكسي) أو `VITE_API_URL` (لعنوان API كامل).
+### المتطلبات
+- Node.js (v18+)
+- npm أو yarn
 
-### الصفحات
-
-| المسار | الوصف | الـ API |
-|---|---|---|
-| `/games`، `/games/:id` | الألعاب والتفاصيل | `GET /games`، `/games/:id`، `/games/top-rated`، `/categories` |
-| `/cafes`، `/cafes/:id` | المقاهي الشريكة | `GET /cafes`، `/cafes/:id` |
-| `/login`، `/register`، `/verify` | الحساب وتأكيد الإيميل | `/auth/*` |
-| `/account` | معلوماتي وعناويني | `/auth/me`، `/addresses` |
-| `/cart` | السلة وتأكيد الطلب | `POST /orders` |
-| `/orders`، `/orders/:id` | طلباتي | `GET /orders` |
-| `/admin/orders`، `/admin/categories` | لوحة المسؤول | `/admin/orders`، `/categories` |
-
-## البناء للإنتاج
+### التثبيت والتشغيل
 
 ```bash
+# 1. دخول مجلد client
+cd client
+
+# 2. تثبيت المكتبات
+npm install
+
+# 3. تشغيل الـ dev server
+npm run dev
+
+# 4. فتح المتصفح على: http://localhost:5173
+```
+
+### البناء للإنتاج (Production Build)
+
+```bash
+cd client
 npm run build
+
+# الملفات المبنية تكون في: client/dist/
+```
+
+### معاينة البناء
+
+```bash
 npm run preview
 ```
 
-## التقنيات
+---
 
-- React + TypeScript + Vite
-- React Router
-- Lucide React icons
+## 🔐 بيانات الدخول الافتراضية
 
-## نظام التصميم
+### حساب عميل (Customer)
+- **Email:** `ahmad@example.com`
+- **Password:** `password`
 
-- الخلفية: `#15132A`
-- الأسطح: `#1F1C3B` و`#2A2650`
-- الذهبي: `#F3BA5A`
-- البرتقالي: `#FF6D06`
-- الوردي: `#C27D93`
-- البنفسجي: `#4E498E`
-- العناوين: Lalezar
-- النصوص: Tajawal
+### حساب مدير (Admin)
+- **Email:** `admin@example.com`
+- **Password:** `password`
 
-ملف `design-reference/kart-w-nard-design-system.html` والصور داخل `design-reference/` مرفقة كمرجع بصري للمشروع.
+---
 
-## ملاحظة الصور
+## 📦 المميزات الحالية (Mock Data)
 
-الرسومات والصور داخل بعض البطاقات حالياً placeholders تجريبية؛ استبدلها بالصور النهائية من `src/assets/images` عند توفر ملفات الصور الأصلية.
+✅ **الألعاب**
+- عرض قائمة الألعاب (15 لعبة افتراضية)
+- تفاصيل اللعبة
+- الفلترة والبحث
+- المفضلة (محفوظة في localStorage)
+
+✅ **المقاهي**
+- عرض المقاهي (3 مقاهي افتراضية)
+- تفاصيل المقهى
+- الألعاب المتوفرة في المقهى
+
+✅ **السلة والطلبات**
+- إضافة للسلة (localStorage)
+- إنشاء طلبات (محفوظة في localStorage)
+- عرض الطلبات
+
+✅ **الاشتراكات**
+- عرض الباقات (5 باقات)
+- إنشاء اشتراك
+- إدارة الاشتراكات
+
+✅ **المصادقة**
+- تسجيل دخول (mock)
+- تسجيل حساب جديد (mock)
+- تسجيل خروج
+
+✅ **لوحة الإدارة (Admin Panel)**
+- إدارة الألعاب (CRUD)
+- إدارة المقاهي (CRUD)
+- إدارة الفئات (CRUD)
+- عرض الطلبات
+
+---
+
+## 🔄 ربط Backend جديد (خطوات مستقبلية)
+
+عند توفر Backend جديد، يمكن ربطه تدريجياً:
+
+### الخطوة 1: إعداد Backend
+```bash
+# في مجلد المشروع الجذر
+mkdir server
+cd server
+# إضافة ملفات الـ backend الجديدة هنا
+```
+
+### الخطوة 2: تعديل endpoints.ts
+في `client/src/lib/endpoints.ts`، استبدل mock functions بـ HTTP calls:
+
+```typescript
+// بدلاً من:
+export const gamesApi = {
+  list: () => mockGamesApi.list(),
+  // ...
+}
+
+// استخدم:
+export const gamesApi = {
+  list: () => http.get<GameListItem[]>('/games'),
+  // ...
+}
+```
+
+### الخطوة 3: تفعيل Vite Proxy
+في `client/vite.config.ts`:
+
+```typescript
+const proxy = {
+  '/api': { target: 'http://localhost:3000', changeOrigin: true },
+  '/uploads': { target: 'http://localhost:3000', changeOrigin: true },
+}
+```
+
+### الخطوة 4: استعادة api.ts
+استرجع الـ HTTP functions في `client/src/lib/api.ts`.
+
+---
+
+## 🗂️ Mock Data
+
+### الموقع
+كل البيانات الافتراضية موجودة في: `client/src/mocks/`
+
+### البيانات المتوفرة
+- **15 لعبة** (ألعاب استراتيجية، عائلية، أطفال...)
+- **3 مقاهي** (بمواقع وساعات عمل)
+- **6 فئات** (ألعاب استراتيجية، عائلية، أطفال، ذكاء، مغامرات، ألغاز)
+- **5 باقات اشتراك** (B2C و B2B)
+- **مستخدمين** (عميل + مدير)
+- **عناوين افتراضية**
+
+### التخزين المحلي (localStorage)
+البيانات التالية تُحفظ في localStorage:
+- 🛒 السلة
+- ⭐ المفضلة
+- 📦 الطلبات
+- 🔐 المستخدم الحالي
+- 📮 العناوين
+
+---
+
+## 🎨 التصميم والواجهة
+
+- **اللغة الأساسية:** العربية (RTL)
+- **الألوان:** داكن (Purple/Dark theme)
+- **المكتبات:**
+  - React 18
+  - React Router 7
+  - Swiper (Carousels)
+  - Phosphor Icons
+  - PWA Support
+
+---
+
+## 📱 Progressive Web App (PWA)
+
+التطبيق يدعم التثبيت على الهاتف:
+- ✅ Offline support
+- ✅ App manifest
+- ✅ Service Worker
+- ✅ Icons & Splash screens
+
+---
+
+## 🚢 النشر (Deployment)
+
+### Netlify / Vercel
+
+```bash
+# Build
+cd client
+npm run build
+
+# رفع مجلد dist/
+# أو ربط الريبو مباشرة
+```
+
+### إعدادات النشر
+- **Build Command:** `cd client && npm run build`
+- **Publish Directory:** `client/dist`
+- **Node Version:** 18+
+
+---
+
+## 📝 ملاحظات مهمة
+
+1. **كل البيانات مؤقتة:** البيانات المحفوظة في localStorage قد تُفقد عند مسح الذاكرة
+2. **الصور Placeholder:** روابط الصور تشير لـ `/api/placeholder/...` (يمكن استبدالها بصور حقيقية)
+3. **OTP Code:** الكود الافتراضي للتحقق هو `123456`
+4. **Passwords:** كل كلمات المرور الافتراضية هي `password`
+
+---
+
+## 🛣️ الخارطة المستقبلية
+
+### قصيرة المدى
+- [ ] إضافة صور حقيقية للألعاب
+- [ ] تحسين البيانات الافتراضية
+- [ ] إضافة المزيد من الألعاب
+
+### متوسطة المدى
+- [ ] ربط Backend جديد تدريجياً
+- [ ] إضافة قاعدة بيانات حقيقية
+- [ ] نظام دفع حقيقي
+
+### طويلة المدى
+- [ ] Mobile Apps (React Native)
+- [ ] Real-time notifications
+- [ ] Advanced analytics
+
+---
+
+## 🤝 المساهمة
+
+المشروع حالياً في مرحلة التطوير. يمكنك المساهمة بـ:
+- 🐛 الإبلاغ عن المشاكل
+- 💡 اقتراح ميزات جديدة
+- 🎨 تحسين التصميم
+- 📝 تحسين التوثيق
+
+---
+
+## 📄 الترخيص
+
+[محفوظة الحقوق] - المشروع خاص
+
+---
+
+## 📞 التواصل
+
+للاستفسارات أو الدعم، يرجى التواصل عبر:
+- Email: [your-email@example.com]
+- GitHub Issues: [link to repo issues]
+
+---
+
+**🎲 استمتع باللعب! | Happy Gaming!**

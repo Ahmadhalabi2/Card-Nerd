@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Cake, CalendarCheck, Clock, FileText, Gauge, Heart, ChatCircle, PencilSimple, PlayCircle, PaperPlaneTilt, Sparkle, Star, Tote, Truck, Users } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, Cake, CalendarCheck, Clock, FileText, Gauge, Heart, ChatCircle, PencilSimple, PlayCircle, PaperPlaneTilt, Sparkle, Star, Tote, Trash, Truck, Users } from '@phosphor-icons/react'
 import './GameDetails.css'
+import { errorMessage } from '../../lib/api'
 import { usePreferences } from '../../context/PreferencesContext'
 
 /* ───────────────────────── Types ───────────────────────── */
@@ -73,6 +74,8 @@ export interface GameDetailsProps {
   onBrowseAll?: () => void
   /** ارمِ خطأ (throw) إذا فشل الإرسال ليظهر للمستخدم */
   onSubmitReview?: (draft: ReviewDraft) => void | Promise<void>
+  /** حذف مراجعة — يظهر بس للأدمن */
+  onDeleteReview?: (reviewId: string) => void | Promise<void>
   /** رسالة بدل نموذج التعليق لما onSubmitReview مش ممرّر */
   reviewsNotice?: string
 }
@@ -180,6 +183,7 @@ export default function GameDetails({
   onOpenGame,
   onBrowseAll,
   onSubmitReview,
+  onDeleteReview,
   reviewsNotice,
 }: GameDetailsProps) {
   const { t } = usePreferences()
@@ -211,8 +215,8 @@ export default function GameDetails({
       setAuthor('')
       setText('')
       setRating(5)
-    } catch {
-      setErrors({ submit: t('تعذّر نشر التعليق، جرّب مرة ثانية.', "Couldn't post your comment. Please try again.") })
+    } catch (err) {
+      setErrors({ submit: errorMessage(err) })
     } finally {
       setSubmitting(false)
     }
@@ -435,6 +439,16 @@ export default function GameDetails({
                   </div>
                   <Stars value={r.rating} size={12} />
                   <p>{r.text}</p>
+                  {onDeleteReview && (
+                    <button
+                      type="button"
+                      className="gd-review-del"
+                      onClick={() => onDeleteReview(r.id)}
+                      aria-label={t('حذف التعليق', 'Delete review')}
+                    >
+                      <Trash size={13} aria-hidden="true" /> {t('حذف', 'Delete')}
+                    </button>
+                  )}
                 </article>
               ))}
             </div>

@@ -1,4 +1,182 @@
-/* ═══════════════ حسابي ═══════════════ */
+/* ═══════════════════════════════════════════════════════
+   Account — layout جانبي (sidebar + main)
+   ═══════════════════════════════════════════════════════ */
+
+.acc-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: start;
+  gap: var(--space-8);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-16);
+  min-height: calc(100vh - 72px);
+}
+
+/* ════════════════ Sidebar ════════════════ */
+
+.acc-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: sticky;
+  top: calc(72px + var(--space-6));
+}
+
+/* بطاقة المستخدم */
+.acc-user-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.acc-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.2);
+}
+
+.acc-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.acc-user-info strong {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acc-user-info span {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* قائمة التبويبات */
+.acc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.acc-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.acc-nav-item:hover {
+  background: var(--surface-2);
+  color: var(--heading);
+}
+
+.acc-nav-item.is-active {
+  background: var(--surface-2);
+  color: var(--heading);
+}
+
+.acc-nav-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: inherit;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.acc-nav-item.is-active .acc-nav-icon {
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.acc-nav-label {
+  flex: 1;
+}
+
+.acc-nav-badge {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-black);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* زر الخروج */
+.acc-logout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--orange);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.acc-logout:hover {
+  background: rgb(var(--orange-rgb) / 0.1);
+}
+
+/* ════════════════ Main content ════════════════ */
+
+.acc-main {
+  min-width: 0;
+}
+
+/* ════════════════ مشترك ════════════════ */
 
 .acc-head {
   display: flex;
@@ -15,9 +193,9 @@
   margin: 0;
 }
 
-.acc-head h2 svg {
-  color: var(--accent-text);
-}
+.acc-head h2 svg { color: var(--accent-text); }
+
+.acc-head--bare { margin-bottom: var(--space-4); }
 
 .acc-list {
   display: grid;
@@ -35,9 +213,7 @@
   background: var(--surface-sunken);
 }
 
-.acc-list .acc-box {
-  margin-bottom: 0;
-}
+.acc-list .acc-box { margin-bottom: 0; }
 
 .acc-address {
   display: flex;
@@ -46,9 +222,7 @@
   gap: var(--space-3);
 }
 
-.acc-address b {
-  font-size: var(--fs-md);
-}
+.acc-address b { font-size: var(--fs-md); }
 
 .acc-address p {
   margin: var(--space-1) 0 0;
@@ -68,56 +242,10 @@
   margin-top: var(--space-6);
 }
 
-/* حساب المدير: بطاقة وحدة بعرض مريح (بلا قسم العناوين) */
-.acc-admin {
-  max-width: 560px;
-}
-
-/* ═══════════════ تبويبات حسابي (للزبون) ═══════════════ */
-.acc-tabs {
+.acc-profile-stack {
   display: flex;
-  gap: var(--space-1);
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: var(--space-6);
-  padding: var(--space-1);
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  scrollbar-width: none;
-}
-
-.acc-tab {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-heavy);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-
-.acc-tab:hover {
-  color: var(--accent-text);
-}
-
-.acc-tab.is-active {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-
-.acc-tab:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  flex-direction: column;
+  gap: var(--space-5);
 }
 
 .acc-count {
@@ -130,15 +258,6 @@
   font-weight: var(--fw-black);
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-.acc-tab.is-active .acc-count {
-  background: rgb(0 0 0 / 0.15);
-  color: var(--on-gold);
-}
-
-.acc-head--bare {
-  margin-bottom: var(--space-4);
 }
 
 /* مفضلاتي */
@@ -188,9 +307,7 @@
   font-size: var(--fs-sm);
 }
 
-.acc-plans {
-  margin-top: var(--space-6);
-}
+.acc-plans { margin-top: var(--space-6); }
 
 .acc-plans-intro {
   display: flex;
@@ -266,8 +383,370 @@
   font-weight: var(--fw-heavy);
 }
 
-@media (max-width: 760px) {
+/* ════════════════ Responsive ════════════════ */
+
+@media (max-width: 860px) {
+  .acc-layout {
+    grid-template-columns: 1fr;
+    padding-top: var(--space-6);
+  }
+
+  .acc-sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .acc-user-card {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .acc-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: var(--space-1);
+    gap: 2px;
+  }
+
+  .acc-nav-item {
+    flex: none;
+  }
+
+  .acc-logout {
+    margin-top: 0;
+  }
+
   .acc-plans ul {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 540px) {
+  .acc-nav {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .acc-nav::-webkit-scrollbar { display: none; }
+}
+
+/* ════════════════ قسائمي ════════════════ */
+
+.acc-coupon-input {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.acc-coupon-input input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.acc-coupon-input input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.acc-coupon-error {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.acc-coupon-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--subtle);
+  font-size: var(--fs-xs);
+}
+
+.acc-coupon-hint svg { flex: none; color: var(--gold); }
+
+.acc-coupon-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-coupon-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+}
+
+.acc-coupon-code {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--r-md);
+  background: var(--purple-soft);
+  color: var(--heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  letter-spacing: 0.06em;
+  font-family: monospace;
+  direction: ltr;
+}
+
+.acc-coupon-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.acc-coupon-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-heavy);
+}
+
+.acc-coupon-desc {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.acc-coupon-remove {
+  flex: none;
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.acc-coupon-remove:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+@media (max-width: 540px) {
+  .acc-coupon-input {
+    flex-direction: column;
+  }
+
+  .acc-coupon-card {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── حجوزاتي ── */
+.acc-booking-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.acc-booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.acc-booking-cafe {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-black);
+}
+
+.acc-booking-game {
+  color: var(--gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.acc-booking-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  margin-top: var(--space-1);
+}
+
+/* ── جدول الحجوزات ── */
+.acc-booking-filters {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ui-select {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.acc-booking-table-wrap {
+  overflow-x: auto;
+}
+
+.acc-booking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.acc-booking-table th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.acc-booking-table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  vertical-align: middle;
+}
+
+.acc-booking-table tr:last-child td {
+  border-bottom: none;
+}
+
+.acc-booking-table tr:hover td {
+  background: var(--surface-sunken);
+}
+
+.acc-booking-id {
+  font-weight: var(--fw-black);
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.acc-booking-game {
+  font-weight: var(--fw-semibold);
+}
+
+.acc-booking-detail-btn {
+  border: none;
+  background: none;
+  color: var(--gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast);
+}
+
+.acc-booking-detail-btn:hover { opacity: 0.75; }
+
+.acc-booking-pag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ── Custom Select تبع الحجوزات ── */
+.bk-select {
+  position: relative;
+}
+
+.bk-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast);
+}
+
+.bk-select-btn.open,
+.bk-select-btn:hover {
+  border-color: var(--gold);
+}
+
+.bk-select-caret {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform var(--dur-fast);
+}
+
+.bk-select-caret.flipped {
+  transform: rotate(180deg);
+}
+
+.bk-select-list {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 4px);
+  z-index: 50;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.bk-select-item {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.bk-select-item:hover {
+  background: var(--surface-sunken);
+  color: var(--gold);
+}
+
+.bk-select-item.active {
+  color: var(--gold);
+  font-weight: var(--fw-bold);
+  background: rgb(var(--gold-rgb) / 0.08);
 }

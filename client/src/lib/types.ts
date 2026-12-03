@@ -54,7 +54,42 @@ export interface Media {
 export interface GameDetail extends GameBase {
   created_at: string
   updated_at: string
+  /** موجود بردود الأدمن بس (GET /admin/games) */
+  stock_quantity?: number
+  rented_quantity?: number
   media: Media[]
+}
+
+/** رد عمليات أدمن الألعاب (POST/PATCH /admin/games) */
+export interface AdminGameResponse {
+  id: number
+  name: string
+  description: string
+  category_id: number
+  purchase_price: string
+  rental_price_per_day: string
+  stock_quantity: number
+  rented_quantity: number
+  available_quantity: number
+  status: GameStatus
+  min_age: number
+  level_game: GameLevel
+  min_players: number
+  max_players: number
+  play_duration_minutes: number
+  subscription_tier: GameTier
+  updated_at: string
+  media: Media[]
+}
+/** عنصر مفضلة كما يرجعه GET /favorites */
+export interface FavoriteGame {
+  game_id: number
+  name: string
+  primary_image: string | null
+  purchase_price: string
+  rental_price_per_day: string
+  status: GameStatus
+  is_favorite: true
 }
 
 /** جسم إنشاء/تعديل لعبة: مطابق لـ CreateGameDto بالسيرفر (الأسعار نص عشري "19.99") */
@@ -98,6 +133,22 @@ export interface CafeListItem extends Cafe {
 export interface CafeDetail extends Cafe {
   media: Media[]
   games: GameListItem[]
+}
+
+/** جسم إنشاء/تعديل مقهى — مطابق لـ AdminCreateCafeDto بالسيرفر */
+export interface CafeInput {
+  name: string
+  description: string
+  opens_at: string   // HH:MM
+  closes_at: string  // HH:MM
+  address: string
+  phone: string
+  status: 'ACTIVE' | 'INACTIVE'
+}
+
+/** رد عمليات أدمن المقاهي */
+export interface CafeAdminResponse extends Cafe {
+  media: Media[]
 }
 
 export interface AddressLocation {
@@ -179,16 +230,212 @@ export interface OrderQuery {
   status?: OrderStatus
 }
 
+export interface CreateOrderItemInput {
+  game_id: number
+  quantity: number
+  /** إيجار فقط: عدد الأيام (1..30) */
+  rental_duration?: number
+  /** إيجار فقط: YYYY-MM-DD، اليوم حتى اليوم +7 */
+  requested_start_date?: string
+  /** إيجار فقط: YYYY-MM-DD، تاريخ الإرجاع = البدء + المدة */
+  requested_end_date?: string
+}
+
 export interface CreateOrderInput {
   order_type: OrderType
   address: string
   coupon_code?: string
-  items: { game_id: number; quantity: number; rental_duration?: number }[]
+  items: CreateOrderItemInput[]
 }
 
 export interface RegisterInput {
   name: string
   email: string
   password: string
+  phone: string
+}
+
+export interface Review {
+  id: number
+  game_id: number
+  user_name: string
+  rating: number
+  comment: string | null
+  created_at: string
+}
+
+export interface ReviewsPage {
+  items: Review[]
+  total: number
+  reviews_count: number
+  average_rating: number | null
+  page: number
+  limit: number
+}
+
+export interface CreateReviewInput {
+  rating: number
+  comment?: string
+}
+
+/* ───────────────────────── الباقات والاشتراكات ───────────────────────── */
+
+export type PackageKind = 'B2C' | 'B2B'
+
+export interface Package {
+  id: number
+  name: string
+  kind: PackageKind
+  /** عدد الألعاب في كل مجموعة أسبوعية */
+  games_per_week: number
+  /** حد ألعاب الفئة C بالمجموعة الأسبوعية */
+  max_c_games: number
+  /** سعر فترة الاشتراك (4 توصيلات) */
+  monthly_price: string
+}
+
+export type SubscriptionStatus =
+  | 'PENDING' | 'APPROVED' | 'ACTIVE' | 'COMPLETED'
+  | 'REJECTED' | 'CANCELLED' | 'EXPIRED'
+
+export type RefundStatus = 'NOT_REQUIRED' | 'PENDING' | 'COMPLETED'
+export type RefundReason =
+  | 'CUSTOMER_CANCELLATION' | 'ADMIN_CANCELLATION' | 'SELECTION_DEADLINE_EXPIRED'
+
+/** اشتراك كما يرجعه GET /subscriptions/me (حقول الجدول + معلومات الباقة والمقهى) */
+export interface Subscription {
+  id: number
+  user_id: number
+  package_id: number
+  cafe_id: number | null
+  status: SubscriptionStatus
+  package_price_snapshot: string
+  handled_by: number | null
+  admin_approved_at: string | null
+  selection_deadline_at: string | null
+  games_finalized_at: string | null
+  first_delivery_at: string | null
+  cancelled_at: string | null
+  refund_status: RefundStatus
+  refund_amount: string
+  refund_reason: RefundReason | null
+  refunded_at: string | null
+  created_at: string
+  updated_at: string
+  /* من الـ JOIN */
+  package_name: string
+  package_kind: PackageKind
+  games_per_week: number
+  max_c_games: number
+  cafe_name?: string | null
+}
+
+/** رد POST /subscriptions — طلب اشتراك جديد PENDING */
+export interface SubscriptionCreated {
+  id: number
+  user_id: number
+  package_id: number
+  cafe_id: number | null
+  status: SubscriptionStatus
+  package_price_snapshot: string
+  created_at: string
+}
+
+/** لعبة من كتالوج الاشتراكات (GET /subscriptions/games/catalog) */
+export interface SubscriptionCatalogGame {
+  id: number
+  name: string
+  subscription_tier: 'A' | 'B' | 'C'
+  primary_image_url: string | null
+  min_players: number
+  max_players: number
+  play_duration_minutes: number
+  rental_price_per_day: string
+  status: GameStatus
+}
+
+export interface SubscriptionCatalog {
+  A: SubscriptionCatalogGame[]
+  B: SubscriptionCatalogGame[]
+  C: SubscriptionCatalogGame[]
+}
+
+/** أسبوع محفوظ من GET /subscriptions/:id/selections */
+export interface SubscriptionWeekSelection {
+  week_number: number
+  order_id: number | null
+  order_status: OrderStatus | null
+  scheduled_delivery_at: string | null
+  games: {
+    game_id: number
+    name: string
+    quantity: number
+    subscription_tier: 'A' | 'B' | 'C'
+    primary_image_url: string | null
+  }[]
+}
+
+export interface SubscriptionSelections {
+  subscription_id: number
+  status: SubscriptionStatus
+  first_delivery_at: string | null
+  weeks: SubscriptionWeekSelection[]
+}
+
+/** جسم POST /subscriptions/:id/selections */
+export interface FinalizeSelectionsInput {
+  first_delivery_at: string
+  /** مطلوب للاشتراكات B2C فقط (B2B بياخد عنوان المقهى) */
+  address?: string
+  weeks: {
+    week_number: number
+    games: { game_id: number; quantity: number }[]
+  }[]
+}
+
+export interface FinalizeResult {
+  id: number
+  status: 'ACTIVE'
+  games_finalized_at: string
+  first_delivery_at: string
+  weekly_orders_created: number
+}
+
+/** رد PATCH /subscriptions/:id/cancel */
+export interface CancelSubscriptionResult {
+  subscription_id: number
+  status: 'CANCELLED'
+  cancelled_at: string
+  refund_status: RefundStatus
+  refund_amount: string
+  refund_reason: RefundReason | null
+}
+
+/* ───────────────────────── طلبات انضمام المقاهي ───────────────────────── */
+
+export type CafeApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface CafeApplication {
+  id: number
+  user_id: number
+  name: string
+  description: string | null
+  opens_at: string
+  closes_at: string
+  address: string
+  phone: string
+  status: CafeApplicationStatus
+  cafe_id: number | null
+  rejection_reason: string | null
+  created_at: string
+  media: Media[]
+}
+
+export interface CafeApplicationInput {
+  name: string
+  description?: string
+  opens_at: string
+  closes_at: string
+  address: string
   phone: string
 }

@@ -101,9 +101,9 @@
 /* ═════════════════════════ الوضع الليلي (الافتراضي) ═════════════════════════ */
 :root,
 [data-theme='dark'] {
-  /* شارات العدّادات (السلة، المفضلة): بنفسجي مشبّع وصافي بدل الباهت، بيبرز عالغامق، تباين مع الأبيض ≈ 4.9:1 */
-  --badge-bg: linear-gradient(135deg, #8B7CF6, #6D5AE6);
-  --badge-shadow: 0 2px 10px rgb(109 90 230 / 0.5);
+  /* شارات العدّادات — ذهبي على الليلي */
+  --badge-bg: linear-gradient(135deg, #F7C870, var(--gold));
+  --badge-shadow: 0 2px 10px rgb(var(--gold-rgb) / 0.45);
   color-scheme: dark;
 
   --bg: #15132A;
@@ -168,9 +168,9 @@
 
 /* ═════════════════════════ الوضع النهاري ═════════════════════════ */
 [data-theme='light'] {
-  /* شارات العدّادات (السلة، المفضلة): بنفسجي البراند، تباين مع الأبيض ≈ 7.9:1 */
-  --badge-bg: linear-gradient(135deg, #5D57A8, var(--purple));
-  --badge-shadow: 0 2px 6px rgb(var(--purple-rgb) / 0.35);
+  /* شارات العدّادات — وردي على النهاري */
+  --badge-bg: linear-gradient(135deg, #edaa45);
+  --badge-shadow: 0 2px 6px rgb(var(--pink-rgb) / 0.4);
   color-scheme: light;
 
   --bg: #F6F4FB;

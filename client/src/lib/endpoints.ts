@@ -1,9 +1,32 @@
-// كل نقاط الـ API بمكان واحد. المسارات مطابقة لكنترولرات الباك إند تحت /api/v1.
-import { http, qs } from './api'
+// ══════════════════════════════════════════════════════════════════════
+// Mock API - Frontend يشتغل standalone بدون backend
+// ══════════════════════════════════════════════════════════════════════
+import {
+  mockAuthApi,
+  mockGamesApi,
+  mockCategoriesApi,
+  mockCafesApi,
+  mockAdminCafesApi,
+  mockAddressesApi,
+  mockOrdersApi,
+  mockAdminOrdersApi,
+  mockFavoritesApi,
+  mockReviewsApi,
+  mockAdminReviewsApi,
+  mockPackagesApi,
+  mockSubscriptionsApi,
+  mockCafeApplicationsApi
+} from '../mocks'
+
 import type {
-  Address, AddressInput, CafeDetail, CafeListItem, Category, CreateOrderInput, GameDetail,
-  GameInput, GameListItem, Order, OrderItemStatus, OrderQuery, OrderStatus, OrderSummary, Page,
-  RegisterInput, TopRatedGame, User,
+  Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
+  CafeApplicationInput, CafeDetail, CafeInput, CafeListItem,
+  CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
+  FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
+  Order, OrderItemStatus, OrderQuery, OrderStatus,
+  OrderSummary, Package, Page, RegisterInput, Review, ReviewsPage,
+  Subscription, SubscriptionCatalog, SubscriptionCreated, SubscriptionSelections,
+  TopRatedGame, User,
 } from './types'
 
 type Items<T> = { items: T[] } | null
@@ -31,88 +54,157 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 export const invalidate = (key: 'games' | 'categories' | 'top-rated') => cache.delete(key)
 
 export const authApi = {
-  me: (signal?: AbortSignal) => http.get<{ user: User }>('/auth/me', signal).then((d) => d.user),
-  login: (email: string, password: string) =>
-    http.post<{ user: User }>('/auth/login', { email, password }).then((d) => d.user),
+  me: (signal?: AbortSignal) => mockAuthApi.me(),
+  login: (email: string, password: string) => mockAuthApi.login(email, password),
   /** user = null يعني لازم تأكيد الإيميل بكود OTP */
-  register: (input: RegisterInput) =>
-    http.post<{ user: Pick<User, 'id' | 'name' | 'role'> | null } | null>('/auth/register', input)
-      .then((d) => d?.user ?? null),
-  verifyOtp: (email: string, otp: string) => http.post<null>('/auth/verify-otp', { email, otp }),
-  resendOtp: (email: string) => http.post<null>('/auth/resend-otp', { email }),
-  logout: () => http.post<null>('/auth/logout'),
+  register: (input: RegisterInput) => mockAuthApi.register(input),
+  verifyOtp: (email: string, otp: string) => mockAuthApi.verifyOtp(email, otp),
+  resendOtp: (email: string) => mockAuthApi.resendOtp(email),
+  logout: () => mockAuthApi.logout(),
 }
 
 export const gamesApi = {
   /**
-   * كل الألعاب: الـ API بيرجّع 10 ألعاب بالصفحة (الأحدث أولاً)، فمنلحق next_cursor لآخر صفحة.
-   * الكتالوج كله منحتاجه للفلترة بالمتصفح، لترشيحات "محتار؟" وللرئيسية.
+   * كل الألعاب: mock data ترجع كل الألعاب مباشرة
    */
-  list: () =>
-    cached('games', async () => {
-      const all: GameListItem[] = []
-      let cursor: string | null = null
-      for (let page = 0; page < MAX_PAGES; page++) {
-        const d: CursorPage<GameListItem> = await http.get<CursorPage<GameListItem>>(
-          `/games${qs({ cursor: cursor ?? undefined })}`,
-        )
-        all.push(...(d?.items ?? []))
-        cursor = d?.has_more ? d.next_cursor : null
-        if (!cursor) break
-      }
-      return all
-    }),
-  topRated: () =>
-    cached('top-rated', () => http.get<Items<TopRatedGame>>('/games/top-rated').then((d) => d?.items ?? [])),
-  get: (id: number | string, signal?: AbortSignal) => http.get<GameDetail>(`/games/${id}`, signal),
+  list: () => cached('games', () => mockGamesApi.list()),
+  topRated: () => cached('top-rated', () => mockGamesApi.topRated()),
+  get: (id: number | string, signal?: AbortSignal) => mockGamesApi.get(id),
 
-  // ── إدارة (مدير) ── ⚠️ بالسيرفر الحالي هدول لسا stubs (بيرجّعوا نص وما بيحفظوا)،
-  // فصفحة التعديل بتتأكد بعد كل عملية إذا التغيير انحفظ فعلاً.
-  create: (input: GameInput) => http.post<unknown>('/games', input),
-  update: (id: number, input: Partial<GameInput>) => http.patch<unknown>(`/games/${id}`, input),
-  remove: (id: number) => http.delete<unknown>(`/games/${id}`),
+  // ── إدارة (مدير): /admin/games ──
+  /** جلب بيانات لعبة كاملة بصلاحيات أدمن */
+  adminGet: (id: number | string, signal?: AbortSignal) => mockGamesApi.adminGet(id),
+  /**
+   * إنشاء لعبة مع صورها
+   */
+  create: (input: GameInput, files: File[], primaryIndex: number) =>
+    mockGamesApi.create(input, files, primaryIndex),
+  update: (id: number, input: Partial<GameInput>) =>
+    mockGamesApi.update(id, input),
+  /** حذف ناعم */
+  remove: (id: number) => mockGamesApi.remove(id),
+  /** استرجاع لعبة محذوفة */
+  restore: (id: number) => mockGamesApi.restore(id),
+  /** رفع صور إضافية */
+  addMedia: (id: number, files: File[], primaryIndex?: number) =>
+    mockGamesApi.addMedia(id, files, primaryIndex),
+  removeMedia: (id: number, mediaId: number) =>
+    mockGamesApi.removeMedia(id, mediaId),
 }
 
 export const categoriesApi = {
-  list: () =>
-    cached('categories', () => http.get<Items<Category>>('/categories').then((d) => d?.items ?? [])),
-  create: (input: { name: string; description?: string | null }) => http.post<Category>('/categories', input),
+  list: () => cached('categories', () => mockCategoriesApi.list()),
+  create: (input: { name: string; description?: string | null }) => mockCategoriesApi.create(input),
   update: (id: number, input: { name?: string; description?: string | null }) =>
-    http.patch<Category>(`/categories/${id}`, input),
-  remove: (id: number) => http.delete<null>(`/categories/${id}`),
+    mockCategoriesApi.update(id, input),
+  remove: (id: number) => mockCategoriesApi.remove(id),
 }
 
 export const cafesApi = {
-  list: (signal?: AbortSignal) =>
-    http.get<Items<CafeListItem>>('/cafes', signal).then((d) => d?.items ?? []),
-  get: (id: number | string, signal?: AbortSignal) => http.get<CafeDetail>(`/cafes/${id}`, signal),
+  list: (signal?: AbortSignal) => mockCafesApi.list(),
+  get: (id: number | string, signal?: AbortSignal) => mockCafesApi.get(id),
+}
+
+export const adminCafesApi = {
+  list: (signal?: AbortSignal) => mockAdminCafesApi.list(),
+  get: (id: number | string, signal?: AbortSignal) => mockAdminCafesApi.get(id),
+  /** إنشاء مقهى مع صور اختيارية */
+  create: (input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, files: File[], primaryIndex?: number) =>
+    mockAdminCafesApi.create(input, files, primaryIndex),
+  update: (id: number, input: Partial<CafeInput>) =>
+    mockAdminCafesApi.update(id, input),
+  remove: (id: number) => mockAdminCafesApi.remove(id),
+  addMedia: (id: number, files: File[], primaryIndex?: number) =>
+    mockAdminCafesApi.addMedia(id, files, primaryIndex),
+  removeMedia: (id: number, mediaId: number) =>
+    mockAdminCafesApi.removeMedia(id, mediaId),
+  setGames: (id: number, gameIds: number[]) =>
+    mockAdminCafesApi.setGames(id, gameIds),
 }
 
 export const addressesApi = {
-  list: (signal?: AbortSignal) =>
-    http.get<{ addresses: Address[] } | null>('/addresses', signal).then((d) => d?.addresses ?? []),
-  create: (input: AddressInput) => http.post<Address>('/addresses', input),
-  update: (id: number, input: Partial<AddressInput>) => http.patch<Address>(`/addresses/${id}`, input),
-  remove: (id: number) => http.delete<null>(`/addresses/${id}`),
+  list: (signal?: AbortSignal) => mockAddressesApi.list(),
+  create: (input: AddressInput) => mockAddressesApi.create(input),
+  update: (id: number, input: Partial<AddressInput>) => mockAddressesApi.update(id, input),
+  remove: (id: number) => mockAddressesApi.remove(id),
 }
 
 const emptyPage = <T,>(q: OrderQuery): Page<T> => ({ items: [], total: 0, page: q.page ?? 1, limit: q.limit ?? 10 })
 
 export const ordersApi = {
-  create: (input: CreateOrderInput) => http.post<Order>('/orders', input),
-  list: (query: OrderQuery, signal?: AbortSignal) =>
-    http.get<Page<OrderSummary> | null>(`/orders${qs(query)}`, signal).then((d) => d ?? emptyPage<OrderSummary>(query)),
-  get: (id: number | string, signal?: AbortSignal) => http.get<Order>(`/orders/${id}`, signal),
+  create: (input: CreateOrderInput) => mockOrdersApi.create(input),
+  list: (query: OrderQuery, signal?: AbortSignal) => mockOrdersApi.list(query),
+  get: (id: number | string, signal?: AbortSignal) => mockOrdersApi.get(id),
 }
 
 export const adminOrdersApi = {
-  list: (query: OrderQuery, signal?: AbortSignal) =>
-    http.get<Page<OrderSummary> | null>(`/admin/orders${qs(query)}`, signal)
-      .then((d) => d ?? emptyPage<OrderSummary>(query)),
-  get: (id: number | string, signal?: AbortSignal) => http.get<Order>(`/admin/orders/${id}`, signal),
+  list: (query: OrderQuery, signal?: AbortSignal) => mockAdminOrdersApi.list(query),
+  get: (id: number | string, signal?: AbortSignal) => mockAdminOrdersApi.get(id),
   updateItemStatus: (orderId: number, itemId: number, status: OrderItemStatus) =>
-    http.patch<{ id: number; status: OrderItemStatus; order_status: OrderStatus }>(
-      `/admin/orders/${orderId}/items/${itemId}/status`,
-      { status },
-    ),
+    mockAdminOrdersApi.updateItemStatus(orderId, itemId, status),
+}
+
+/** ── المفضلة: محفوظة بالـ localStorage ── */
+export const favoritesApi = {
+  /** كل معرّفات الألعاب المفضلة */
+  list: async (): Promise<number[]> => mockFavoritesApi.list(),
+  /** إضافة مفضلة */
+  add: (gameId: number) => mockFavoritesApi.add(gameId),
+  /** إزالة مفضلة */
+  remove: (gameId: number) => mockFavoritesApi.remove(gameId),
+}
+
+/** حذف أي مراجعة (أدمن) */
+export const adminReviewsApi = {
+  remove: (reviewId: number) => mockAdminReviewsApi.remove(reviewId),
+}
+
+export const reviewsApi = {
+  /** جلب تعليقات لعبة */
+  list: (gameId: number | string, signal?: AbortSignal) => mockReviewsApi.list(gameId),
+  /** إضافة تعليق */
+  create: (gameId: number | string, input: CreateReviewInput) =>
+    mockReviewsApi.create(gameId, input),
+  /** تعديل تعليق */
+  update: (reviewId: number, input: CreateReviewInput) =>
+    mockReviewsApi.update(reviewId, input),
+  /** حذف تعليق */
+  remove: (reviewId: number) => mockReviewsApi.remove(reviewId),
+}
+
+/* ═══════════════════════ الباقات (عام) ═══════════════════════ */
+export const packagesApi = {
+  /** الباقات الفعّالة — فلترة اختيارية حسب النوع */
+  list: (kind?: 'B2C' | 'B2B', signal?: AbortSignal) => mockPackagesApi.list(kind),
+}
+
+/* ═══════════════════════ الاشتراكات ═══════════════════════ */
+export const subscriptionsApi = {
+  /** اشتراكاتي */
+  me: (signal?: AbortSignal) => mockSubscriptionsApi.me(),
+  /** إنشاء طلب اشتراك B2C */
+  create: (packageId: number) => mockSubscriptionsApi.create(packageId),
+  /** إنشاء طلب اشتراك B2B */
+  createForCafe: (packageId: number) => mockSubscriptionsApi.createForCafe(packageId),
+  /** إلغاء اشتراكي */
+  cancel: (id: number) => mockSubscriptionsApi.cancel(id),
+  /** كتالوج الألعاب */
+  catalog: (signal?: AbortSignal) => mockSubscriptionsApi.catalog(),
+  /** اختياراتي المحفوظة */
+  selections: (id: number, signal?: AbortSignal) => mockSubscriptionsApi.selections(id),
+  /** تثبيت اختيارات الأسابيع الأربعة */
+  finalize: (id: number, input: FinalizeSelectionsInput) =>
+    mockSubscriptionsApi.finalize(id, input),
+  /** تعديل اختيار أسبوع واحد */
+  updateWeek: (id: number, week: number, games: { game_id: number; quantity: number }[]) =>
+    mockSubscriptionsApi.updateWeek(id, week, games),
+}
+
+/* ═══════════════════════ طلبات انضمام المقاهي ═══════════════════════ */
+export const cafeApplicationsApi = {
+  /** تقديم طلب انضمام مقهى */
+  submit: (input: CafeApplicationInput, image?: File) =>
+    mockCafeApplicationsApi.submit(input, image),
+  /** طلباتي */
+  listMine: (signal?: AbortSignal) => mockCafeApplicationsApi.listMine(),
 }

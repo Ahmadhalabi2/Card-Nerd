@@ -92,7 +92,7 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: min(780px, 80vw);
+  width: 1150px;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: contain;
@@ -754,7 +754,7 @@
   }
 
   .hero-main-img {
-    width: min(680px, 88vw);
+    width: min(820px, 100vw);
   }
 
   .reason-grid {
@@ -801,7 +801,7 @@
   }
 
   .hero-main-img {
-    width: min(92%, 560px);
+    width: min(92%, 680px);
     margin-top: var(--space-6);
   }
 

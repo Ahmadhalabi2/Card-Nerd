@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════════
+   VerifyOtp — صفحة إدخال رمز التحقق
+   ═══════════════════════════════════════════════ */
+
+.otp-page {
+  min-height: calc(100dvh - var(--nav-h, 72px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.otp-card {
+  width: min(460px, 100%);
+  padding: var(--space-7) var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ── أيقونة ── */
+.otp-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+/* ── عنوان ── */
+.otp-title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  color: var(--heading);
+}
+
+.otp-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: var(--lh-normal);
+}
+
+/* ── عرض الإيميل ── */
+.otp-email-display {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.otp-email-display:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.otp-email-edit {
+  width: 100%;
+}
+
+.otp-email-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--gold);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: center;
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+  outline: none;
+}
+
+/* ── الخانات الست ── */
+.otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  width: 100%;
+}
+
+.otp-input {
+  width: 48px;
+  height: 56px;
+  border: 2px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-black);
+  text-align: center;
+  caret-color: var(--gold);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+}
+
+.otp-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.2);
+  background: var(--surface);
+}
+
+.otp-input--filled {
+  border-color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.08);
+}
+
+/* ── زر التأكيد ── */
+.otp-submit {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  box-shadow: var(--btn-depth);
+  transition: background-color var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast);
+  margin-top: var(--space-1);
+}
+.otp-submit:hover:not(:disabled) { background: var(--gold-hover); transform: translateY(-1px); }
+.otp-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* ── إعادة الإرسال ── */
+.otp-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+  width: 100%;
+}
+
+.otp-resend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.otp-resend:hover:not(:disabled) { color: var(--accent-text); }
+.otp-resend:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .otp-card { padding: var(--space-5) var(--space-4); }
+  .otp-input { width: 42px; height: 50px; font-size: var(--fs-lg); }
+}

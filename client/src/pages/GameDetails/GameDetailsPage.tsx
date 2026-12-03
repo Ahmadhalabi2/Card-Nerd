@@ -2,21 +2,24 @@ import NotFound from '../NotFound/NotFound'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import GameDetails, { type GameDetailsData, type RelatedGame } from './GameDetails'
+import GameDetails, { type GameDetailsData, type GameReview, type RelatedGame, type ReviewDraft } from './GameDetails'
 import { ErrorState } from '../../components/ui/ui'
 import { GameDetailSkeleton } from '../../components/ui/Skeleton'
 import { useShopActions } from '../../lib/useShopActions'
-import { ApiError } from '../../lib/api'
-import { gamesApi } from '../../lib/endpoints'
+import { useAuth } from '../../context/AuthContext'
+import { ApiError, errorMessage } from '../../lib/api'
+import { adminReviewsApi, gamesApi, reviewsApi } from '../../lib/endpoints'
 import {
-  availability, durationLabel, FALLBACK_GAME_IMAGE, gameImage, LEVEL_LABEL, playersLabel, toNumber,
+  availability, durationLabel, gameImage, LEVEL_LABEL, playersLabel, toNumber,
 } from '../../lib/format'
-import type { GameDetail, GameListItem, OrderType } from '../../lib/types'
+import type { GameDetail, GameListItem, OrderType, Review } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import './GameDetails.css'
 import { tr } from '../../lib/i18n'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useToast } from '../../context/ToastContext'
+import { useConfirm } from '../../context/ConfirmContext'
 
 function toDetails(g: GameDetail, categoryName: string, rating: number): GameDetailsData {
   const images = g.media.filter((m) => m.media_type === 'IMAGE')
@@ -39,7 +42,7 @@ function toDetails(g: GameDetail, categoryName: string, rating: number): GameDet
     available: availability(g).available,
     images: images.length
       ? images.map((m) => ({ src: m.url, alt: g.name }))
-      : [{ src: FALLBACK_GAME_IMAGE, alt: g.name }],
+      : [],
   }
 }
 
@@ -49,7 +52,7 @@ function toRelated(g: GameListItem, categoryName: string, rating: number): Relat
     title: g.name,
     category: categoryName,
     description: g.description,
-    image: gameImage(g.primary_image_url),
+    image: gameImage(g.primary_image_url) ?? '',
     rating,
     players: playersLabel(g.min_players, g.max_players),
     duration: durationLabel(g.play_duration_minutes),
@@ -59,17 +62,30 @@ function toRelated(g: GameListItem, categoryName: string, rating: number): Relat
   }
 }
 
+/* تحويل Review من الـ API لـ GameReview للـ component */
+function toGameReview(r: Review): GameReview {
+  return {
+    id: String(r.id),
+    author: r.user_name,
+    date: r.created_at.slice(0, 10),
+    rating: r.rating,
+    text: r.comment ?? '',
+  }
+}
+
 export default function GameDetailsPage() {
   const { id = '' } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { t, language } = usePreferences()
+  const { notify } = useToast()
   const { addToCart: addGame, favorites, toggleFavoriteWithToast } = useShopActions()
 
-  const detail = useAsync((signal) => gamesApi.get(id, signal), [id])
-  // الكتالوج (للتصنيفات والتقييمات والألعاب المشابهة) — فشله ما بيوقف الصفحة
+  const { user } = useAuth()
+  const confirm = useConfirm()
+  const detail  = useAsync((signal) => gamesApi.get(id, signal), [id])
   const catalog = useAsync(() => loadCatalog(), [])
+  const reviewsAsync = useAsync((signal) => reviewsApi.list(id, signal), [id])
   usePageMeta(detail.data?.name ?? t('تفاصيل اللعبة', 'Game details'), detail.data ? `${detail.data.name}: ${detail.data.description}`.slice(0, 160) : undefined)
-
   const view = useMemo(() => {
     const game = detail.data
     if (!game) return null
@@ -134,11 +150,36 @@ export default function GameDetailsPage() {
     if (game) addGame(game, mode)
   }
 
+  const reviews: GameReview[] = (reviewsAsync.data?.items ?? []).map(toGameReview)
+
+  async function handleSubmitReview(draft: ReviewDraft) {
+    await reviewsApi.create(id, { rating: draft.rating, comment: draft.text })
+    notify(t('تم نشر تعليقك!', 'Your review has been posted!'))
+    reviewsAsync.reload()
+  }
+
+  /** حذف أي مراجعة — أدمن فقط */
+  async function handleDeleteReview(reviewId: string) {
+    const ok = await confirm({
+      title: t('حذف هالتعليق؟', 'Delete this review?'),
+      message: t('التعليق رح ينحذف نهائياً وما بيقدر يرجع.', 'The review will be permanently deleted.'),
+      confirmLabel: t('حذف', 'Delete'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    try {
+      await adminReviewsApi.remove(Number(reviewId))
+      notify(t('انحذف التعليق', 'Review deleted'), 'removed')
+      reviewsAsync.reload()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    }
+  }
+
   return (
     <GameDetails
       game={view.details}
-      reviews={[]}
-      reviewsNotice={t('عرض ونشر التعليقات رح يتفعّل قريباً بعد ما ينضاف للسيرفر.', 'Viewing and posting comments is coming soon.')}
+      reviews={reviews}
       related={view.related}
       favoriteIds={favorites.map(String)}
       onBack={() => navigate('/games')}
@@ -147,6 +188,11 @@ export default function GameDetailsPage() {
       onToggleFavorite={(gid) => toggleFavoriteWithToast(Number(gid), findGame(gid)?.name ?? t('اللعبة', 'the game'))}
       onBuy={addToCart('PURCHASE')}
       onRent={addToCart('RENTAL')}
+      {...(user
+        ? { onSubmitReview: handleSubmitReview }
+        : { reviewsNotice: t('سجّل دخول لتتمكن من كتابة تعليق على اللعبة.', 'Log in to leave a review for this game.') }
+      )}
+      {...(user?.role === 'ADMIN' ? { onDeleteReview: handleDeleteReview } : {})}
     />
   )
 }

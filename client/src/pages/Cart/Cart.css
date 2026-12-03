@@ -172,6 +172,13 @@
   }
 }
 
+.cart-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 760px;
+}
+
 @media (max-width: 560px) {
   .cart-item {
     grid-template-columns: 64px 1fr;
@@ -188,4 +195,49 @@
     align-items: center;
     justify-content: space-between;
   }
+}
+
+/* ── عداد الكمية ── */
+.cart-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-top: var(--space-2);
+  width: fit-content;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.cart-stepper button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.cart-stepper button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+.cart-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cart-stepper span {
+  min-width: 28px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
 }

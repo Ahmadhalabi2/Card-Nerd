@@ -47,8 +47,11 @@ const Cafes = page(() => import('./pages/Cafes/Cafes'))
 const GameDetailsPage = page(() => import('./pages/GameDetails/GameDetailsPage'))
 const CafeDetails = page(() => import('./pages/Cafes/CafeDetails'))
 const Cart = page(() => import('./pages/Cart/Cart'))
+const Favorites = page(() => import('./pages/Favorites/Favorites'))
+const Checkout = page(() => import('./pages/Checkout/Checkout'))
 const Login = page(() => import('./pages/Auth/Login'))
 const Register = page(() => import('./pages/Auth/Register'))
+const Auth = page(() => import('./pages/Auth/Auth'))
 const VerifyOtp = page(() => import('./pages/Auth/VerifyOtp'))
 const Account = page(() => import('./pages/Account/Account'))
 const Orders = page(() => import('./pages/Orders/Orders'))
@@ -59,9 +62,13 @@ const AdminCategories = page(() => import('./pages/Admin/AdminCategories'))
 const AdminDashboard = page(() => import('./pages/Admin/AdminDashboard'))
 const AdminGames = page(() => import('./pages/Admin/AdminGames'))
 const AdminGameEdit = page(() => import('./pages/Admin/AdminGameEdit'))
+const AdminCafes = page(() => import('./pages/Admin/AdminCafes'))
+const AdminCafeEdit = page(() => import('./pages/Admin/AdminCafeEdit'))
+const Subscriptions = page(() => import('./pages/Subscriptions/Subscriptions'))
 const Quiz = page(() => import('./pages/Quiz/Quiz'))
 const HowItWorks = page(() => import('./pages/HowItWorks/HowItWorks'))
 const RentalPolicy = page(() => import('./pages/RentalPolicy/RentalPolicy'))
+const PurchasePolicy = page(() => import('./pages/PurchasePolicy/PurchasePolicy'))
 const NotFound = page(() => import('./pages/NotFound/NotFound'))
 
 /** يرجع لأعلى الصفحة عند تغيير المسار (بدون الـ hash) */
@@ -93,12 +100,17 @@ export default function App() {
           <Route path="/cafes/:id" element={<CafeDetails />} />
 
           <Route path="/cart" element={<Cart />} />
-        <Route path="/quiz" element={<Quiz />} />
-        <Route path="/about" element={<HowItWorks />} />
+          <Route path="/favorites" element={<Favorites />} />
+          <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/about" element={<HowItWorks />} />
         <Route path="/rental-policy" element={<RentalPolicy />} />
+        <Route path="/purchase-policy" element={<PurchasePolicy />} />
 
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/auth" element={<Auth />} />
           <Route path="/verify" element={<VerifyOtp />} />
 
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
@@ -111,6 +123,8 @@ export default function App() {
           <Route path="/admin/categories" element={<RequireAuth admin><AdminCategories /></RequireAuth>} />
         <Route path="/admin/games" element={<RequireAuth admin><AdminGames /></RequireAuth>} />
         <Route path="/admin/games/:id" element={<RequireAuth admin><AdminGameEdit /></RequireAuth>} />
+        <Route path="/admin/cafes" element={<RequireAuth admin><AdminCafes /></RequireAuth>} />
+        <Route path="/admin/cafes/:id" element={<RequireAuth admin><AdminCafeEdit /></RequireAuth>} />
 
           {/* أي مسار مش معرّف (متل /stores القديمة) بيوصل للـ 404 تلقائياً.
               لما تنبني صفحة، ضيف الـ Route تبعها هون قبل الـ "*". */}

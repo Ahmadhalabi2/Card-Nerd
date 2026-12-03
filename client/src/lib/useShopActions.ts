@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useCart, type CartGame, type CartItem } from '../context/CartContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useToast } from '../context/ToastContext'
-import { tr } from './i18n'
+import { usePreferences } from '../context/PreferencesContext'
 import type { OrderType } from './types'
-
-const modeLabel = (mode: OrderType) => (mode === 'RENTAL' ? tr('إيجار', 'rental') : tr('شراء', 'purchase'))
 
 /**
  * عمليات السلة والمفضلة مع الإشعارات والتأكيد، بمكان واحد لكل الصفحات:
@@ -19,16 +17,23 @@ export function useShopActions() {
   const { notify } = useToast()
   const confirm = useConfirm()
   const navigate = useNavigate()
+  const { t } = usePreferences()
   const { add, remove, clearMode, isFavorite, toggleFavorite } = cart
 
+  const modeLabel = (mode: OrderType) =>
+    mode === 'RENTAL' ? t('إيجار', 'rental') : t('شراء', 'purchase')
+
   const addToCart = useCallback(
-    (game: CartGame, mode: OrderType) => {
-      add(game, mode)
-      notify(tr(`انضافت «${game.name}» للسلة (${modeLabel(mode)})`, `Added “${game.name}” to your cart (${modeLabel(mode)})`), 'success', {
-        action: { label: tr('عرض السلة', 'View cart'), onClick: () => navigate('/cart') },
-      })
+    (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
+      add(game, mode, opts)
+      notify(
+        t(`انضافت «${game.name}» للسلة (${modeLabel(mode)})`, `Added "${game.name}" to your cart (${modeLabel(mode)})`),
+        'success',
+        { action: { label: t('عرض السلة', 'View cart'), onClick: () => navigate('/cart') } },
+      )
     },
-    [add, notify, navigate],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [add, notify, navigate, t],
   )
 
   const toggleFavoriteWithToast = useCallback(
@@ -36,52 +41,57 @@ export function useShopActions() {
       const wasFavorite = isFavorite(gameId)
       toggleFavorite(gameId)
       if (wasFavorite) {
-        notify(tr(`انشالت «${name}» من المفضلة`, `Removed “${name}” from favorites`), 'removed', {
-          action: { label: tr('تراجع', 'Undo'), onClick: () => toggleFavorite(gameId) },
-        })
+        notify(
+          t(`انشالت «${name}» من المفضلة`, `Removed "${name}" from favorites`),
+          'removed',
+          { action: { label: t('تراجع', 'Undo'), onClick: () => toggleFavorite(gameId) } },
+        )
       } else {
-        notify(tr(`انضافت «${name}» للمفضلة ❤️`, `Added “${name}” to favorites ❤️`))
+        notify(t(`انضافت «${name}» للمفضلة ❤️`, `Added "${name}" to favorites ❤️`))
       }
     },
-    [isFavorite, toggleFavorite, notify],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isFavorite, toggleFavorite, notify, t],
   )
 
   const removeFromCart = useCallback(
     async (item: CartItem) => {
       const ok = await confirm({
-        title: tr('إزالة اللعبة من السلة؟', 'Remove this game from your cart?'),
-        message: tr(
+        title: t('إزالة اللعبة من السلة؟', 'Remove this game from your cart?'),
+        message: t(
           `رح تنشال «${item.name}» (${modeLabel(item.mode)}) من سلتك.`,
-          `“${item.name}” (${modeLabel(item.mode)}) will be removed from your cart.`,
+          `"${item.name}" (${modeLabel(item.mode)}) will be removed from your cart.`,
         ),
-        confirmLabel: tr('إزالة', 'Remove'),
-        cancelLabel: tr('خليها', 'Keep it'),
+        confirmLabel: t('إزالة', 'Remove'),
+        cancelLabel: t('خليها', 'Keep it'),
         tone: 'danger',
       })
       if (!ok) return
       remove(item.key)
-      notify(tr(`انشالت «${item.name}» من السلة`, `Removed “${item.name}” from your cart`), 'removed')
+      notify(t(`انشالت «${item.name}» من السلة`, `Removed "${item.name}" from your cart`), 'removed')
     },
-    [confirm, remove, notify],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [confirm, remove, notify, t],
   )
 
   const clearCartMode = useCallback(
     async (mode: OrderType) => {
       const ok = await confirm({
-        title: tr(`تفريغ سلة ال${modeLabel(mode)}؟`, `Empty your ${modeLabel(mode)} cart?`),
-        message: tr(
+        title: t(`تفريغ سلة ال${modeLabel(mode)}؟`, `Empty your ${modeLabel(mode)} cart?`),
+        message: t(
           `رح تنشال كل ألعاب ال${modeLabel(mode)} من سلتك.`,
           `All ${modeLabel(mode)} games will be removed from your cart.`,
         ),
-        confirmLabel: tr('تفريغ', 'Empty'),
-        cancelLabel: tr('إلغاء', 'Cancel'),
+        confirmLabel: t('تفريغ', 'Empty'),
+        cancelLabel: t('إلغاء', 'Cancel'),
         tone: 'danger',
       })
       if (!ok) return
       clearMode(mode)
-      notify(tr(`تفرّغت سلة ال${modeLabel(mode)}`, `Your ${modeLabel(mode)} cart is now empty`), 'removed')
+      notify(t(`تفرّغت سلة ال${modeLabel(mode)}`, `Your ${modeLabel(mode)} cart is now empty`), 'removed')
     },
-    [confirm, clearMode, notify],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [confirm, clearMode, notify, t],
   )
 
   return { ...cart, addToCart, toggleFavoriteWithToast, removeFromCart, clearCartMode }

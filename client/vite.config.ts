@@ -3,13 +3,11 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { seoFiles } from './seo.plugin'
 
-// الباك إند (NestJS) شغّال على 3000. البروكسي بيخلّي الطلبات من نفس الأصل،
-// فالكوكي تبع الجلسة بيشتغل بدون مشاكل CORS. غيّر الهدف بـ VITE_API_TARGET إذا لزم.
-const target = process.env.VITE_API_TARGET ?? 'http://localhost:3000'
-const proxy = {
-  '/api': { target, changeOrigin: true },
-  '/uploads': { target, changeOrigin: true },
-}
+// ══════════════════════════════════════════════════════════════════════
+// Mock Mode - Frontend يشتغل standalone بدون backend
+// الـ proxy معطل، كل البيانات من mock data
+// ══════════════════════════════════════════════════════════════════════
+const proxy = {} // No backend proxy needed
 
 export default defineConfig(({ mode }) => {
   // VITE_SITE_URL (مثال: https://kartwnard.sy) → sitemap.xml وروابط معاينة مطلقة

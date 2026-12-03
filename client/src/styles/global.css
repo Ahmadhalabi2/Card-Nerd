@@ -71,6 +71,12 @@ img {
   height: auto;
 }
 
+/* لما ما في src أو الصورة تكسرت — نخبيها وتبقى الـ img-bg ظاهرة */
+img:not([src]),
+img[src=""],
+img[src="undefined"] {
+  visibility: hidden;
+}
 ::selection {
   background: rgb(var(--gold-rgb) / 0.35);
   color: var(--text);

@@ -1,0 +1,272 @@
+/* ═══════════════ إدارة المقاهي (قائمة + تعديل) ═══════════════ */
+
+/* ── شريط أدوات القائمة ── */
+.acf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.acf-search {
+  position: relative;
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+}
+
+.acf-search svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  color: var(--subtle);
+  pointer-events: none;
+}
+
+.acf-search input {
+  width: 100%;
+  min-height: 42px;
+  padding-inline: 38px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.acf-search input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* فلاتر الحالة */
+.acf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.acf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.acf-chip span {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.acf-chip.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.acf-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── الجدول ── */
+.acf-table td {
+  vertical-align: middle;
+}
+
+.acf-cafe {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 160px;
+}
+
+.acf-cafe-img {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 36px;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  background: var(--img-bg);
+  color: var(--subtle);
+}
+
+.acf-cafe-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.acf-cafe span:last-child {
+  display: grid;
+}
+
+.acf-cafe b {
+  color: var(--heading);
+  font-size: var(--fs-sm);
+}
+
+.acf-cafe small {
+  color: var(--subtle);
+  font-size: var(--fs-2xs);
+}
+
+.acf-address {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.acf-phone {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.acf-hours {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.acf-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+/* ── عنوان العمود الجانبي ── */
+.acf-side-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  color: var(--heading);
+}
+
+/* ── زر رفع صور ── */
+.acf-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 42px;
+  padding: 0 var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.acf-upload-btn:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+}
+
+/* ── قائمة الألعاب ── */
+.acf-game-search {
+  margin-bottom: var(--space-3);
+}
+
+.acf-games-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  max-height: 360px;
+  overflow-y: auto;
+  padding-inline-end: var(--space-1);
+}
+
+.acf-game-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+
+.acf-game-row:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.acf-game-row.is-linked {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.acf-game-row img {
+  flex: none;
+  width: 40px;
+  height: 30px;
+  border-radius: var(--r-xs);
+  object-fit: cover;
+  background: var(--img-bg);
+}
+
+.acf-game-row span:nth-child(2) {
+  flex: 1;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--heading);
+}
+
+.acf-games-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  gap: var(--space-3);
+}
+
+/* ── مساحة بحث اللعبة داخل القسم ── */
+.acf-game-search {
+  min-height: 40px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .acf-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .acf-address,
+  .acf-phone,
+  .acf-hours {
+    display: none;
+  }
+}

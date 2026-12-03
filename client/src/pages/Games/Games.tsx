@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Heart, MagnifyingGlass, SlidersHorizontal, Tote, X } from '@phosphor-icons/react'
+import { Heart, MagnifyingGlass, SlidersHorizontal, X } from '@phosphor-icons/react'
 
 import './Games.css'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
@@ -97,7 +97,7 @@ export default function Games() {
   const { playerOptions, timeOptions, ageOptions, difficultyOptions } = useMemo(() => getFilterOptions(t), [t])
   const [params, setParams] = useSearchParams()
   const { data, error, loading, reload } = useAsync(() => loadCatalog(), [])
-  const { count: cartCount, favorites } = useShopActions()
+  const { favorites } = useShopActions()
 
   const category = params.get('category') ?? ALL
   const [search, setSearch] = useState('')
@@ -154,7 +154,7 @@ export default function Games() {
       <div className="games-container">
         {/* عنوان الصفحة */}
         <header className="games-heading">
-          <div>
+          <div className="games-heading-text">
             {onlyFavorites ? (
               <>
                 <span className="games-eyebrow">{t('مفضلتك', 'Your favorites')}</span>
@@ -169,6 +169,20 @@ export default function Games() {
               </>
             )}
           </div>
+
+          {/* زر المفضلة في رأس الصفحة */}
+          <button
+            className={`games-fav-toggle${onlyFavorites ? ' is-active' : ''}`}
+            onClick={() => setOnlyFavorites((v) => !v)}
+            aria-pressed={onlyFavorites}
+            aria-label={onlyFavorites ? t('عرض كل الألعاب', 'Show all games') : t('عرض المفضلة', 'Show favorites')}
+          >
+            <Heart size={15} weight={onlyFavorites ? 'fill' : 'regular'} aria-hidden="true" />
+            {t('المفضلة', 'Favorites')}
+            {favorites.length > 0 && (
+              <span className="games-fav-count">{favorites.length > 99 ? '99+' : favorites.length}</span>
+            )}
+          </button>
         </header>
 
         {/* البحث والفلاتر (مخفية بوضع المفضلة) */}
@@ -205,62 +219,42 @@ export default function Games() {
           <ErrorState error={error} onRetry={reload} />
         ) : (
           <>
-            {/* عدد النتائج */}
+            {/* شريط النتائج والفلاتر النشطة */}
             <div className="games-results-bar">
-              <div className="games-results-count">
-                {onlyFavorites ? (
-                  <>
-                    <Heart size={14} weight="fill" />
-                    <b>{visibleGames.length}</b> {t('لعبة بالمفضلة', visibleGames.length === 1 ? 'favorite game' : 'favorite games')}
-                  </>
-                ) : (
-                  <>
-                    <SlidersHorizontal size={14} />
-                    {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{data?.games.length ?? 0}</b>{' '}
-                    {t('لعبة', 'games')}
-                  </>
-                )}
-              </div>
+              {/* يسار: الفئة النشطة */}
+              {!onlyFavorites && category !== ALL && (
+                <div className="games-active-filter">
+                  {t('الفئة', 'Category')}: {categoryName.get(Number(category)) ?? category}
+                  <button onClick={() => setCategory(ALL)} aria-label={t('إزالة فلتر الفئة', 'Remove category filter')}>
+                    <X size={12} />
+                  </button>
+                </div>
+              )}
 
-              {/* أدوات سريعة: المفضلة والسلة جنب نتائج البحث، قريبة من البطاقات اللي بتأثر فيها */}
-              <div className="games-toolbar">
-                <button
-                  type="button"
-                  className={`games-tool ${onlyFavorites ? 'is-active' : ''}`}
-                  aria-pressed={onlyFavorites}
-                  onClick={() => setOnlyFavorites((v) => !v)}
-                  title={onlyFavorites ? t('عرض كل الألعاب', 'Show all games') : t('عرض المفضلة فقط', 'Show favorites only')}
-                >
-                  <Heart size={15} weight={onlyFavorites ? 'fill' : 'bold'} aria-hidden="true" />
-                  {t('المفضلة', 'Favorites')}
-                  {favorites.length > 0 && <span className="games-tool-count">{favorites.length}</span>}
-                </button>
-
-                <Link className="games-tool" to="/cart" aria-label={t(`السلة، ${cartCount} عناصر`, `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`)}>
-                  <Tote size={15} aria-hidden="true" />
-                  {t('السلة', 'Cart')}
-                  {cartCount > 0 && <span className="games-tool-count">{cartCount}</span>}
-                </Link>
+              {/* يمين: عدد النتائج + مسح الفلاتر */}
+              <div className="games-results-start">
+                <div className="games-results-count">
+                  {onlyFavorites ? (
+                    <>
+                      <Heart size={14} weight="fill" />
+                      <b>{visibleGames.length}</b> {t('لعبة بالمفضلة', visibleGames.length === 1 ? 'favorite game' : 'favorite games')}
+                    </>
+                  ) : (
+                    <>
+                      <SlidersHorizontal size={14} />
+                      {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{data?.games.length ?? 0}</b>{' '}
+                      {t('لعبة', 'games')}
+                    </>
+                  )}
+                </div>
 
                 {!onlyFavorites && (
-                  <>
-                    <span className="games-toolbar-divider" aria-hidden="true" />
-                    <button className="games-reset" onClick={resetFilters}>
-                      {t('مسح الفلاتر', 'Clear filters')} <X size={12} />
-                    </button>
-                  </>
+                  <button className="games-reset" onClick={resetFilters}>
+                    {t('مسح الفلاتر', 'Clear filters')} <X size={12} />
+                  </button>
                 )}
               </div>
             </div>
-
-            {!onlyFavorites && category !== ALL && (
-              <div className="games-active-filter">
-                {t('الفئة', 'Category')}: {categoryName.get(Number(category)) ?? category}
-                <button onClick={() => setCategory(ALL)} aria-label={t('إزالة فلتر الفئة', 'Remove category filter')}>
-                  <X size={12} />
-                </button>
-              </div>
-            )}
 
             {/* بطاقات الألعاب */}
             {visibleGames.length > 0 ? (

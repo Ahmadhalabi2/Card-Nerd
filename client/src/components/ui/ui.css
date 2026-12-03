@@ -85,6 +85,7 @@
   margin: 0 0 var(--space-4);
   font-size: var(--fs-lg);
   font-weight: var(--fw-black);
+  color: var(--accent-text);
 }
 
 .ui-grid-2 {

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowCounterClockwise, ArrowLeft, ArrowRight, Baby, Brain, Clock, Feather, Fire, GraduationCap,
-  Hourglass, HourglassHigh, HouseLine, Lightning, PencilSimple, Scales, Smiley, Sparkle, Strategy,
-  Timer, Trophy, User, Users, UsersFour, UsersThree,
+  ArrowCounterClockwise, ArrowLeft, ArrowRight, Baby, Books, Brain, Check,
+  Feather, Fire, GraduationCap, Handshake, Heart, Hourglass, HourglassHigh, HouseLine,
+  Lightning, PencilSimple, PuzzlePiece, Scales, Smiley, Sparkle, Strategy, Timer, Trophy,
+  Users, UsersFour, UsersThree, X,
 } from '@phosphor-icons/react'
 
 import { ErrorState } from '../../components/ui/ui'
@@ -31,51 +32,53 @@ const getQuestions = (t: T): Question[] => [
     key: 'audience',
     title: t('مين رح يلعب معك؟', 'Who are you playing with?'),
     options: [
-      { value: 'family', label: t('العيلة', 'Family'), icon: <HouseLine weight="duotone" /> },
-      { value: 'friends', label: t('الأصحاب', 'Friends'), icon: <UsersThree weight="duotone" /> },
-      { value: 'kids', label: t('الأطفال', 'Kids'), icon: <Baby weight="duotone" /> },
-      { value: 'group', label: t('مجموعة كبيرة', 'A big group'), icon: <UsersFour weight="duotone" /> },
-      { value: 'solo', label: t('لحالي', 'Just me'), icon: <User weight="duotone" /> },
+      { value: 'family',  label: t('العيلة', 'Family'),           icon: <HouseLine weight="duotone" /> },
+      { value: 'friends', label: t('الأصحاب', 'Friends'),         icon: <UsersThree weight="duotone" /> },
+      { value: 'kids',    label: t('الأطفال', 'Kids'),             icon: <Baby weight="duotone" /> },
+      { value: 'couple',  label: t('شخصين فقط', 'Just two'),      icon: <Heart weight="duotone" /> },      { value: 'group',   label: t('مجموعة كبيرة', 'Big group'),  icon: <UsersFour weight="duotone" /> },
     ],
   },
   {
     key: 'players',
     title: t('قديش عدد اللاعبين؟', 'How many players?'),
     options: [
-      { value: '2', label: t('2 لاعبين', '2 players'), icon: <Users weight="duotone" /> },
-      { value: '3-4', label: t('3-4 لاعبين', '3-4 players'), icon: <UsersThree weight="duotone" /> },
-      { value: '5-6', label: t('5-6 لاعبين', '5-6 players'), icon: <UsersFour weight="duotone" /> },
-      { value: '7+', label: t('أكتر من 6', 'More than 6'), icon: <UsersFour weight="fill" /> },
+      { value: '2',   label: t('2 لاعبين', '2 players'),       icon: <Users weight="duotone" /> },
+      { value: '3-4', label: t('3-4 لاعبين', '3-4 players'),   icon: <UsersThree weight="duotone" /> },
+      { value: '5-6', label: t('5-6 لاعبين', '5-6 players'),   icon: <UsersFour weight="duotone" /> },
+      { value: '7+',  label: t('أكتر من 6', 'More than 6'),    icon: <UsersFour weight="fill" /> },
     ],
   },
   {
-    key: 'challenge',
-    title: t('شو نوع التحدي اللي بتحبه؟', 'What kind of challenge do you enjoy?'),
+    key: 'category',
+    title: t('شو نوع اللعبة اللي بتفضلها؟', 'What type of game do you prefer?'),
     options: [
-      { value: 'puzzle', label: t('ألغاز وتفكير', 'Puzzles & brainteasers'), icon: <Brain weight="duotone" /> },
-      { value: 'strategy', label: t('استراتيجية وتخطيط', 'Strategy & planning'), icon: <Strategy weight="duotone" /> },
-      { value: 'fun', label: t('ضحك وحماس', 'Laughs & excitement'), icon: <Smiley weight="duotone" /> },
-      { value: 'quick', label: t('ألعاب بسيطة وسريعة', 'Quick & simple games'), icon: <Lightning weight="duotone" /> },
-      { value: 'learn', label: t('ألعاب تعليمية للأطفال', 'Educational games for kids'), icon: <GraduationCap weight="duotone" /> },
+      { value: 'strategy', label: t('استراتيجية', 'Strategy'),              icon: <Strategy weight="duotone" /> },
+      { value: 'party',    label: t('حفلات ولمات', 'Party games'),          icon: <Smiley weight="duotone" /> },
+      { value: 'puzzle',   label: t('ألغاز', 'Puzzles'),                    icon: <Brain weight="duotone" /> },
+      { value: 'coop',     label: t('تعاونية', 'Cooperative'),              icon: <Handshake weight="duotone" /> },
+      { value: 'family',   label: t('عائلية', 'Family'),                    icon: <HouseLine weight="duotone" /> },
+      { value: 'classic',  label: t('كلاسيكيات', 'Classics'),               icon: <Trophy weight="duotone" /> },
+      { value: 'words',    label: t('كلمات وثقافة', 'Words & trivia'),       icon: <Books weight="duotone" /> },
+      { value: 'kids',     label: t('ألعاب أطفال', "Kids' games"),          icon: <GraduationCap weight="duotone" /> },
     ],
   },
   {
     key: 'time',
     title: t('قديش معكم وقت؟', 'How much time do you have?'),
     options: [
-      { value: 'lt15', label: t('أقل من 15 دقيقة', 'Under 15 minutes'), icon: <Timer weight="duotone" /> },
-      { value: '15-30', label: t('15-30 دقيقة', '15-30 minutes'), icon: <Hourglass weight="duotone" /> },
-      { value: '30-60', label: t('30-60 دقيقة', '30-60 minutes'), icon: <Clock weight="duotone" /> },
-      { value: 'gt60', label: t('أكتر من ساعة', 'Over an hour'), icon: <HourglassHigh weight="duotone" /> },
+      { value: 'lt20',   label: t('أقل من 20 دقيقة', 'Under 20 minutes'),  icon: <Lightning weight="duotone" /> },
+      { value: '20-45',  label: t('20-45 دقيقة', '20-45 minutes'),         icon: <Timer weight="duotone" /> },
+      { value: '45-90',  label: t('45-90 دقيقة', '45-90 minutes'),         icon: <Hourglass weight="duotone" /> },
+      { value: 'gt90',   label: t('أكتر من 90 دقيقة', 'Over 90 minutes'), icon: <HourglassHigh weight="duotone" /> },
     ],
   },
   {
     key: 'level',
-    title: t('شو مستوى اللعبة اللي بناسبكن؟', 'What difficulty suits you?'),
+    title: t('شو مستوى الصعوبة اللي بناسبكن؟', 'What difficulty suits you?'),
     options: [
-      { value: 'EASY', label: t('سهل', 'Easy'), icon: <Feather weight="duotone" /> },
-      { value: 'MEDIUM', label: t('متوسط', 'Medium'), icon: <Scales weight="duotone" /> },
-      { value: 'HARD', label: t('صعب', 'Hard'), icon: <Fire weight="duotone" /> },
+      { value: 'EASY',   label: t('سهل — للمبتدئين', 'Easy — beginner'),      icon: <Feather weight="duotone" /> },
+      { value: 'MEDIUM', label: t('متوسط — شوي تحدي', 'Medium — some challenge'), icon: <Scales weight="duotone" /> },
+      { value: 'HARD',   label: t('صعب — لمحبي التحدي', 'Hard — for challengers'), icon: <Fire weight="duotone" /> },
     ],
   },
 ]
@@ -115,6 +118,9 @@ export default function Quiz() {
   const [state, setState] = useState<QuizState>(readState)
   const [direction, setDirection] = useState<'fwd' | 'back'>('fwd')
   const [thinking, setThinking] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [draftAnswers, setDraftAnswers] = useState<QuizAnswers>({})
+  const resultsRef = useRef<HTMLElement>(null)
   const autoNext = useRef<number>(0)
   const catalog = useAsync(() => loadCatalog(), [])
 
@@ -170,6 +176,31 @@ export default function Quiz() {
     window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
 
+  /* فتح لوحة التعديل — نسخ الإجابات الحالية للـ draft */
+  const openEdit = () => {
+    setDraftAnswers({ ...answers })
+    setEditOpen(true)
+  }
+
+  /* تغيير إجابة في الـ draft فقط */
+  const changeAnswer = (key: Key, value: string) => {
+    setDraftAnswers((d) => ({ ...d, [key]: value }))
+  }
+
+  /* تأكيد التعديل — تطبيق الـ draft على الإجابات الفعلية ثم سكرول للنتائج */
+  const confirmEdit = () => {
+    setState((s) => ({ ...s, answers: draftAnswers }))
+    setEditOpen(false)
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+    }, 50)
+  }
+
+  /* إلغاء التعديل */
+  const cancelEdit = () => {
+    setEditOpen(false)
+  }
+
   // الأرقام بالكيبورد بتختار، و Enter بيكمّل
   const onKeyDown = (e: KeyboardEvent) => {
     const n = Number(e.key)
@@ -197,7 +228,7 @@ export default function Quiz() {
   if (done) {
     return (
       <main className="quiz-page">
-        <section className="quiz-results container" aria-live="polite">
+        <section className="quiz-results container" aria-live="polite" ref={resultsRef}>
           {thinking || (catalog.loading && !catalog.data) ? (
             <div className="quiz-thinking" role="status">
               <span className="quiz-thinking-die" aria-hidden="true">
@@ -229,22 +260,58 @@ export default function Quiz() {
                 </h1>
                 <p>{t('بناءً على إجاباتك، رفيق اللعبة رشّحلك هالتشكيلة الرهيبة:', 'Based on your answers, your game buddy picked this awesome lineup:')}</p>
 
-                {/* ملخّص الإجابات: الضغط على أي وحدة بيرجّع لسؤالها */}
-                <ul className="quiz-summary" aria-label={t('إجاباتك', 'Your answers')}>
-                  {QUESTIONS.map((qq, i) => {
-                    const opt = qq.options.find((o) => o.value === answers[qq.key])
-                    if (!opt) return null
-                    return (
-                      <li key={qq.key}>
-                        <button type="button" onClick={() => goTo(i)} title={`${t('تعديل', 'Edit')}: ${qq.title}`}>
-                          {opt.icon}
-                          {opt.label}
-                          <PencilSimple size={12} aria-hidden="true" className="quiz-summary-edit" />
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <button
+                  type="button"
+                  className="quiz-edit-btn"
+                  onClick={() => editOpen ? cancelEdit() : openEdit()}
+                  aria-expanded={editOpen}
+                >
+                  <PencilSimple size={14} />
+                  {editOpen ? t('إلغاء التعديل', 'Cancel') : t('تعديل الإجابات', 'Edit answers')}
+                </button>
+
+                {/* لوحة تعديل الإجابات */}
+                {editOpen && (
+                  <div className="quiz-edit-panel" aria-label={t('تعديل إجاباتك', 'Edit your answers')}>
+                    <div className="quiz-edit-panel-head">
+                      <span>{t('اختر إجاباتك من جديد', 'Update your answers')}</span>
+                      <button type="button" className="quiz-edit-close" onClick={cancelEdit}>
+                        <X size={14} />
+                      </button>
+                    </div>
+                    {QUESTIONS.map((qq) => (
+                      <div key={qq.key} className="quiz-edit-section">
+                        <p className="quiz-edit-section-title">{qq.title}</p>
+                        <div className="quiz-edit-options">
+                          {qq.options.map((o) => {
+                            const selected = draftAnswers[qq.key] === o.value
+                            return (
+                              <button
+                                key={o.value}
+                                type="button"
+                                className={`quiz-edit-option${selected ? ' is-selected' : ''}`}
+                                onClick={() => changeAnswer(qq.key, o.value)}
+                              >
+                                <span className="quiz-edit-option-icon">{o.icon}</span>
+                                <span>{o.label}</span>
+                                {selected && <Check size={12} weight="bold" className="quiz-edit-check" />}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="quiz-edit-panel-footer">
+                      <button type="button" className="quiz-edit-cancel" onClick={cancelEdit}>
+                        {t('إلغاء', 'Cancel')}
+                      </button>
+                      <button type="button" className="quiz-edit-confirm" onClick={confirmEdit}>
+                        <Check size={15} weight="bold" />
+                        {t('تأكيد وتحديث النتائج', 'Confirm & update results')}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </header>
 
               {results.length > 0 ? (

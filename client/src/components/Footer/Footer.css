@@ -59,7 +59,12 @@
   display: block;
   width: auto;
   height: 58px;
+  object-fit: contain;
   transition: transform var(--dur) var(--ease);
+}
+
+[data-theme='dark'] .footer-logo {
+  height: 36px;
 }
 
 .footer-brand > a:hover .footer-logo {

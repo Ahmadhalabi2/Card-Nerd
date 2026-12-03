@@ -111,15 +111,21 @@ export function Pagination({ page, total, limit, onChange }: { page: number; tot
   const { t } = usePreferences()
   const pages = Math.max(1, Math.ceil(total / limit))
   if (pages <= 1) return null
+
+  function go(p: number) {
+    onChange(p)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   return (
     <nav className="ui-pagination" aria-label={t('الصفحات', 'Pagination')}>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page <= 1} onClick={() => go(page - 1)}>
         {t('السابق', 'Previous')}
       </button>
       <span>
         {t('صفحة', 'Page')} <b>{page}</b> {t('من', 'of')} <b>{pages}</b>
       </span>
-      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page >= pages} onClick={() => go(page + 1)}>
         {t('التالي', 'Next')}
       </button>
     </nav>

@@ -1,11 +1,9 @@
-// طبقة الاتصال بالباك إند.
-// - كل الاستجابات الناجحة مغلّفة: { success, statusCode, message, data }.
-// - الجلسة عبر كوكي HttpOnly، لذلك credentials: 'include'.
-// - السيرفر بيرفض أي طلب غير GET بدون الهيدر X-CSRF-Protection: 1.
+// ══════════════════════════════════════════════════════════════════════
+// طبقة المساعدة - Error handling ورسائل الأخطاء
+// Mock API لا يحتاج HTTP، لكن نحتفظ بـ error handling
+// ══════════════════════════════════════════════════════════════════════
 
 import { tr } from './i18n'
-
-const BASE_URL = (import.meta.env.VITE_API_URL ?? '/api/v1').replace(/\/$/, '')
 
 export interface FieldError {
   field: string
@@ -39,6 +37,7 @@ const MESSAGE_MAP = (): [RegExp, string][] => [
   [/^Game \d+ is inactive$/i, tr('إحدى الألعاب بالطلب غير متاحة حالياً.', "One of the games in your order isn't available right now.")],
   [/^Game not found$/i, tr('اللعبة غير موجودة.', 'Game not found.')],
   [/^Complete a rental of game \d+ before purchasing it$/i, tr('لازم تستأجر اللعبة وترجّعها قبل ما تقدر تشتريها.', 'You need to rent and return this game before you can buy it.')],
+  [/^Complete a rental or purchase of this game before reviewing it$/i, tr('لازم تكمّل طلب إيجار أو شراء لهذه اللعبة قبل ما تكتب تعليقاً.', 'You need to complete a rental or purchase of this game before you can review it.')],
   [/^Coupon not found$/i, tr('الكوبون غير موجود.', 'Coupon not found.')],
   [/^Coupon already used$/i, tr('الكوبون مستخدم من قبل.', 'This coupon has already been used.')],
   [/^Coupon is not valid for this order$/i, tr('الكوبون غير صالح لهالطلب.', "This coupon isn't valid for this order.")],
@@ -73,66 +72,9 @@ export function translateMessage(message: string): string {
   return message
 }
 
-function toApiError(status: number, body: unknown): ApiError {
-  const b = (body ?? {}) as Record<string, unknown>
-  // صيغة HttpErrorFilter: { error: { code, message, details } }
-  const nested = (typeof b.error === 'object' && b.error !== null ? b.error : null) as
-    | { code?: string; message?: string | string[]; details?: FieldError[] }
-    | null
-  const raw = nested?.message ?? (b.message as string | string[] | undefined)
-  const details = nested?.details ?? []
-  const code = nested?.code ?? (typeof b.error === 'string' ? b.error : undefined)
-
-  let message: string
-  if (Array.isArray(raw)) message = raw.map(translateMessage).join(' — ')
-  else if (typeof raw === 'string' && raw) message = translateMessage(raw)
-  else message = STATUS_FALLBACK()[status] ?? tr('صار خطأ غير متوقع، جرّب مرة ثانية.', 'Something unexpected went wrong. Please try again.')
-
-  if (status >= 500 && message === raw) message = tr('صار خطأ بالسيرفر، جرّب بعد شوي.', 'Something went wrong on the server. Try again in a bit.')
-  return new ApiError(status, message, code, details)
-}
-
-interface Envelope<T> {
-  success: boolean
-  statusCode: number
-  message: string
-  data: T | null
-}
-
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
-
-async function request<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (method !== 'GET') headers['X-CSRF-Protection'] = '1'
-
-  let res: Response
-  try {
-    res = await fetch(`${BASE_URL}${path}`, {
-      method,
-      headers,
-      credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-    })
-  } catch (err) {
-    if ((err as Error).name === 'AbortError') throw err
-    throw new ApiError(0, STATUS_FALLBACK()[0])
-  }
-
-  const text = await res.text()
-  let json: unknown = null
-  if (text) {
-    try {
-      json = JSON.parse(text)
-    } catch {
-      json = null
-    }
-  }
-
-  if (!res.ok) throw toApiError(res.status, json)
-  return ((json as Envelope<T> | null)?.data ?? null) as T
-}
+// ══════════════════════════════════════════════════════════════════════
+// Helper functions - محتفظين فيها لأنها تستخدم في أماكن أخرى
+// ══════════════════════════════════════════════════════════════════════
 
 export function qs(params: object): string {
   const search = new URLSearchParams()
@@ -141,13 +83,6 @@ export function qs(params: object): string {
   }
   const s = search.toString()
   return s ? `?${s}` : ''
-}
-
-export const http = {
-  get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
-  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
-  patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
-  delete: <T>(path: string) => request<T>('DELETE', path),
 }
 
 export function errorMessage(err: unknown): string {

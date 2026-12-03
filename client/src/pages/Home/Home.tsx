@@ -1,5 +1,5 @@
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft, Balloon, Clock, Coffee, Confetti, DiceFive, MapPin, Robot, RocketLaunch, ShoppingBagOpen, Sparkle,
@@ -10,10 +10,11 @@ import StepsJourney, { type JourneyStep } from '../../components/StepsJourney/St
 import TestimonialsCarousel from '../../components/TestimonialsCarousel/TestimonialsCarousel'
 import GamesCarousel, { type GameItem } from '../../components/GamesCarousel/GamesCarousel'
 import TypesCarousel, { type TypeItem } from '../../components/TypesCarousel/TypesCarousel'
+import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import { categoryVisual } from '../../lib/categoryIcons'
 
 // ── الصور الرئيسية ──
-import heroImg from '../../assets/images/hero-family.webp'
+import heroImg from '../../assets/images/مجموعة.svg'
 
 // ── قطع اللعب العائمة (ديكور) ──
 import FloatingPieces, { type Piece } from '../../components/FloatingPieces/FloatingPieces'
@@ -99,8 +100,7 @@ import { CafeGridSkeleton, CarouselSkeleton, TypesSkeleton } from '../../compone
 import { useShopActions } from '../../lib/useShopActions'
 import { cafesApi } from '../../lib/endpoints'
 import { availability, durationLabel, formatPrice, gameImage, normalizeArabic, playersLabel } from '../../lib/format'
-import type { GameListItem, TopRatedGame } from '../../lib/types'
-import { useAsync } from '../../lib/useAsync'
+import type { GameListItem, OrderType, TopRatedGame } from '../../lib/types';import { useAsync } from '../../lib/useAsync'
 import { cafeHours } from '../Cafes/Cafes'
 import { loadCatalog } from '../Games/Games'
 
@@ -272,10 +272,18 @@ export default function Home() {
   const reasons = useMemo(() => getReasons(t), [t])
   const steps = useMemo(() => getSteps(t), [t])
   const testimonials = useMemo(() => getTestimonials(t), [t])
-  const { addToCart, isFavorite, toggleFavoriteWithToast } = useShopActions()
+  const { isFavorite, toggleFavoriteWithToast } = useShopActions()
   const catalog = useAsync(() => loadCatalog(), [])
   const cafes = useAsync((signal) => cafesApi.list(signal), [])
 
+  // البوب آب: نحفظ اللعبة والـ mode اللي اتضغط
+  const [popup, setPopup] = useState<{ game: GameListItem; mode: OrderType } | null>(null)
+
+  const findGame = (item: GameItem) => catalog.data?.games.find((g) => g.id === item.id)
+  const handleAdd = (mode: OrderType) => (item: GameItem) => {
+    const game = findGame(item)
+    if (game) setPopup({ game, mode })
+  }
   // الأعلى تقييماً أولاً، وبعدها نكمّل بأي ألعاب متاحة
   const carouselItems = useMemo(() => {
     if (!catalog.data) return []
@@ -312,12 +320,6 @@ export default function Home() {
   }, [catalog.data, t])
 
   const partnerCafes = (cafes.data ?? []).filter((c) => c.status === 'ACTIVE').slice(0, 2)
-
-  const findGame = (item: GameItem) => catalog.data?.games.find((g) => g.id === item.id)
-  const handleAdd = (mode: 'RENTAL' | 'PURCHASE') => (item: GameItem) => {
-    const game = findGame(item)
-    if (game) addToCart(game, mode)
-  }
 
   return (
     <main>
@@ -645,19 +647,17 @@ export default function Home() {
               {t('يلا نلعب!', "Let's play!")}
             </Link>
           </div>
-
-          {/* <figure className="final-cta-media">
-            <img
-              src={ctaImg}
-              alt="أصحاب عم يلعبوا لعبة لوحية بسهرة دافية"
-              loading="lazy"
-              decoding="async"
-              width={536}
-              height={358}
-            />
-          </figure> */}
         </div>
       </section>
+
+      {/* البوب آب — مشترك لكل الألعاب بالهوم */}
+      {popup && (
+        <AddToCartPopup
+          game={popup.game}
+          mode={popup.mode}
+          onClose={() => setPopup(null)}
+        />
+      )}
     </main>
   )
 }

@@ -48,9 +48,13 @@
 .brand-logo {
   display: block;
   width: auto;
-  height: 68px;
+  height: 55px;
   object-fit: contain;
   transition: transform var(--dur) var(--ease);
+}
+
+[data-theme='dark'] .brand-logo {
+  height: 35px;
 }
 
 .brand:hover .brand-logo {
@@ -104,6 +108,39 @@
 
 .nav-links a.active::after {
   transform: scaleX(1);
+}
+
+/* ── زر "العب هلأ" ── */
+.nav-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--gold-dark);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+  white-space: nowrap;
+  order: 1; /* آخر عنصر = أقصى اليسار بـ RTL */
+}
+
+.nav-play-btn:hover {
+  background: var(--gold-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--gold-dark), 0 6px 16px rgb(var(--gold-rgb) / 0.3);
+}
+
+.nav-play-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-dark);
 }
 
 /* ── الأيقونات ── */
@@ -244,6 +281,113 @@
   pointer-events: none;
 }
 
+/* ── Dropdown تسجيل الدخول / إنشاء حساب ── */
+
+.nav-user-wrap {
+  position: relative;
+}
+
+.auth-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: var(--z-dropdown);
+  width: 260px;
+  padding: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: auth-dd-pop var(--dur) var(--ease);
+}
+
+/* سهم صغير فوق الـ dropdown */
+.auth-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  inset-inline-end: 10px;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--border-strong);
+  border-inline-start: 1px solid var(--border-strong);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.auth-dropdown-avatar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+  color: var(--muted);
+}
+
+.auth-dropdown-hint {
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  line-height: var(--lh-normal);
+}
+
+.auth-dropdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.auth-dd-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 42px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.auth-dd-btn:active { transform: scale(0.98); }
+
+.auth-dd-btn--primary {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--btn-depth);
+}
+
+.auth-dd-btn--primary:hover {
+  background: var(--gold-hover);
+}
+
+.auth-dd-btn--ghost {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.auth-dd-btn--ghost:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  background: var(--gold-soft);
+}
+
+@keyframes auth-dd-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
 /* ── أفاتار المستخدم ── */
 
 .nav-user span {
@@ -262,6 +406,25 @@
 
 .nav-user:hover span {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold);
+}
+
+/* أيقونة المفضلة بالناف — محمّر لما في مفضلة */
+.nav-fav-active {
+  color: var(--pink) !important;
+}
+.nav-user-wrap .icon-btn {
+  color: var(--muted);
+}
+
+[data-theme='light'] .nav-user-wrap .icon-btn {
+  color: var(--muted);
+}
+
+.nav-user-wrap .icon-btn:hover,
+.nav-user-wrap .icon-btn.active {
+  color: var(--accent-text);
+  background: var(--surface-2);
+  border-color: var(--border);
 }
 
 /* ═══════════════════ الشاشات المتوسطة ═══════════════════ */
@@ -293,6 +456,10 @@
   .brand-logo {
     height: 62px;
   }
+
+  [data-theme='dark'] .brand-logo {
+    height: 32px;
+  }
 }
 
 /* ═══════════════════ الموبايل ═══════════════════ */
@@ -309,6 +476,14 @@
 
   .brand-logo {
     height: 58px;
+  }
+
+  [data-theme='dark'] .brand-logo {
+    height: 30px;
+  }
+
+  .nav-play-btn {
+    display: none;
   }
 
   .nav-actions {
@@ -423,6 +598,10 @@
 @media (max-width: 480px) {
   .brand-logo {
     height: 56px;
+  }
+
+  [data-theme='dark'] .brand-logo {
+    height: 28px;
   }
 
   .icon-btn,

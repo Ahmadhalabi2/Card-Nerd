@@ -128,7 +128,7 @@ function ConfirmDialog({
             {confirmLabel ?? t('تأكيد', 'Confirm')}
           </button>
           <button ref={cancelRef} type="button" className="kc-btn kc-btn--cancel" onClick={() => onSettle(false)}>
-            {cancelLabel ?? t('إلغاء', 'Cancel')}
+            {cancelLabel ?? t('خليها', 'Keep it')}
           </button>
         </div>
       </div>

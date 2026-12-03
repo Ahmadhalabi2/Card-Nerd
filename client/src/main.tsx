@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { IconContext } from '@phosphor-icons/react'
 import App from './App'
 import { PreferencesProvider } from './context/PreferencesContext'
-import { AuthProvider } from './context/AuthContext'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { ToastProvider } from './context/ToastContext'
 import { ConfirmProvider } from './context/ConfirmContext'
@@ -12,18 +12,23 @@ import './styles/variables.css'
 import './styles/global.css'
 import './components/ui/ui.css'
 
+/** يربط السلة بالمستخدم الحالي — لازم يكون داخل AuthProvider */
+function CartBridge({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
+  return <CartProvider userId={user?.id ?? null} isCustomer={user?.role === 'CUSTOMER'}>{children}</CartProvider>
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      {/* الوزن الافتراضي لأيقونات Phosphor؛ أيقونات المميزات بتحدد duotone بنفسها */}
       <IconContext.Provider value={{ weight: 'bold' }}>
       <PreferencesProvider>
         <ToastProvider>
           <ConfirmProvider>
             <AuthProvider>
-              <CartProvider>
+              <CartBridge>
                 <App />
-              </CartProvider>
+              </CartBridge>
             </AuthProvider>
           </ConfirmProvider>
         </ToastProvider>

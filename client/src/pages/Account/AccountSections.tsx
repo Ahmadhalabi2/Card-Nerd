@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Crown, Heart, Package, Sparkle } from '@phosphor-icons/react'
+import { CalendarCheck, CaretDown, Crown, Heart, Package, Tag, Ticket, Trash } from '@phosphor-icons/react'
 
 import { EmptyState, ErrorState, Pagination } from '../../components/ui/ui'
 import { GameGridSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useCart } from '../../context/CartContext'
-import { ordersApi } from '../../lib/endpoints'
+import { useConfirm } from '../../context/ConfirmContext'
+import { useToast } from '../../context/ToastContext'
+import { errorMessage } from '../../lib/api'
+import { ordersApi, subscriptionsApi } from '../../lib/endpoints'
 import type { OrderQuery } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
@@ -115,16 +118,53 @@ export function AccountFavorites() {
 }
 
 /* ═══════════════ اشتراكاتي ═══════════════
- * ما في نظام اشتراكات بالسيرفر لسا (فئات A/B/C موجودة على الألعاب بس).
- * منعرض الحالة الحقيقية (ما في اشتراك) وفكرة الباقات بدون أسعار أو زر اشتراك وهمي.
+ * مربوطة بالسيرفر: GET /subscriptions/me + PATCH /subscriptions/:id/cancel
  */
+const SUB_STATUS_LABELS: Record<string, [ar: string, en: string, tone: string]> = {
+  PENDING:   ['بانتظار موافقة الإدارة', 'Awaiting admin approval', 'gold'],
+  APPROVED:  ['معتمد — اختر ألعابك', 'Approved — pick your games', 'info'],
+  ACTIVE:    ['فعّال', 'Active', 'success'],
+  COMPLETED: ['مكتمل', 'Completed', 'success'],
+  REJECTED:  ['مرفوض', 'Rejected', 'danger'],
+  CANCELLED: ['ملغى', 'Cancelled', 'danger'],
+  EXPIRED:   ['منتهي (انتهت مهلة الاختيار)', 'Expired (selection deadline passed)', 'neutral'],
+}
+
 export function AccountSubscriptions() {
   const { t } = usePreferences()
-  const plans = [
-    { tier: 'A', name: t('باقة A', 'Plan A'), text: t('ألعاب الفئة A', 'Tier A games') },
-    { tier: 'B', name: t('باقة B', 'Plan B'), text: t('ألعاب الفئتين A وB', 'Tier A + B games') },
-    { tier: 'C', name: t('باقة C', 'Plan C'), text: t('كل الألعاب (A وB وC)', 'Every game (A, B and C)') },
-  ]
+  const { notify } = useToast()
+  const confirm = useConfirm()
+  const [cancellingId, setCancellingId] = useState<number | null>(null)
+  const subs = useAsync((signal) => subscriptionsApi.me(signal), [])
+
+  async function cancel(id: number) {
+    const ok = await confirm({
+      title: t('إلغاء الاشتراك؟', 'Cancel subscription?'),
+      message: t(
+        'رح يتلغى الاشتراك حسب سياسة الاسترجاع، وما فيك ترجع عن هالخطوة.',
+        'The subscription will be cancelled per the refund policy, and this can\u2019t be undone.',
+      ),
+      confirmLabel: t('إلغاء الاشتراك', 'Cancel subscription'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    setCancellingId(id)
+    try {
+      const res = await subscriptionsApi.cancel(id)
+      notify(
+        t(
+          `تم إلغاء الاشتراك. حالة الاسترجاع: ${res.refund_status === 'PENDING' ? 'قيد المعالجة' : res.refund_status === 'COMPLETED' ? 'مكتمل' : 'غير مطلوب'}`,
+          `Subscription cancelled. Refund status: ${res.refund_status}`,
+        ),
+        'success',
+      )
+      subs.reload()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setCancellingId(null)
+    }
+  }
 
   return (
     <section className="ui-card" aria-labelledby="acc-subs">
@@ -134,37 +174,417 @@ export function AccountSubscriptions() {
         </h2>
       </div>
 
-      <div className="acc-sub-status">
-        <span className="acc-sub-icon" aria-hidden="true">
-          <Crown size={26} weight="duotone" />
-        </span>
-        <div>
-          <b>{t('ما عندك اشتراك فعّال', "You don't have an active subscription")}</b>
-          <p>{t('حالياً كل الإيجارات بتندفع حسب الأيام.', 'Right now every rental is paid per day.')}</p>
+      {subs.loading && !subs.data ? (
+        <TableSkeleton rows={2} cols={4} />
+      ) : subs.error ? (
+        <ErrorState error={subs.error} onRetry={subs.reload} />
+      ) : !subs.data || subs.data.length === 0 ? (
+        <div className="acc-sub-status">
+          <span className="acc-sub-icon" aria-hidden="true">
+            <Crown size={26} weight="duotone" />
+          </span>
+          <div>
+            <b>{t('ما عندك اشتراكات بعد', "You don't have subscriptions yet")}</b>
+            <p>{t('اطلب باقة اشتراك من صفحة الاشتراكات وتوصلك ألعاب جديدة كل أسبوع.', 'Request a plan from the subscriptions page and get new games every week.')}</p>
+            <Link className="ui-btn ui-btn--sm" to="/subscriptions">{t('شوف الباقات', 'See the plans')}</Link>
+          </div>
         </div>
+      ) : (
+        <ul className="acc-list">
+          {subs.data.map((s) => {
+            const [ar, en, tone] = SUB_STATUS_LABELS[s.status] ?? [s.status, s.status, 'neutral']
+            const cancellable = ['PENDING', 'APPROVED', 'ACTIVE'].includes(s.status)
+            return (
+              <li key={s.id} className="acc-box">
+                <div className="acc-address">
+                  <div>
+                    <b>
+                      {s.package_name}
+                      {s.package_kind === 'B2B' && s.cafe_name ? ` — ${s.cafe_name}` : ''}
+                      {' '}
+                      <span className={`ui-badge ui-badge--${tone}`}>{t(ar, en)}</span>
+                    </b>
+                    <p>
+                      {t('طلب', 'Request')} #{s.id} — {t('الدفع عند التوصيل', 'cash on delivery')} —{' '}
+                      {Number(s.package_price_snapshot).toLocaleString('en-US')} {t('ل.س', 'SYP')}
+                    </p>
+                    {s.first_delivery_at && (
+                      <p className="ui-note">
+                        <CalendarCheck size={13} /> {t(
+                          `أول توصيل: ${new Date(s.first_delivery_at).toLocaleDateString()}`,
+                          `First delivery: ${new Date(s.first_delivery_at).toLocaleDateString()}`,
+                        )}
+                      </p>
+                    )}
+                    {s.selection_deadline_at && s.status === 'APPROVED' && (
+                      <p className="ui-note">
+                        {t(
+                          `اختر ألعابك قبل ${new Date(s.selection_deadline_at).toLocaleDateString()} من صفحة الاشتراكات`,
+                          `Pick your games before ${new Date(s.selection_deadline_at).toLocaleDateString()} from the subscriptions page`,
+                        )}
+                      </p>
+                    )}
+                    {s.refund_status !== 'NOT_REQUIRED' && (
+                      <p className="ui-note">
+                        {t(
+                          `الاسترجاع: ${s.refund_status} — ${Number(s.refund_amount).toLocaleString('en-US')} ل.س`,
+                          `Refund: ${s.refund_status} — ${Number(s.refund_amount).toLocaleString('en-US')} SYP`,
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  {cancellable && (
+                    <div className="acc-address-actions">
+                      <button
+                        type="button"
+                        className="ui-btn ui-btn--danger ui-btn--sm"
+                        onClick={() => void cancel(s.id)}
+                        disabled={cancellingId === s.id}
+                      >
+                        {cancellingId === s.id ? t('جارٍ الإلغاء…', 'Cancelling…') : t('إلغاء', 'Cancel')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/* ═══════════════ قسائمي ═══════════════
+ * الأكواد محفوظة في localStorage — تُستخدم وقت تأكيد الطلب بحقل coupon_code.
+ */
+const COUPONS_KEY = 'kart-coupons'
+
+function readCoupons(): string[] {
+  try { return JSON.parse(localStorage.getItem(COUPONS_KEY) ?? '[]') as string[] }
+  catch { return [] }
+}
+
+function writeCoupons(list: string[]) {
+  localStorage.setItem(COUPONS_KEY, JSON.stringify(list))
+}
+
+export function AccountCoupons() {
+  const { t } = usePreferences()
+  const confirm = useConfirm()
+  const { notify } = useToast()
+  const [coupons, setCoupons] = useState<string[]>(() => readCoupons())
+  const [input, setInput] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  function add() {
+    const code = input.trim().toUpperCase()
+    if (!code) return
+    if (coupons.includes(code)) {
+      setError(t('الكود موجود مسبقاً.', 'This code is already saved.'))
+      return
+    }
+    const updated = [...coupons, code]
+    setCoupons(updated)
+    writeCoupons(updated)
+    setInput('')
+    setError(null)
+  }
+
+  async function remove(code: string) {
+    const ok = await confirm({
+      title: t('حذف القسيمة؟', 'Remove coupon?'),
+      message: t(
+        `رح تُحذف القسيمة "${code}" من قائمتك. تقدر تضيفها من جديد لاحقاً.`,
+        `The coupon "${code}" will be removed from your list. You can add it again later.`,
+      ),
+      confirmLabel: t('حذف', 'Remove'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    const updated = coupons.filter((c) => c !== code)
+    setCoupons(updated)
+    writeCoupons(updated)
+    notify(t(`تم حذف القسيمة "${code}".`, `Coupon "${code}" removed.`), 'removed')
+  }
+
+  return (
+    <section className="ui-card" aria-labelledby="acc-coupons">
+      <div className="acc-head">
+        <h2 id="acc-coupons">
+          <Ticket size={17} weight="duotone" /> {t('قسائمي وكوبونات الهدايا', 'My coupons & gift vouchers')}
+        </h2>
       </div>
 
-      <div className="acc-plans">
-        <p className="acc-plans-intro">
-          <Sparkle size={14} weight="fill" aria-hidden="true" />
-          {t(
-            'قريباً: اشتراك شهري بيفتحلك فئات من الألعاب تستأجرها بدون ما تدفع عن كل يوم.',
-            'Coming soon: a monthly plan that unlocks game tiers you can rent without paying per day.',
-          )}
+      <p className="ui-note" style={{ marginBottom: 'var(--space-5)' }}>
+        {t(
+          'أدخل رمز القسيمة أو الهدية اللي حصلت عليها لتحتفظ بها بحسابك وتقدر تستخدمها فوراً عند كتابة عنوان التوصيل وإتمام الطلب.',
+          'Enter a coupon or gift code you received to save it here and use it quickly when you place an order.',
+        )}
+      </p>
+
+      {/* حقل الإدخال */}
+      <div className="acc-coupon-input">
+        <input
+          value={input}
+          onChange={(e) => { setInput(e.target.value); setError(null) }}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+          placeholder={t('أدخل رمز القسيمة (مثلاً: KART10 أو LAMMA20)', 'Enter a coupon code (e.g. KART10 or LAMMA20)')}
+          maxLength={60}
+          dir="ltr"
+        />
+        <button type="button" className="ui-btn ui-btn--sm" onClick={add} disabled={!input.trim()}>
+          <Tag size={14} /> {t('إضافة القسيمة', 'Add coupon')}
+        </button>
+      </div>
+
+      {error && <p className="acc-coupon-error">{error}</p>}
+
+      {/* أكواد تجريبية */}
+      {coupons.length === 0 && (
+        <p className="acc-coupon-hint">
+          <Tag size={12} />
+          {t('أكواد تجريبية متاحة للإضافة (مثلاً: KART10 , LAMMA20 , GIFT5000)', 'Demo codes you can try: KART10 · LAMMA20 · GIFT5000')}
         </p>
-        <ul>
-          {plans.map((p) => (
-            <li key={p.tier}>
-              <span className="acc-plan-tier">{p.tier}</span>
-              <span>
-                <b>{p.name}</b>
-                <small>{p.text}</small>
-              </span>
-              <span className="acc-plan-soon">{t('قريباً', 'Soon')}</span>
+      )}
+
+      {/* قائمة القسائم */}
+      {coupons.length > 0 && (
+        <ul className="acc-coupon-list">
+          {coupons.map((code) => (
+            <li key={code} className="acc-coupon-card">
+              <span className="acc-coupon-code">{code}</span>
+              <div className="acc-coupon-info">
+                <span className="acc-coupon-badge">{t('قسيمة فعّالة', 'Active coupon')}</span>
+                <span className="acc-coupon-desc">
+                  {t('جاهزة للاستخدام في السلة عند إدخال عنوان التوصيل.', 'Ready to use at checkout when you enter a delivery address.')}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="ui-btn ui-btn--ghost ui-btn--sm acc-coupon-remove"
+                onClick={() => void remove(code)}
+                aria-label={t('حذف القسيمة', 'Remove coupon')}
+              >
+                <Trash size={14} />
+              </button>
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  )
+}
+
+/* ═══════════════ حجوزاتي (مقاهي) ═══════════════ */
+const BOOKINGS_KEY = 'kart-cafe-bookings'
+
+interface CafeBooking {
+  id: string
+  cafeName: string
+  gameName: string
+  players: number
+  date: string
+  slot: string
+  name: string
+  status: 'confirmed' | 'completed' | 'cancelled'
+  createdAt: string
+}
+
+function readBookings(): CafeBooking[] {
+  try { return JSON.parse(localStorage.getItem(BOOKINGS_KEY) ?? '[]') as CafeBooking[] }
+  catch { return [] }
+}
+
+const STATUS_LABEL: Record<CafeBooking['status'], { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
+  confirmed:  { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
+  completed:  { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
+  cancelled:  { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
+}
+
+const PAGE_SIZE = 10
+
+/* ── Custom Select للحجوزات ── */
+function BookingSelect({
+  value, onChange, options,
+}: {
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string }[]
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const selected = options.find((o) => o.value === value) ?? options[0]
+
+  useEffect(() => {
+    function onDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [])
+
+  return (
+    <div className="bk-select" ref={ref}>
+      <button
+        type="button"
+        className={`bk-select-btn${open ? ' open' : ''}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {selected.label}
+        <CaretDown size={12} weight="bold" className={`bk-select-caret${open ? ' flipped' : ''}`} />
+      </button>
+      {open && (
+        <ul className="bk-select-list">
+          {options.map((o) => (
+            <li
+              key={o.value}
+              className={`bk-select-item${o.value === value ? ' active' : ''}`}
+              onMouseDown={() => { onChange(o.value); setOpen(false) }}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export function AccountBookings() {
+  const { t, language } = usePreferences()
+  const confirm = useConfirm()
+  const { notify } = useToast()
+  const [bookings, setBookings] = useState<CafeBooking[]>(() => readBookings())
+  const [cafeFilter, setCafeFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
+
+  // فلاتر
+  const cafes = [...new Set(bookings.map((b) => b.cafeName))]
+  const filtered = bookings.filter((b) => {
+    if (cafeFilter && b.cafeName !== cafeFilter) return false
+    if (statusFilter && b.status !== statusFilter) return false
+    return true
+  })
+  const total = filtered.length
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  async function handleRemove(id: string) {
+    const ok = await confirm({
+      title: t('حذف الحجز؟', 'Delete booking?'),
+      message: t('رح يُحذف الحجز من قائمتك.', 'This booking will be removed from your list.'),
+      confirmLabel: t('حذف', 'Delete'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    const updated = bookings.filter((b) => b.id !== id)
+    setBookings(updated)
+    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated))
+    notify(t('تم حذف الحجز.', 'Booking deleted.'), 'removed')
+  }
+
+  return (
+    <section className="ui-card" aria-labelledby="acc-bookings">
+      {/* Header + فلاتر */}
+      <div className="acc-head">
+        <h2 id="acc-bookings">
+          <CalendarCheck size={17} weight="duotone" /> {t('حجوزاتي', 'My bookings')}
+        </h2>
+        <div className="acc-booking-filters">
+          <BookingSelect
+            value={cafeFilter}
+            onChange={(v) => { setCafeFilter(v); setPage(1) }}
+            options={[
+              { value: '', label: `☕ ${t('كل المقاهي', 'All cafés')}` },
+              ...cafes.map((c) => ({ value: c, label: c })),
+            ]}
+          />
+          <BookingSelect
+            value={statusFilter}
+            onChange={(v) => { setStatusFilter(v); setPage(1) }}
+            options={[
+              { value: '', label: `${t('كل الحالات', 'All statuses')} ▾` },
+              ...Object.entries(STATUS_LABEL).map(([k, v]) => ({
+                value: k,
+                label: language === 'ar' ? v.ar : v.en,
+              })),
+            ]}
+          />
+        </div>
       </div>
+
+      {/* الجدول */}
+      {bookings.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck size={28} />}
+          title={t('ما في حجوزات', 'No bookings yet')}
+          text={t('لما تحجز لعبة بمقهى، رح تظهر هون.', "When you book a game at a café, it'll appear here.")}
+          action={<Link className="ui-btn" to="/cafes">{t('شوف المقاهي', 'Browse cafés')}</Link>}
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck size={28} />}
+          title={t('ما في حجوزات بهالفلاتر', 'No bookings match these filters')}
+        />
+      ) : (
+        <>
+          <div className="acc-booking-table-wrap">
+            <table className="acc-booking-table">
+              <thead>
+                <tr>
+                  <th>{t('رقم الحجز', 'Booking #')}</th>
+                  <th>{t('المقهى', 'Café')}</th>
+                  <th>{t('الحالة', 'Status')}</th>
+                  <th>{t('اللعبة / اللاعبين', 'Game / Players')}</th>
+                  <th>{t('التاريخ والوقت', 'Date & Time')}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {slice.map((b) => {
+                  const s = STATUS_LABEL[b.status] ?? STATUS_LABEL['confirmed']
+                  return (
+                    <tr key={b.id}>
+                      <td className="acc-booking-id">{b.id}</td>
+                      <td>{b.cafeName}</td>
+                      <td><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
+                      <td>
+                        <span className="acc-booking-game">{b.gameName}</span>
+                        <small> ({b.players} {t('لاعبين', 'players')})</small>
+                      </td>
+                      <td dir="ltr" style={{ textAlign: 'end' }}>{b.date} • {b.slot}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="acc-booking-detail-btn"
+                          onClick={() => void handleRemove(b.id)}
+                        >
+                          {t('التفاصيل', 'Details')}
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {pages > 1 && (
+            <div className="acc-booking-pag">
+              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+                → {t('السابق', 'Prev')}
+              </button>
+              <span>{t(`صفحة ${page} من ${pages}`, `Page ${page} of ${pages}`)}</span>
+              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>
+                {t('التالي', 'Next')} ←
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </section>
   )
 }

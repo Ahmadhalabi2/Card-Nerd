@@ -1,0 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Favorites — صفحة المفضلة
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.fav-page {
+  min-height: calc(100dvh - var(--nav-h, 72px));
+  padding-block: var(--space-10) var(--space-16);
+}
+
+/* ── شبكة الألعاب ── */
+.fav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+/* ── فوتنوت ── */
+.fav-footnote {
+  margin-top: var(--space-5);
+  font-size: var(--fs-xs);
+  color: var(--subtle);
+  text-align: center;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .fav-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .fav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 560px) {
+  .fav-grid {
+    grid-template-columns: 1fr;
+  }
+}

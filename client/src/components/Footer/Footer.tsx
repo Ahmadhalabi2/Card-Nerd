@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, YoutubeLogo } from '@phosphor-icons/react'
 import logoImg from '../../assets/images/logo.svg'
 // نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
-import logoLightImg from '../../assets/images/كرت ونرد.svg'
+import logoLightImg from '../../assets/images/كرت ونرد معدلcopy.svg'
 import { useAuth } from '../../context/AuthContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useHomeLink } from '../../lib/useHomeLink'
@@ -25,6 +25,7 @@ export default function Footer() {
     { to: '/quiz', label: t('محتار؟', 'Not sure?') },
     { to: '/about', label: t('كيف تشتغل؟', 'How it works') },
     { to: '/rental-policy', label: t('سياسة الاستئجار', 'Rental policy') },
+    { to: '/purchase-policy', label: t('سياسة الشراء', 'Purchase policy') },
   ]
 
   // المدير: فوتر مختصر (سطر الحقوق بس) بلا روابط الموقع العامة

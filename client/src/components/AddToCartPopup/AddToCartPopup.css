@@ -1,0 +1,512 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   AddToCartPopup — مطابق للفيغما (شراء + إيجار)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.acp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) - 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(8 7 18 / 0.72);
+  backdrop-filter: blur(5px);
+  animation: acp-fade var(--dur) var(--ease);
+}
+
+.acp-dialog {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: acp-pop var(--dur) var(--ease);
+}
+
+/* ── رأس: العنوان يمين (أبيض)، زر الإغلاق يسار ── */
+.acp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
+}
+
+.acp-head h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.acp-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--heading);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.acp-close:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+/* ── جسم ── */
+.acp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scrollbar-width: thin;
+}
+
+/* ── شبكات الحقول ──
+   الترتيب بالـ DOM: الكمية أول عنصر، فبتطلع عاليمين تلقائيًا (RTL) متل الفيغما */
+.acp-rental-fields {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.acp-buy-fields {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.acp-hint {
+  grid-column: 1 / -1;
+  margin: calc(var(--space-1) * -1) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--subtle);
+}
+
+/* ── حقل عام ── */
+.acp-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.acp-field-label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+/* ── عداد الكمية: الرقم عالبداية، الأسهم (فوق/تحت) عالنهاية، بدون فواصل ── */
+.acp-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 44px;
+  padding-inline: var(--space-3) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.acp-stepper:has(:focus-visible) {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+}
+
+.acp-stepper-value {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.acp-stepper-btns {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.acp-stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.acp-stepper-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.acp-stepper-btn:active:not(:disabled) { transform: scale(0.9); }
+
+@media (hover: hover) {
+  .acp-stepper-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--accent-text); }
+}
+
+/* ── قوائم الاختيار (السهم عالطرف، والنص ما بيتخطاه) ── */
+.acp-select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  padding-inline-end: var(--space-8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background-color: var(--surface-sunken);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left var(--space-3) center;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+}
+.acp-select:dir(ltr) { background-position: right var(--space-3) center; }
+
+.acp-select:hover { border-color: var(--border-strong); background-color: var(--surface-2); }
+
+.acp-select:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+  background-color: var(--surface);
+}
+
+.acp-select option {
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.acp-select { color-scheme: dark; } /* قائمة النظام الداكنة للمتصفحات اللي بتستعمل القائمة الأصلية */
+
+/* ═══ تحسين القوائم (Chrome / Edge / Samsung Internet) ═══
+   appearance: base-select بيحوّل القائمة لـ popover قابل للتنسيق بالكامل.
+   بدون JavaScript، وبتطلع بالـ top layer فما بيقصّها overflow تبع الـ dialog.
+   المتصفحات اللي ما بتدعمو بتضل على قائمة النظام (والـ fallback فوق بيعتني فيها). */
+@supports (appearance: base-select) {
+  .acp-select,
+  .acp-select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* ── الزر المغلق ── */
+  .acp-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    background-image: none; /* السهم القديم بيستبدلو ::picker-icon */
+  }
+
+  .acp-select:open {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+    background-color: var(--surface);
+  }
+
+  /* "اختر التاريخ" بلون هادي لحد ما يختار المستخدم */
+  .acp-select:has(option:checked[value='']) { color: var(--muted); }
+
+  /* ── السهم: بيلف لما تنفتح القائمة ── */
+  .acp-select::picker-icon {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate var(--dur-fast) var(--ease);
+  }
+  .acp-select:open::picker-icon { rotate: 180deg; }
+
+  /* ── القائمة المنسدلة ── */
+  .acp-select::picker(select) {
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-block-size: min(18rem, 50dvh);
+    margin-block: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    font: inherit;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+
+    /* دخول/خروج ناعم */
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity 0.16s var(--ease),
+      translate 0.16s var(--ease),
+      overlay 0.16s allow-discrete,
+      display 0.16s allow-discrete;
+  }
+
+  .acp-select::picker(select):popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .acp-select::picker(select):popover-open {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  /* ── الخيارات ── */
+  .acp-select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-sm);
+    background: transparent;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+  }
+  .acp-select option + option { margin-block-start: 2px; }
+
+  .acp-select option:hover,
+  .acp-select option:focus {
+    outline: none;
+    background: var(--surface-2);
+  }
+
+  .acp-select option:checked {
+    background: rgb(var(--gold-rgb) / 0.14);
+    color: var(--accent-text);
+    font-weight: var(--fw-heavy);
+  }
+  .acp-select option:checked:hover,
+  .acp-select option:checked:focus { background: rgb(var(--gold-rgb) / 0.22); }
+
+  /* علامة الصح عالنهاية (يسار بالـ RTL) وبالذهبي */
+  .acp-select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--gold);
+    font-size: 0.9em;
+  }
+
+  .acp-select option:disabled { color: var(--muted); cursor: not-allowed; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acp-select::picker(select),
+    .acp-select::picker-icon { transition: none; }
+  }
+}
+
+/* ── حقل الإدخال ── */
+.acp-input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.acp-input:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.18);
+}
+
+/* ── ملخص الأسعار ── */
+.acp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+
+.acp-sum-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.acp-sum-row b { font-weight: var(--fw-heavy); color: var(--heading); white-space: nowrap; }
+.acp-sum-row--muted b { color: var(--muted); }
+
+.acp-sum-total {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  font-weight: var(--fw-heavy);
+  color: var(--accent-text);
+}
+.acp-sum-total b { color: var(--accent-text); font-size: var(--fs-lg); }
+
+/* بالشراء الإجمالي هو الصف الوحيد: بلا فاصل ولا مسافة زيادة */
+.acp-sum-total:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ── السياسة (إطار ذهبي متل الفيغما) ── */
+.acp-policy {
+  padding: var(--space-4);
+  border: 1px solid rgb(var(--gold-rgb) / 0.7);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+
+.acp-policy-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+}
+.acp-policy-head svg { flex: none; }
+
+.acp-policy p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xs);
+  line-height: 1.9;
+  color: var(--muted);
+}
+.acp-policy p b { font-weight: var(--fw-heavy); color: var(--heading); }
+
+/* ── الموافقة: مربع أخضر متل الفيغما ── */
+.acp-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+  cursor: pointer;
+  line-height: var(--lh-normal);
+}
+.acp-agree a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+.acp-agree input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-sunken);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.acp-agree input[type='checkbox']:checked {
+  border-color: var(--success, #38d39f);
+  background:
+    var(--success, #38d39f)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315132a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+.acp-agree input[type='checkbox']:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ── فوتر: بدون فاصل، الزر بنفس عرض المحتوى ── */
+.acp-footer {
+  padding: 0 var(--space-5) var(--space-5);
+  flex-shrink: 0;
+}
+
+.acp-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  box-shadow: var(--btn-depth);
+  transition: background-color var(--dur-fast), transform var(--dur-fast);
+}
+.acp-submit:hover:not(:disabled) { background: var(--gold-hover); transform: translateY(-1px); }
+.acp-submit:active:not(:disabled) { transform: translateY(1px); }
+.acp-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.acp-submit:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ── Animations ── */
+@keyframes acp-fade { from { opacity: 0; } }
+@keyframes acp-pop  { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+
+/* ── موبايل: bottom sheet ── */
+@media (max-width: 540px) {
+  .acp-backdrop { align-items: flex-end; padding: 0; }
+  .acp-dialog   { width: 100%; max-height: 94dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+
+  .acp-body   { padding: var(--space-4); }
+  .acp-footer { padding: 0 var(--space-4) var(--space-4); }
+
+  /* الإيجار: عمود واحد، والكمية بسطر (العنوان يمين، العداد يسار) */
+  .acp-rental-fields { grid-template-columns: 1fr; }
+  .acp-rental-fields .acp-qty-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .acp-rental-fields .acp-stepper { width: 130px; }
+
+  /* الشراء: يضل عمودين (كمية + عنوان) */
+  .acp-buy-fields { grid-template-columns: 112px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-backdrop, .acp-dialog { animation-duration: 0.01ms; }
+}

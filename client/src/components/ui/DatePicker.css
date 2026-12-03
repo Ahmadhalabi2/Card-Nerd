@@ -1,0 +1,176 @@
+/* ══════════════════════════════════════════
+   Custom Date Picker
+══════════════════════════════════════════ */
+
+.dp-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* ── الزر الذي يعرض التاريخ ── */
+.dp-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  box-sizing: border-box;
+}
+
+.dp-trigger.open,
+.dp-trigger:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.15);
+}
+
+.dp-placeholder {
+  color: var(--muted);
+}
+
+.dp-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--dur-fast);
+}
+
+.dp-icon.flipped {
+  transform: rotate(180deg);
+}
+
+/* ── لوحة التقويم ── */
+.dp-panel {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 4px);
+  z-index: 60;
+  width: 280px;
+  padding: var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+/* ما في مكان تحت: بيفتح لفوق */
+.dp-panel--up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* ── Header: سهم + شهر/سنة + سهم ── */
+.dp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.dp-nav {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.dp-nav:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.dp-month-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  color: var(--text);
+}
+
+/* ── أيام الأسبوع ── */
+.dp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: var(--space-2);
+}
+
+.dp-weekday {
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+  padding: var(--space-1) 0;
+}
+
+/* ── Grid الأيام ── */
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dp-day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.dp-day:hover:not(.disabled):not(.selected) {
+  background: var(--surface-sunken);
+  color: var(--gold);
+}
+
+.dp-day.today:not(.selected) {
+  color: var(--gold);
+  font-weight: var(--fw-black);
+}
+
+.dp-day.today:not(.selected)::after {
+  content: '';
+  display: block;
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.dp-day.today {
+  position: relative;
+}
+
+.dp-day.selected {
+  background: var(--gold);
+  color: #000;
+  font-weight: var(--fw-black);
+  border-radius: var(--r-xs);
+}
+
+.dp-day.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

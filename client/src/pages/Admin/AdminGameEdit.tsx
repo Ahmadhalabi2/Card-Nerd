@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, FloppyDisk, Image as ImageIcon, Info, Trash, Warning } from '@phosphor-icons/react'
+import { ArrowRight, FloppyDisk, Image as ImageIcon, Trash } from '@phosphor-icons/react'
 
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
@@ -8,10 +8,10 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/ConfirmContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
-import { ApiError, errorMessage } from '../../lib/api'
+import { errorMessage } from '../../lib/api'
 import { categoriesApi, gamesApi, invalidate } from '../../lib/endpoints'
 import { availability, LEVEL_LABEL } from '../../lib/format'
-import type { GameDetail, GameInput, GameLevel, GameStatus, GameTier } from '../../lib/types'
+import type { AdminGameResponse, GameInput, GameLevel, GameStatus, GameTier, Media } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
 import AdminNav from './AdminNav'
@@ -52,21 +52,21 @@ const EMPTY: FormState = {
 
 const PRICE_RE = /^\d{1,10}(\.\d{1,2})?$/ // نفس قاعدة السيرفر
 
-function fromGame(g: GameDetail): FormState {
+function fromGame(g: AdminGameResponse): FormState {
   return {
     name: g.name,
     description: g.description,
     category_id: String(g.category_id),
     purchase_price: g.purchase_price,
     rental_price_per_day: g.rental_price_per_day,
-    stock_quantity: '',
+    stock_quantity: String(g.stock_quantity),
     status: g.status,
     min_age: String(g.min_age),
     level_game: g.level_game,
     min_players: String(g.min_players),
     max_players: String(g.max_players),
     play_duration_minutes: String(g.play_duration_minutes),
-    subscription_tier: '',
+    subscription_tier: g.subscription_tier ?? '',
   }
 }
 
@@ -74,6 +74,7 @@ function fromGame(g: GameDetail): FormState {
 const COMPARABLE = [
   'name', 'description', 'category_id', 'purchase_price', 'rental_price_per_day', 'status',
   'min_age', 'level_game', 'min_players', 'max_players', 'play_duration_minutes',
+  'stock_quantity', 'subscription_tier',
 ] as const
 
 const samePrice = (a: string, b: string) => Number(a) === Number(b)
@@ -86,14 +87,18 @@ export default function AdminGameEdit() {
   const { notify } = useToast()
   const confirm = useConfirm()
 
-  const game = useAsync((signal) => (isNew ? Promise.resolve(null) : gamesApi.get(id!, signal)), [id, isNew])
+  const game = useAsync((signal) => (isNew ? Promise.resolve(null) : gamesApi.adminGet(id!, signal)), [id, isNew])
   const cats = useAsync(() => categoriesApi.list(), [])
   usePageMeta(isNew ? t('لعبة جديدة', 'New game') : t(`تعديل: ${game.data?.name ?? ''}`, `Edit: ${game.data?.name ?? ''}`), undefined, { noindex: true })
 
   const [form, setForm] = useState<FormState>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
   const [saving, setSaving] = useState(false)
-  const [notSaved, setNotSaved] = useState<string[] | null>(null)
+  /* صور اللعبة الجديدة + فهرس الأساسية، أو صور إضافية للعبة الموجودة */
+  const [newFiles, setNewFiles] = useState<File[]>([])
+  const [primaryIndex, setPrimaryIndex] = useState(0)
+  const [extraFiles, setExtraFiles] = useState<File[]>([])
+  const [mediaBusy, setMediaBusy] = useState(false)
 
   useEffect(() => {
     if (game.data) setForm(fromGame(game.data))
@@ -175,8 +180,11 @@ export default function AdminGameEdit() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    setNotSaved(null)
     const errs = validate(form)
+    if (isNew && newFiles.length === 0) {
+      notify(t('لازم تختار صورة وحدة على الأقل (الأولى أو المحدد هي الأساسية)', 'Pick at least one image (the selected one becomes primary)'), 'error')
+      return
+    }
     setErrors(errs)
     if (Object.keys(errs).length) {
       notify(t('في حقول بدها تصحيح', 'Some fields need fixing'), 'error')
@@ -185,38 +193,27 @@ export default function AdminGameEdit() {
     setSaving(true)
     try {
       if (isNew) {
-        const res = await gamesApi.create(toInput(form))
-        const created = res && typeof res === 'object' && 'id' in res ? (res as { id: number }).id : null
-        if (!created) {
-          setNotSaved([t('اللعبة الجديدة', 'The new game')])
-          return
-        }
+        const created = await gamesApi.create(toInput(form), newFiles, primaryIndex)
         invalidate('games')
         notify(t('انضافت اللعبة', 'Game added'))
-        navigate(`/admin/games/${created}`, { replace: true })
+        navigate(`/admin/games/${created.id}`, { replace: true })
         return
       }
 
       const patch = diff(form)
-      if (!Object.keys(patch).length) {
+      if (Object.keys(patch).length) {
+        await gamesApi.update(Number(id), patch)
+        invalidate('games')
+      } else if (extraFiles.length === 0) {
         notify(t('ما في تغييرات لتنحفظ', 'Nothing changed'), 'info')
         return
       }
-      await gamesApi.update(Number(id), patch)
-      // تأكيد فعلي: منرجع نقرا اللعبة من السيرفر ومنقارن
-      const fresh = await gamesApi.get(id!)
-      const after = fromGame(fresh)
-      const missing = COMPARABLE.filter((k) => k in patch).filter((k) =>
-        k.includes('price') ? !samePrice(after[k], form[k]) : after[k] !== form[k],
-      )
-      invalidate('games')
-      if (missing.length) {
-        setNotSaved(missing.map((k) => labels[k]))
-        notify(t('السيرفر ما حفظ التعديلات', 'The server did not save the changes'), 'error')
-      } else {
-        notify(t('انحفظت التعديلات', 'Changes saved'))
-        game.reload()
+      if (extraFiles.length) {
+        await gamesApi.addMedia(Number(id), extraFiles)
+        setExtraFiles([])
       }
+      notify(t('انحفظت التعديلات', 'Changes saved'))
+      game.reload()
     } catch (err) {
       notify(errorMessage(err), 'error')
     } finally {
@@ -228,7 +225,10 @@ export default function AdminGameEdit() {
     if (!game.data) return
     const ok = await confirm({
       title: t(`حذف «${game.data.name}»؟`, `Delete “${game.data.name}”?`),
-      message: t('اللعبة رح تنشال من المكتبة نهائياً.', 'The game will be removed from the library for good.'),
+      message: t(
+        'اللعبة رح تنحذف ناعياً (ما بتنشال من قاعدة البيانات) وما رح تظهر بالموقع.',
+        'The game will be soft-deleted (kept in the database) and hidden from the site.',
+      ),
       confirmLabel: t('حذف', 'Delete'),
       tone: 'danger',
     })
@@ -236,20 +236,38 @@ export default function AdminGameEdit() {
     setSaving(true)
     try {
       await gamesApi.remove(Number(id))
-      // إذا لسا موجودة → الحذف ما صار فعلياً
-      const stillThere = await gamesApi.get(id!).then(() => true).catch((e) => !(e instanceof ApiError && e.status === 404))
-      if (stillThere) {
-        setNotSaved([t('حذف اللعبة', 'Deleting the game')])
-        notify(t('السيرفر ما حذف اللعبة', 'The server did not delete the game'), 'error')
-      } else {
-        invalidate('games')
-        notify(t('انحذفت اللعبة', 'Game deleted'), 'removed')
-        navigate('/admin/games', { replace: true })
-      }
+      invalidate('games')
+      notify(t('انحذفت اللعبة', 'Game deleted'), 'removed')
+      navigate('/admin/games', { replace: true })
     } catch (err) {
       notify(errorMessage(err), 'error')
     } finally {
       setSaving(false)
+    }
+  }
+
+  /** حذف صورة من ميديا اللعبة الموجودة */
+  async function onRemoveMedia(m: Media) {
+    if (!game.data) return
+    const ok = await confirm({
+      title: t('حذف هالصورة؟', 'Delete this image?'),
+      message: m.is_primary
+        ? t('هي الصورة الأساسية — رح تتبدل بأول صورة تانية متوفرة.', 'This is the primary image — it will be replaced by the next available one.')
+        : undefined,
+      confirmLabel: t('حذف', 'Delete'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    setMediaBusy(true)
+    try {
+      await gamesApi.removeMedia(Number(id), m.id)
+      game.reload()
+      invalidate('games')
+      notify(t('انحذفت الصورة', 'Image deleted'), 'removed')
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setMediaBusy(false)
     }
   }
 
@@ -278,22 +296,6 @@ export default function AdminGameEdit() {
       ) : (
         <form className="agm-layout" onSubmit={onSubmit} noValidate>
           <div className="agm-main">
-            {notSaved && (
-              <div className="agm-alert" role="alert">
-                <Warning size={22} weight="fill" aria-hidden="true" />
-                <div>
-                  <b>{t('السيرفر استلم الطلب بس ما حفظ التغيير', 'The server accepted the request but did not save it')}</b>
-                  <p>
-                    {t(
-                      'عمليات إضافة وتعديل وحذف الألعاب بالباك إند لسا مش مبرمجة (بترجّع نجاح بدون ما تحفظ). الشاشة جاهزة وبتشتغل أول ما تنضاف. ما انحفظ: ',
-                      'Creating, editing and deleting games is not implemented on the backend yet (it returns success without saving). This screen is ready and will work once it is. Not saved: ',
-                    )}
-                    {notSaved.join('، ')}
-                  </p>
-                </div>
-              </div>
-            )}
-
             <Section title={t('المعلومات الأساسية', 'Basic info')}>
               <Field label={labels.name} error={errors.name}>
                 <input className="ui-input" value={form.name} maxLength={200} onChange={(e) => set('name', e.target.value)} />
@@ -399,24 +401,95 @@ export default function AdminGameEdit() {
 
           <aside className="agm-side">
             <Section title={t('الصور', 'Images')}>
-              {game.data?.media.length ? (
-                <div className="agm-media">
-                  {game.data.media.map((m) => (
-                    <figure key={m.id} className={m.is_primary ? 'is-primary' : ''}>
-                      <img src={m.url} alt="" loading="lazy" />
-                      {m.is_primary && <figcaption>{t('الأساسية', 'Primary')}</figcaption>}
-                    </figure>
-                  ))}
-                </div>
+              {isNew ? (
+                <>
+                  <Field label={t('صور اللعبة (على الأقل وحدة)', 'Game images (at least one)')}>
+                    <input
+                      className="ui-input"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        setNewFiles(Array.from(e.target.files ?? []))
+                        setPrimaryIndex(0)
+                      }}
+                    />
+                  </Field>
+                  {newFiles.length > 0 && (
+                    <>
+                      <div className="agm-media">
+                        {newFiles.map((f, i) => (
+                          <figure key={f.name + i} className={i === primaryIndex ? 'is-primary' : ''}>
+                            <img src={URL.createObjectURL(f)} alt={f.name} />
+                            {i === primaryIndex && <figcaption>{t('الأساسية', 'Primary')}</figcaption>}
+                          </figure>
+                        ))}
+                      </div>
+                      <Field label={t('الصورة الأساسية', 'Primary image')} group>
+                        <div className="agm-seg" role="radiogroup" aria-label={t('الصورة الأساسية', 'Primary image')}>
+                          {newFiles.map((f, i) => (
+                            <button
+                              key={f.name + i}
+                              type="button"
+                              role="radio"
+                              aria-checked={primaryIndex === i}
+                              className={primaryIndex === i ? 'is-active' : ''}
+                              onClick={() => setPrimaryIndex(i)}
+                            >
+                              {i + 1}
+                            </button>
+                          ))}
+                        </div>
+                      </Field>
+                    </>
+                  )}
+                </>
               ) : (
-                <p className="agm-muted">
-                  <ImageIcon size={16} aria-hidden="true" /> {t('ما في صور', 'No images')}
-                </p>
+                <>
+                  {game.data?.media.length ? (
+                    <div className="agm-media">
+                      {game.data.media.map((m) => (
+                        <figure key={m.id} className={m.is_primary ? 'is-primary' : ''}>
+                          <img src={m.url} alt="" loading="lazy" />
+                          {m.is_primary && <figcaption>{t('الأساسية', 'Primary')}</figcaption>}
+                          <button
+                            type="button"
+                            className="agm-media-del"
+                            onClick={() => void onRemoveMedia(m)}
+                            disabled={mediaBusy}
+                            aria-label={t('حذف الصورة', 'Delete image')}
+                          >
+                            <Trash size={14} aria-hidden="true" />
+                          </button>
+                        </figure>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="agm-muted">
+                      <ImageIcon size={16} aria-hidden="true" /> {t('ما في صور', 'No images')}
+                    </p>
+                  )}
+                  <Field label={t('إضافة صور (بتنحفظ مع حفظ التعديلات)', 'Add images (saved on submit)')}>
+                    <input
+                      className="ui-input"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => setExtraFiles(Array.from(e.target.files ?? []))}
+                    />
+                  </Field>
+                  {extraFiles.length > 0 && (
+                    <div className="agm-media">
+                      {extraFiles.map((f, i) => (
+                        <figure key={f.name + i}>
+                          <img src={URL.createObjectURL(f)} alt={f.name} />
+                          <figcaption>{t('جديدة', 'New')}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
-              <p className="agm-hint">
-                <Info size={14} aria-hidden="true" />
-                {t('رفع الصور بيحتاج endpoint بالسيرفر (لسا مش موجود).', 'Uploading images needs a server endpoint (not available yet).')}
-              </p>
             </Section>
 
             {avail && game.data && (

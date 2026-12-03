@@ -1,8 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { GameListItem, OrderType } from '../lib/types'
+import { favoritesApi } from '../lib/endpoints'
 
-// السلة والمفضلة محفوظين بـ localStorage (ما في API للسلة أو المفضلة بالباك إند).
-// عند الدفع بتنقسم السلة لطلبين حسب النوع، لأن الطلب الواحد بالسيرفر إما RENTAL أو PURCHASE.
+// السلة محفوظة بـ localStorage مفصولين بالـ userId.
+// مفتاح الزائر: 'kart-cart:guest' — مفتاح المستخدم: 'kart-cart:42'
+// عند تسجيل الدخول يُحمّل بيانات المستخدم، عند الخروج تبقى محفوظة وترجع عند الدخول مجدداً.
+// عند الدفع تُفرغ السلة عبر clearMode من Checkout.
+//
+// المفضلة: للزائر/الأدمن محلية (localStorage). للزبون المسجل مصدرها السيرفر
+// (POST/DELETE /favorites/:id)، مع دمج أولوي للمحلي عند أول دخول ثم مزامنة دائمة.
 
 export interface CartItem {
   key: string
@@ -22,7 +28,7 @@ export type CartGame = Pick<GameListItem, 'id' | 'name' | 'primary_image_url' | 
 interface CartValue {
   items: CartItem[]
   count: number
-  add: (game: CartGame, mode: OrderType) => void
+  add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => void
   update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days'>>) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
@@ -31,8 +37,9 @@ interface CartValue {
   toggleFavorite: (gameId: number) => void
 }
 
-const CART_KEY = 'kart-cart'
-const FAV_KEY = 'kart-favorites'
+function storageKey(base: string, userId: number | null) {
+  return `${base}:${userId ?? 'guest'}`
+}
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -43,31 +50,84 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-export const MAX_RENTAL_DAYS = 365
+export const MAX_RENTAL_DAYS = 30
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(n) || min))
 
 const CartContext = createContext<CartValue | null>(null)
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => readJson<CartItem[]>(CART_KEY, []))
-  const [favorites, setFavorites] = useState<number[]>(() => readJson<number[]>(FAV_KEY, []))
+interface CartProviderProps {
+  children: ReactNode
+  userId: number | null
+  /** الزبون المسجل بس (مو الأدمن) — عنده مفضلة على السيرفر */
+  isCustomer: boolean
+}
 
-  useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(items)), [items])
-  useEffect(() => localStorage.setItem(FAV_KEY, JSON.stringify(favorites)), [favorites])
+export function CartProvider({ children, userId, isCustomer }: CartProviderProps) {
+  const cartKey = storageKey('kart-cart', userId)
+  const favKey  = storageKey('kart-favorites', userId)
 
-  const add = useCallback((game: CartGame, mode: OrderType) => {
+  const [items,     setItems]     = useState<CartItem[]>(() => readJson<CartItem[]>(cartKey, []))
+  const [favorites, setFavorites] = useState<number[]>(() => readJson<number[]>(favKey, []))
+  /** true بعد ما تصير المفضلة متزامنة مع السيرفر */
+  const [serverFavs, setServerFavs] = useState(false)
+  const serverFavsRef = useRef(false)
+  serverFavsRef.current = serverFavs
+
+  // عند تغيير المستخدم (login/logout) نحمّل بياناته من localStorage
+  useEffect(() => {
+    setItems(readJson<CartItem[]>(cartKey, []))
+    setFavorites(readJson<number[]>(favKey, []))
+    setServerFavs(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey, favKey])
+
+  // مزامنة المفضلة مع السيرفر (زبون مسجل)
+  useEffect(() => {
+    if (!isCustomer || !userId) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const serverIds = await favoritesApi.list()
+        const syncedKey = `kart-fav-synced:${userId}`
+        let merged = serverIds
+        if (!localStorage.getItem(syncedKey)) {
+          // أول دخول: مندمج المفضلة المحلية بالسيرفر
+          const local = readJson<number[]>(favKey, [])
+          const missing = local.filter((id) => !serverIds.includes(id))
+          for (const id of missing) {
+            await favoritesApi.add(id).catch(() => undefined)
+          }
+          merged = [...serverIds, ...missing]
+          localStorage.setItem(syncedKey, '1')
+        }
+        if (cancelled) return
+        setFavorites(merged)
+        setServerFavs(true)
+      } catch {
+        // السيرفر مش متاح — ضل محلي
+      }
+    })()
+    return () => { cancelled = true }
+  }, [isCustomer, userId, favKey])
+
+  useEffect(() => localStorage.setItem(cartKey, JSON.stringify(items)), [cartKey, items])
+  useEffect(() => localStorage.setItem(favKey, JSON.stringify(favorites)), [favKey, favorites])
+
+  const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
     const key = `${mode}-${game.id}`
+    const days = clamp(opts?.days ?? 1, 1, MAX_RENTAL_DAYS)
+    const quantity = clamp(opts?.quantity ?? 1, 1, 99)
     setItems((cur) => {
       const existing = cur.find((i) => i.key === key)
-      if (existing) return cur.map((i) => (i.key === key ? { ...i, quantity: i.quantity + 1 } : i))
+      if (existing) return cur.map((i) => (i.key === key ? { ...i, quantity: Math.min(99, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
       return [
         ...cur,
         {
           key,
           gameId: game.id,
           mode,
-          quantity: 1,
-          days: 1,
+          quantity,
+          days: mode === 'RENTAL' ? days : 1,
           name: game.name,
           image: game.primary_image_url,
           rentPrice: game.rental_price_per_day,
@@ -95,9 +155,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearMode = useCallback((mode: OrderType) => setItems((cur) => cur.filter((i) => i.mode !== mode)), [])
 
   const toggleFavorite = useCallback(
-    (gameId: number) =>
-      setFavorites((cur) => (cur.includes(gameId) ? cur.filter((x) => x !== gameId) : [...cur, gameId])),
-    [],
+    (gameId: number) => {
+      const wasFavorite = favorites.includes(gameId)
+      // تحديث متفائل أول
+      setFavorites((cur) =>
+        cur.includes(gameId) ? cur.filter((x) => x !== gameId) : [...cur, gameId],
+      )
+      // زبون متزامن → منفيذها بالسيرفر مع rollback عند الفشل
+      if (serverFavsRef.current) {
+        ;(wasFavorite ? favoritesApi.remove(gameId) : favoritesApi.add(gameId)).catch(() => {
+          setFavorites((cur) =>
+            wasFavorite ? [...cur, gameId] : cur.filter((x) => x !== gameId),
+          )
+        })
+      }
+    },
+    [favorites],
   )
 
   const value = useMemo<CartValue>(

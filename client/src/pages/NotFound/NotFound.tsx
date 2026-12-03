@@ -1,69 +1,89 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, DiceFive, House } from '@phosphor-icons/react'
-
-import imgCard from '../../assets/images/Container.svg'
-import imgCardPurple from '../../assets/images/Container (11).svg'
-import imgDiceSm from '../../assets/images/Group (4).svg'
+import {
+  ArrowLeft, Campfire, Cards, Coffee, DiceFive, DiceThree, House,
+} from '@phosphor-icons/react'
 import './NotFound.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 
 interface NotFoundProps {
-  /** العنوان الكبير */
   title?: string
-  /** السطر التوضيحي تحت العنوان */
   message?: string
-  /** الزر الثاني (افتراضياً: تصفّح الألعاب) */
   back?: { to: string; label: string }
 }
 
-/** صفحة 404: أي مسار مش معروف بيوصل لهون، وكمان صفحات التفاصيل لما العنصر ما يكون موجود. */
 export default function NotFound(props: NotFoundProps) {
   const { t } = usePreferences()
-  const title = props.title ?? t('يبدو إن النرد وقف على رقم غلط!', 'Looks like the dice landed on the wrong number!')
+  const title =
+    props.title ??
+    t('يبدو إنو النرد وقع برا الطاولة… أو هالخدمة لسا عم تتجهّز!', 'Looks like the dice rolled off the table… or this page is still loading up!')
   const message =
     props.message ??
     t(
-      'الصفحة اللي عم تدوّر عليها مش موجودة، أو انتقلت لمكان تاني. ولا يهمّك، اللمة لسا ما خلصت.',
-      "The page you're looking for doesn't exist or has moved. No worries, the fun isn't over yet.",
+      'قسم الاشتراكات حالياً قيد التجهيز لتقدملكم تجربة وأحلى فريبة. بس ما مكتبة الألعاب وحجوزات المقاهي جاهزين لسهرتك هلأ!',
+      'The subscriptions section is being prepped to give you an even better experience soon. But our game library and café bookings are ready for your night right now!',
     )
-  const back = props.back ?? { to: '/games', label: t('تصفّح الألعاب', 'Browse games') }
   usePageMeta(t('الصفحة مش موجودة', 'Page not found'), undefined, { noindex: true })
 
   return (
     <main className="nf-page">
-      <img src={imgCard} className="nf-decor nf-card-1" alt="" aria-hidden="true" />
-      <img src={imgCardPurple} className="nf-decor nf-card-2" alt="" aria-hidden="true" />
-      <img src={imgDiceSm} className="nf-decor nf-dice-sm" alt="" aria-hidden="true" />
+      <div className="nf-board">
 
-      <div className="nf-content container">
-        {/* الصفر نرد: الرقم بيقرا 404 بالاتجاهين */}
+        {/* أيقونتا الزوايا */}
+        <span className="nf-corner nf-corner--tl" aria-hidden="true">
+          <Campfire size={18} weight="duotone" />
+        </span>
+        <span className="nf-corner nf-corner--tr" aria-hidden="true">
+          <Cards size={18} weight="duotone" />
+        </span>
+
+        {/* بادج علوي */}
+        <div className="nf-top-badge">
+          <DiceThree size={14} weight="fill" aria-hidden="true" />
+          {t('قسم الاشتراكات قيد التجهيز حالياً', 'Subscriptions section coming soon')}
+        </div>
+
+        {/* كود 404 */}
         <div className="nf-code" aria-label={t('خطأ 404', 'Error 404')} role="img" dir="ltr">
-          <span aria-hidden="true">4</span>
+          <span className="nf-code-4 nf-code-4--gold">4</span>
           <span className="nf-code-dice" aria-hidden="true">
-            <i />
-            <i />
-            <i />
+            <i /><i /><i />
           </span>
-          <span aria-hidden="true">4</span>
+          <span className="nf-code-4 nf-code-4--orange">4</span>
         </div>
 
-        <span className="eyebrow nf-eyebrow">{t('الصفحة مش موجودة', 'Page not found')}</span>
-        <h1>{title}</h1>
-        <p>{message}</p>
+        {/* بادج "ارمي النرد" */}
+        <div className="nf-roll-badge">
+          <DiceFive size={13} weight="fill" aria-hidden="true" />
+          {t('ارمي النرد 🎲', 'Roll the dice 🎲')}
+        </div>
 
+        {/* نص التلميح (toast style) */}
+        <div className="nf-hint" aria-live="polite">
+          {t('طلعتك رقم 4! العدد المثالي للاعبين! شريكك ناطرك عالطاولة', 'You rolled a 4! The perfect player count! Your partner is waiting at the table')}
+        </div>
+
+        {/* عنوان ووصف */}
+        <h1 className="nf-title">{title}</h1>
+        <p className="nf-desc">{message}</p>
+
+        {/* الأزرار */}
         <div className="nf-actions">
-          <Link to="/" className="primary-btn">
-            <House size={16} aria-hidden="true" />
-            {t('الرجوع للرئيسية', 'Back to home')}
+          <Link to="/" className="ghost-btn nf-btn-ghost">
+            <House size={15} aria-hidden="true" />
+            {t('رجعني رئيسية', 'Take me home')}
           </Link>
-          <Link to={back.to} className="ghost-btn">
-            <DiceFive size={16} aria-hidden="true" />
-            {back.label}
-            <ArrowLeft size={14} aria-hidden="true" className="dir-flip" />
+          <Link to="/games" className="primary-btn nf-btn-primary">
+            <DiceFive size={15} aria-hidden="true" />
+            {t('استكشف الألعاب', 'Explore games')}
+          </Link>
+          <Link to="/cafes" className="ghost-btn nf-btn-ghost">
+            <Coffee size={15} aria-hidden="true" />
+            {t('احجز بمقهى', 'Book a café')}
+            <ArrowLeft size={13} aria-hidden="true" className="dir-flip" />
           </Link>
         </div>
+
       </div>
     </main>
   )

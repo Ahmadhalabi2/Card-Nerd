@@ -1,8 +1,7 @@
 import type { GameLevel, GameListItem, OrderItemStatus, OrderStatus, OrderType } from './types'
-import fallbackGameImage from '../assets/images/Container (15).svg'
 import { locale, tr } from './i18n'
 
-export const FALLBACK_GAME_IMAGE = fallbackGameImage
+export const FALLBACK_GAME_IMAGE = null
 
 /**
  * خريطة ترجمة بخصائص getter: كل قراءة (LABEL[key]) بتستدعي tr() وقت القراءة،
@@ -106,4 +105,5 @@ export function availability(game: Pick<GameListItem, 'status' | 'available_quan
   return { available: true, label: tr('متاحة', 'Available') }
 }
 
-export const gameImage = (url: string | null | undefined) => url || FALLBACK_GAME_IMAGE
+/** يرجع الـ URL لو موجود، وإلا undefined — المكوّن يعرض placeholder */
+export const gameImage = (url: string | null | undefined): string | undefined => url ?? undefined

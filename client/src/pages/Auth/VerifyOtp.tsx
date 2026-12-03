@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowClockwise, EnvelopeSimpleOpen } from '@phosphor-icons/react'
-import { FormError, PageShell } from '../../components/ui/ui'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ClipboardEvent } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowClockwise, EnvelopeSimpleOpen, PencilSimple } from '@phosphor-icons/react'
+import { FormError } from '../../components/ui/ui'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { authApi } from '../../lib/endpoints'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import './VerifyOtp.css'
 
-// السيرفر بيسمح بإعادة الإرسال كل 60 ثانية، والكود صالح 5 دقائق و5 محاولات.
 const RESEND_COOLDOWN = 60
+const DIGITS = 6
 
 export default function VerifyOtp() {
   const { t } = usePreferences()
@@ -18,35 +19,23 @@ export default function VerifyOtp() {
   const { notify } = useToast()
   const navigate = useNavigate()
 
-  const [email, setEmail] = useState(params.get('email') ?? '')
-  const [otp, setOtp] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [email, setEmail]       = useState(params.get('email') ?? '')
+  const [editingEmail, setEditingEmail] = useState(false)
+  const [digits, setDigits]     = useState<string[]>(Array(DIGITS).fill(''))
+  const [error, setError]       = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [cooldown, setCooldown] = useState(params.get('resend') ? 0 : RESEND_COOLDOWN)
   const autoResent = useRef(false)
+  const inputsRef  = useRef<(HTMLInputElement | null)[]>([])
 
+  /* countdown */
   useEffect(() => {
     if (cooldown <= 0) return
-    const timer = window.setTimeout(() => setCooldown((c) => c - 1), 1000)
-    return () => window.clearTimeout(timer)
+    const t = window.setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => window.clearTimeout(t)
   }, [cooldown])
 
-  async function resend() {
-    if (!email.trim()) {
-      setError(t('اكتب إيميلك أولاً.', 'Enter your email first.'))
-      return
-    }
-    setError(null)
-    try {
-      await authApi.resendOtp(email.trim().toLowerCase())
-      notify(t('إذا الحساب بحاجة تأكيد، رح يوصلك كود جديد.', "If your account needs verification, you'll get a new code."))
-      setCooldown(RESEND_COOLDOWN)
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
-
-  // جاي من صفحة الدخول (حساب غير مؤكد): ابعت كود تلقائياً مرة وحدة
+  /* auto-resend عند القدوم من صفحة الدخول */
   useEffect(() => {
     if (params.get('resend') && email && !autoResent.current) {
       autoResent.current = true
@@ -55,66 +44,156 @@ export default function VerifyOtp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /* focus أول خانة عند التحميل */
+  useEffect(() => { inputsRef.current[0]?.focus() }, [])
+
+  /* ── إعادة الإرسال ── */
+  async function resend() {
+    if (!email.trim()) { setError(t('اكتب إيميلك أولاً.', 'Enter your email first.')); return }
+    setError(null)
+    try {
+      await authApi.resendOtp(email.trim().toLowerCase())
+      notify(t('إذا الحساب بحاجة تأكيد، رح يوصلك كود جديد.', "If your account needs verification, you'll get a new code."))
+      setCooldown(RESEND_COOLDOWN)
+      setDigits(Array(DIGITS).fill(''))
+      inputsRef.current[0]?.focus()
+    } catch (err) { setError(errorMessage(err)) }
+  }
+
+  /* ── تغيير خانة ── */
+  function handleChange(i: number, val: string) {
+    const digit = val.replace(/\D/g, '').slice(-1)
+    const next = [...digits]
+    next[i] = digit
+    setDigits(next)
+    if (digit && i < DIGITS - 1) inputsRef.current[i + 1]?.focus()
+  }
+
+  /* ── Backspace ── */
+  function handleKey(i: number, e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace' && !digits[i] && i > 0) {
+      inputsRef.current[i - 1]?.focus()
+    }
+    if (e.key === 'ArrowLeft' && i > 0)  inputsRef.current[i - 1]?.focus()
+    if (e.key === 'ArrowRight' && i < DIGITS - 1) inputsRef.current[i + 1]?.focus()
+  }
+
+  /* ── Paste ── */
+  function handlePaste(e: ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault()
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, DIGITS)
+    if (!pasted) return
+    const next = [...digits]
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i]!
+    setDigits(next)
+    const focusIdx = Math.min(pasted.length, DIGITS - 1)
+    inputsRef.current[focusIdx]?.focus()
+  }
+
+  /* ── Submit ── */
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    const otp = digits.join('')
+    if (otp.length < DIGITS) { setError(t('أدخل الكود المكوّن من 6 أرقام.', 'Enter the 6-digit code.')); return }
     setError(null)
-    if (!/^\d{6}$/.test(otp)) {
-      setError(t('الكود مؤلف من 6 أرقام.', 'The code must be 6 digits.'))
-      return
-    }
     setSubmitting(true)
     try {
       const normalized = email.trim().toLowerCase()
       await authApi.verifyOtp(normalized, otp)
       notify(t('تم تأكيد إيميلك ✅ سجّل دخولك هلأ.', 'Email verified ✅ You can log in now.'))
-      navigate(`/login?email=${encodeURIComponent(normalized)}`, { replace: true })
+      navigate(`/auth?tab=login&email=${encodeURIComponent(normalized)}`, { replace: true })
     } catch (err) {
       setError(errorMessage(err))
-    } finally {
-      setSubmitting(false)
-    }
+      setDigits(Array(DIGITS).fill(''))
+      inputsRef.current[0]?.focus()
+    } finally { setSubmitting(false) }
+  }
+
+  /* عرض الإيميل المخفي جزئياً: al****@gmail.com */
+  function maskEmail(e: string) {
+    const [user, domain] = e.split('@')
+    if (!user || !domain) return e
+    return `${user.slice(0, 2)}${'*'.repeat(Math.max(0, user.length - 2))}@${domain}`
   }
 
   return (
-    <PageShell
-      narrow
-      eyebrow={t('خطوة أخيرة', 'One last step')}
-      title={t('تأكيد الإيميل', 'Verify your email')}
-      subtitle={t('بعتنالك كود من 6 أرقام على إيميلك، صالح لمدة 5 دقائق.', "We sent a 6-digit code to your email. It's valid for 5 minutes.")}
-    >
-      <form className="ui-card ui-form" onSubmit={handleSubmit} noValidate>
-        <label className="ui-field">
-          <span>{t('الإيميل', 'Email')}</span>
-          <input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        </label>
-        <label className="ui-field">
-          <span>{t('كود التأكيد', 'Verification code')}</span>
-          <input
-            dir="ltr"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-            placeholder="••••••"
-            style={{ letterSpacing: '0.5em', textAlign: 'center', fontSize: 20, fontWeight: 800 }}
-          />
-        </label>
+    <main className="otp-page">
+      <div className="otp-card">
 
-        <FormError message={error} />
+        {/* أيقونة */}
+        <div className="otp-icon">📧</div>
 
-        <button type="submit" className="ui-btn ui-btn--block" disabled={submitting}>
-          <EnvelopeSimpleOpen size={16} /> {submitting ? t('جارٍ التأكيد...', 'Verifying...') : t('تأكيد', 'Verify')}
-        </button>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--block" onClick={resend} disabled={cooldown > 0}>
-          <ArrowClockwise size={15} /> {cooldown > 0
-            ? t(`إعادة الإرسال بعد ${cooldown} ثانية`, `Resend in ${cooldown}s`)
-            : t('إعادة إرسال الكود', 'Resend code')}
-        </button>
-      </form>
-      <p className="ui-auth-foot">
-        <Link className="ui-link" to="/login">{t('العودة لتسجيل الدخول', 'Back to log in')}</Link>
-      </p>
-    </PageShell>
+        {/* عنوان */}
+        <h1 className="otp-title">{t('تأكيد بريدك الإلكتروني', 'Verify your email')}</h1>
+        <p className="otp-subtitle">
+          {t('أدخل رمز التحقق المكوّن من 6 أرقام أُرسل إلى:', 'Enter the 6-digit verification code sent to:')}
+        </p>
+
+        {/* الإيميل مع زر تعديل */}
+        {editingEmail ? (
+          <div className="otp-email-edit">
+            <input
+              type="email"
+              dir="ltr"
+              className="otp-email-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoFocus
+              onBlur={() => setEditingEmail(false)}
+              onKeyDown={(e) => { if (e.key === 'Enter') setEditingEmail(false) }}
+            />
+          </div>
+        ) : (
+          <button type="button" className="otp-email-display" onClick={() => setEditingEmail(true)}>
+            <span dir="ltr">{maskEmail(email)}</span>
+            <PencilSimple size={13} />
+          </button>
+        )}
+
+        {/* الخانات الست */}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="otp-inputs" dir="ltr">
+            {digits.map((d, i) => (
+              <input
+                key={i}
+                ref={(el) => { inputsRef.current[i] = el }}
+                className={`otp-input${d ? ' otp-input--filled' : ''}`}
+                type="text"
+                inputMode="numeric"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                maxLength={1}
+                value={d}
+                onChange={(e) => handleChange(i, e.target.value)}
+                onKeyDown={(e) => handleKey(i, e)}
+                onPaste={i === 0 ? handlePaste : undefined}
+                aria-label={t(`الرقم ${i + 1}`, `Digit ${i + 1}`)}
+              />
+            ))}
+          </div>
+
+          <FormError message={error} />
+
+          <button type="submit" className="otp-submit" disabled={submitting || digits.join('').length < DIGITS}>
+            <EnvelopeSimpleOpen size={16} weight="duotone" />
+            {submitting ? t('جارٍ التأكيد...', 'Verifying...') : t('تأكيد الرمز والدخول للحساب', 'Verify & sign in')}
+          </button>
+
+          <div className="otp-actions">
+            <button
+              type="button"
+              className="otp-resend"
+              onClick={resend}
+              disabled={cooldown > 0}
+            >
+              <ArrowClockwise size={14} />
+              {cooldown > 0
+                ? t(`إعادة الإرسال (${cooldown}ث)`, `Resend (${cooldown}s)`)
+                : t('إعادة الإرسال', 'Resend code')}
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </main>
   )
 }

@@ -619,3 +619,169 @@
     transform: none;
   }
 }
+
+/* ── زر تعديل الإجابات ── */
+.quiz-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background-color: #F3BA5A;
+  color: black;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+  margin-top: var(--space-3);
+}
+
+[data-theme='light'] .quiz-edit-btn {
+  background-color: #C47F0A;
+  color: #FFFFFF;
+  border-color: #A86A00;
+}
+.quiz-edit-btn:hover {
+  color: var(--accent-text);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+/* ── لوحة التعديل ── */
+.quiz-edit-panel {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: acp-pop var(--dur) var(--ease);
+  text-align: start;
+}
+
+.quiz-edit-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.quiz-edit-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.quiz-edit-close:hover { background: var(--surface-2); color: var(--heading); }
+
+/* ── قسم سؤال واحد ── */
+.quiz-edit-section {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+}
+.quiz-edit-section:last-child { border-bottom: 0; }
+
+.quiz-edit-section-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  color: var(--muted);
+}
+
+.quiz-edit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quiz-edit-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.quiz-edit-option:hover {
+  border-color: var(--border-strong);
+  color: var(--heading);
+  background: var(--surface-2);
+}
+.quiz-edit-option.is-selected {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.quiz-edit-option-icon {
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+}
+
+.quiz-edit-check {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* ── فوتر لوحة التعديل ── */
+.quiz-edit-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--divider);
+  background: var(--surface-sunken);
+}
+
+.quiz-edit-cancel {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.quiz-edit-cancel:hover { color: var(--heading); border-color: var(--border-strong); }
+
+.quiz-edit-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  box-shadow: var(--btn-depth);
+  transition: background-color var(--dur-fast), transform var(--dur-fast);
+}
+.quiz-edit-confirm:hover { background: var(--gold-hover); transform: translateY(-1px); }

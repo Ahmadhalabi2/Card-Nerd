@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CaretDown, Check } from '@phosphor-icons/react'
 import './CustomSelect.css'
 
@@ -67,14 +67,6 @@ export default function CustomSelect({
     return () => document.removeEventListener('mousedown', onDown)
   }, [open])
 
-  // إذا ما في مكان تحت، القائمة بتفتح لفوق
-  useLayoutEffect(() => {
-    if (!open || !rootRef.current || !menuRef.current) return
-    const r = rootRef.current.getBoundingClientRect()
-    const menuH = Math.min(menuRef.current.scrollHeight, 300) + 12
-    setDropUp(window.innerHeight - r.bottom < menuH && r.top > menuH)
-  }, [open])
-
   // الخيار النشط دايماً ظاهر بالقائمة
   useEffect(() => {
     if (!open || active < 0) return
@@ -83,6 +75,14 @@ export default function CustomSelect({
 
   const openMenu = () => {
     if (disabled) return
+    // احسب dropUp قبل الفتح بناءً على موضع الزر في الشاشة
+    if (rootRef.current) {
+      const r = rootRef.current.getBoundingClientRect()
+      const estMenuH = Math.min(options.length * 44 + 12, 300)
+      const spaceBelow = window.innerHeight - r.bottom
+      const spaceAbove = r.top
+      setDropUp(spaceBelow < estMenuH && spaceAbove > spaceBelow)
+    }
     setActive(selectedIndex >= 0 ? selectedIndex : firstEnabled(options, 0, 1))
     setOpen(true)
   }

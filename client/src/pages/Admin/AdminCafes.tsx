@@ -1,0 +1,194 @@
+import { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { Coffee, MagnifyingGlass, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
+import { TableSkeleton } from '../../components/ui/Skeleton'
+import { usePreferences } from '../../context/PreferencesContext'
+import { useAsync } from '../../lib/useAsync'
+import { usePageMeta } from '../../lib/usePageMeta'
+import { useToast } from '../../context/ToastContext'
+import { useConfirm } from '../../context/ConfirmContext'
+import { adminCafesApi } from '../../lib/endpoints'
+import { errorMessage } from '../../lib/api'
+import { normalizeArabic } from '../../lib/format'
+import type { CafeListItem } from '../../lib/types'
+import AdminNav from './AdminNav'
+import './AdminCafes.css'
+
+type StatusFilter = 'all' | 'ACTIVE' | 'INACTIVE'
+
+export default function AdminCafes() {
+  const { t } = usePreferences()
+  usePageMeta(t('إدارة المقاهي', 'Manage cafés'), undefined, { noindex: true })
+  const { notify } = useToast()
+  const confirm = useConfirm()
+
+  const { data, error, loading, reload } = useAsync((signal) => adminCafesApi.list(signal), [])
+  const [q, setQ] = useState('')
+  const [status, setStatus] = useState<StatusFilter>('all')
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  const rows = useMemo(() => {
+    const term = normalizeArabic(q)
+    return (data ?? [])
+      .filter((c) => !term || normalizeArabic(`${c.name} ${c.address}`).includes(term))
+      .filter((c) => status === 'all' || c.status === status)
+  }, [data, q, status])
+
+  const counts = useMemo(() => ({
+    all: data?.length ?? 0,
+    ACTIVE: data?.filter((c) => c.status === 'ACTIVE').length ?? 0,
+    INACTIVE: data?.filter((c) => c.status === 'INACTIVE').length ?? 0,
+  }), [data])
+
+  async function handleDelete(cafe: CafeListItem) {
+    const ok = await confirm({
+      title: t(`حذف "${cafe.name}"؟`, `Delete "${cafe.name}"?`),
+      message: t(
+        'بتنحذف كل صور المقهى وروابط الألعاب. ما في تراجع.',
+        "All café images and game links will be deleted. This can't be undone.",
+      ),
+      confirmLabel: t('احذف', 'Delete'),
+      tone: 'danger' as const,
+    })
+    if (!ok) return
+
+    setDeletingId(cafe.id)
+    try {
+      await adminCafesApi.remove(cafe.id)
+      notify(t(`تم حذف "${cafe.name}"`, `"${cafe.name}" deleted`), 'success')
+      reload()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  return (
+    <PageShell
+      eyebrow={t('الإدارة', 'Admin')}
+      title={t('إدارة المقاهي', 'Manage cafés')}
+      subtitle={t('مقاهي الشركاء: أضف مقهى جديد أو عدّل بياناته وصوره وألعابه.', 'Partner cafés: add a new café or edit its details, images and games.')}
+      actions={
+        <Link className="ui-btn" to="/admin/cafes/new">
+          <Plus size={15} aria-hidden="true" /> {t('مقهى جديد', 'New café')}
+        </Link>
+      }
+    >
+      <AdminNav />
+
+      <section className="ui-card">
+        {/* شريط الأدوات */}
+        <div className="acf-toolbar">
+          <label className="acf-search">
+            <MagnifyingGlass size={16} aria-hidden="true" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('ابحث باسم المقهى أو العنوان…', 'Search by café name or address…')}
+              aria-label={t('بحث', 'Search')}
+            />
+          </label>
+
+          <div className="acf-chips" role="group" aria-label={t('الحالة', 'Status')}>
+            {(
+              [
+                ['all',      t('الكل',      'All')],
+                ['ACTIVE',   t('فعّالة',    'Active')],
+                ['INACTIVE', t('موقوفة',    'Inactive')],
+              ] as [StatusFilter, string][]
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`acf-chip ${status === key ? 'is-active' : ''}`}
+                aria-pressed={status === key}
+                onClick={() => setStatus(key)}
+              >
+                {label} <span>{counts[key]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* المحتوى */}
+        {loading && !data ? (
+          <TableSkeleton rows={6} cols={5} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={reload} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={<Coffee size={28} />}
+            title={t('ما في مقاهي بهالفلتر', 'No cafés match this filter')}
+          />
+        ) : (
+          <div className="ui-table-wrap">
+            <table className="ui-table acf-table">
+              <thead>
+                <tr>
+                  <th>{t('المقهى', 'Café')}</th>
+                  <th>{t('العنوان', 'Address')}</th>
+                  <th>{t('الهاتف', 'Phone')}</th>
+                  <th>{t('أوقات العمل', 'Hours')}</th>
+                  <th>{t('الحالة', 'Status')}</th>
+                  <th><span className="sr-only">{t('إجراءات', 'Actions')}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((cafe) => (
+                  <tr key={cafe.id}>
+                    {/* الاسم + صورة */}
+                    <td>
+                      <span className="acf-cafe">
+                        <span className="acf-cafe-img">
+                          {cafe.primary_image_url
+                            ? <img src={cafe.primary_image_url} alt="" loading="lazy" />
+                            : <Coffee size={22} />}
+                        </span>
+                        <span>
+                          <b>{cafe.name}</b>
+                          <small>#{cafe.id}</small>
+                        </span>
+                      </span>
+                    </td>
+                    <td className="acf-address">{cafe.address}</td>
+                    <td dir="ltr" className="acf-phone">{cafe.phone}</td>
+                    <td className="acf-hours" dir="ltr">
+                      {cafe.opens_at} – {cafe.closes_at}
+                    </td>
+                    <td>
+                      {cafe.status === 'ACTIVE'
+                        ? <StatusBadge tone="success">{t('فعّال', 'Active')}</StatusBadge>
+                        : <StatusBadge tone="neutral">{t('موقوف', 'Inactive')}</StatusBadge>}
+                    </td>
+                    <td>
+                      <span className="acf-actions">
+                        <Link
+                          className="ui-btn ui-btn--ghost ui-btn--sm"
+                          to={`/admin/cafes/${cafe.id}`}
+                          aria-label={t(`تعديل ${cafe.name}`, `Edit ${cafe.name}`)}
+                        >
+                          <PencilSimple size={14} aria-hidden="true" /> {t('تعديل', 'Edit')}
+                        </Link>
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--danger ui-btn--sm"
+                          disabled={deletingId === cafe.id}
+                          aria-label={t(`حذف ${cafe.name}`, `Delete ${cafe.name}`)}
+                          onClick={() => handleDelete(cafe)}
+                        >
+                          <Trash size={14} aria-hidden="true" />
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </PageShell>
+  )
+}

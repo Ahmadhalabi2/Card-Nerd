@@ -1,11 +1,49 @@
-/* ═══════════════ المقاهي ═══════════════ */
+/* ══════════════════════════════════════════
+   صفحة المقاهي — قائمة
+══════════════════════════════════════════ */
 
-.cafe-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--space-6);
+.cafes-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-5) var(--space-16);
 }
 
+.cafes-header {
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.cafes-eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+}
+
+.cafes-title {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: var(--fw-black);
+  line-height: 1.15;
+}
+
+.cafes-subtitle {
+  margin: 0 auto;
+  max-width: 540px;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+}
+
+/* ── Grid ── */
+.cafes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+}
+
+/* ── الكارد ── */
 .cafe-card {
   display: flex;
   flex-direction: column;
@@ -26,29 +64,49 @@
   box-shadow: var(--shadow-md);
 }
 
-.cafe-card-photo,
-.cafe-gallery-main {
-  display: grid;
-  place-items: center;
+.cafe-card-img-wrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--img-bg);
-  color: var(--accent-text);
+  flex-shrink: 0;
 }
 
-.cafe-card-photo {
-  aspect-ratio: 16 / 9;
-}
-
-.cafe-card-photo img,
-.cafe-gallery-main img {
+.cafe-card-img-wrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform var(--dur-slow) var(--ease);
 }
 
-.cafe-card:hover .cafe-card-photo img {
+.cafe-card:hover .cafe-card-img-wrap img {
   transform: scale(1.04);
+}
+
+.cafe-card-img-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--accent-text);
+}
+
+.cafe-card-rating {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-start: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  pointer-events: none;
 }
 
 .cafe-card-body {
@@ -59,23 +117,21 @@
   padding: var(--space-5);
 }
 
-.cafe-card-body h2 {
+.cafe-card-name {
   margin: 0;
   font-size: var(--fs-lg);
   font-weight: var(--fw-black);
+  line-height: 1.3;
 }
 
-.cafe-card-body h2 a {
+.cafe-card-name a {
+  color: inherit;
+  text-decoration: none;
   transition: color var(--dur-fast);
 }
 
-.cafe-card-body h2 a:hover {
+.cafe-card-name a:hover {
   color: var(--accent-text);
-}
-
-.cafe-card-body .ui-btn {
-  align-self: flex-start;
-  margin-top: auto;
 }
 
 .cafe-card-desc {
@@ -89,132 +145,639 @@
   -webkit-box-orient: vertical;
 }
 
-.cafe-meta {
+.cafe-card-meta {
   display: grid;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  margin: 0;
   padding: var(--space-3) 0 0;
   border-top: 1px solid var(--divider);
   list-style: none;
   color: var(--muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 
-.cafe-meta li {
+.cafe-card-meta li {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.cafe-meta svg {
+.cafe-card-meta svg {
   flex-shrink: 0;
   color: var(--orange);
 }
 
-.cafe-meta a:hover {
-  color: var(--accent-text);
-}
-
-/* ── تفاصيل المقهى ── */
-
-.cafe-gallery-main {
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r-md);
-}
-
-.cafe-thumbs {
+.cafe-card-btn {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-3);
-  overflow-x: auto;
-}
-
-.cafe-thumbs button {
-  flex-shrink: 0;
-  width: 76px;
-  aspect-ratio: 4 / 3;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: var(--r-sm);
-  background: var(--img-bg);
-  opacity: 0.7;
-  transition: opacity var(--dur-fast), border-color var(--dur-fast);
-}
-
-.cafe-thumbs button:hover,
-.cafe-thumbs button.active {
-  opacity: 1;
-}
-
-.cafe-thumbs button.active {
-  border-color: var(--gold);
-}
-
-.cafe-thumbs img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cafe-games {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-3);
-}
-
-.cafe-game {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--border);
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--r-md);
-  background: var(--surface-sunken);
+  background: var(--gold);
+  color: #000;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background var(--dur-fast),
+    transform var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.cafe-card-btn:hover {
+  background: var(--gold-hover, #e6b800);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgb(var(--gold-rgb) / 0.35);
+}
+
+/* ── Pagination ── */
+.cafes-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.cafes-pag-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
   transition:
     border-color var(--dur-fast),
-    transform var(--dur) var(--ease),
-    box-shadow var(--dur);
+    color var(--dur-fast);
 }
 
-.cafe-game:hover {
-  transform: translateY(-2px);
-  border-color: rgb(var(--gold-rgb) / 0.5);
-  box-shadow: var(--shadow-sm);
+.cafes-pag-arrow:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
-.cafe-game img {
-  flex-shrink: 0;
-  width: 84px;
-  height: 84px;
-  border-radius: var(--r-sm);
-  background: var(--img-bg);
-  object-fit: cover;
+.cafes-pag-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
-.cafe-game div {
+.cafes-pag-dots {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.cafes-pag-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+
+.cafes-pag-dot.active {
+  background: var(--gold);
+  transform: scale(1.25);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .cafes-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .cafes-grid { grid-template-columns: 1fr; gap: var(--space-4); }
+}
+
+/* ══════════════════════════════════════════
+   تفاصيل المقهى (CafeDetails)
+══════════════════════════════════════════ */
+
+.cd-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5) var(--space-16);
+}
+
+.cd-back-row {
+  margin-bottom: var(--space-5);
+}
+
+.cd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+
+.cd-back-link:hover { color: var(--gold); }
+
+/* ── Layout ── */
+.cd-layout {
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 3px;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* ══════════════════════════════════════════
+   القسم الأيمن — معلومات المقهى
+══════════════════════════════════════════ */
+.cd-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.cd-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+
+.cd-location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  padding: 3px var(--space-3);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.cd-location-badge svg { color: #ef4444; flex-shrink: 0; }
+
+.cd-cafe-name {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: var(--fw-black);
+  line-height: 1.2;
+}
+
+.cd-cafe-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.cd-tables-sep { opacity: 0.5; }
+.cd-tables-badge { color: var(--muted); }
+
+.cd-cafe-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+/* مكتبة الألعاب */
+.cd-games-section { }
+
+.cd-games-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-black);
+  color: var(--text);
+}
+
+.cd-games-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.cd-game-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur-fast), transform var(--dur) var(--ease);
+}
+
+.cd-game-item:hover {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  transform: translateY(-2px);
+}
+
+.cd-game-item img {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs);
+  object-fit: cover;
+  background: var(--img-bg);
+}
+
+.cd-game-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.cafe-game b {
-  font-size: var(--fs-base);
+.cd-game-name {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-black);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.cafe-game small {
+.cd-game-players {
   color: var(--muted);
   font-size: var(--fs-xs);
 }
 
-.ui-grid-2 + .ui-card {
-  margin-top: var(--space-5);
+/* ══════════════════════════════════════════
+   القسم الأيسر — نموذج الحجز
+══════════════════════════════════════════ */
+.cd-booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+.cd-booking-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
 }
 
-@media (max-width: 560px) {
-  .cafe-grid {
+.cd-booking-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+}
+
+.cd-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cd-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.cd-label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+/* inputs */
+.cd-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  box-sizing: border-box;
+}
+
+.cd-input::placeholder { color: var(--muted); }
+
+.cd-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.15);
+}
+
+/* custom dropdown */
+.cd-dropdown { position: relative; width: 100%; }
+
+.cd-dropdown-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  box-sizing: border-box;
+}
+
+.cd-dropdown-btn.open,
+.cd-dropdown-btn:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.15);
+}
+
+.cd-dropdown-placeholder { color: var(--muted); }
+
+.cd-dropdown-caret {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--dur-fast);
+}
+
+.cd-dropdown-caret.flipped { transform: rotate(180deg); }
+
+.cd-dropdown-list {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  z-index: 50;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  overflow-y: auto;
+  max-height: 220px;
+}
+.cd-dropdown-item {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.cd-dropdown-item:hover {
+  background: var(--surface-sunken);
+  color: var(--gold);
+}
+
+.cd-dropdown-item.active {
+  background: rgb(var(--gold-rgb) / 0.1);
+  color: var(--gold);
+  font-weight: var(--fw-bold);
+}
+
+/* أوقات الحجز */
+.cd-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.cd-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.cd-slot:hover { border-color: rgb(var(--gold-rgb) / 0.5); }
+
+.cd-slot.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.cd-slot-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+  transition: background var(--dur-fast);
+}
+
+.cd-slot-dot.on { background: var(--gold); }
+
+/* زر التأكيد */
+.cd-submit-btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--gold);
+  color: #000;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-black);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform var(--dur-fast), opacity var(--dur-fast);
+}
+
+.cd-submit-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.cd-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.cd-booking-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+  text-align: center;
+}
+
+.cd-success-icon { font-size: 2.5rem; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .cd-layout {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
+  .cd-info { order: -1; }
+}
+
+@media (max-width: 480px) {
+  .cd-field-row,
+  .cd-slots,
+  .cd-games-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══════════════════════════════════════════
+   صفحة تأكيد الحجز بالمقهى
+══════════════════════════════════════════ */
+
+.cd-confirm {
+  gap: var(--space-5);
+}
+
+/* أيقونة + عنوان */
+.cd-confirm-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.cd-confirm-check {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.cd-confirm-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+}
+
+.cd-confirm-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  max-width: 320px;
+}
+
+/* بطاقة التفاصيل */
+.cd-confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.cd-confirm-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cd-confirm-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  flex-shrink: 0;
+}
+
+.cd-confirm-val {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  text-align: start;
+}
+
+.cd-confirm-id {
+  color: var(--gold);
+  font-weight: var(--fw-black);
+  font-size: var(--fs-base);
+  letter-spacing: 0.03em;
+}
+
+/* الأزرار */
+.cd-confirm-actions {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.cd-confirm-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 48px;
+  border-radius: var(--r-sm);
+  background: var(--gold);
+  color: #000;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-black);
+  font-family: inherit;
+  text-decoration: none;
+  transition: transform var(--dur-fast), opacity var(--dur-fast);
+}
+
+.cd-confirm-btn-primary:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.cd-confirm-btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 var(--space-5);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.cd-confirm-btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
 }

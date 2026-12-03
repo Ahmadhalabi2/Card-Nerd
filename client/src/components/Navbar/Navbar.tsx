@@ -1,10 +1,9 @@
 import { Link, NavLink } from 'react-router-dom'
-import { List, Moon, SignIn, Sun, Tote, Translate, UserPlus, X } from '@phosphor-icons/react'
+import { DiceFive, List, Moon, SignIn, Sun, Tote, Translate, User, UserPlus, X } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
 
 import logoImg from '../../assets/images/logo.svg'
-// نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
-import logoLightImg from '../../assets/images/كرت ونرد.svg'
+import logoLightImg from '../../assets/images/كرت ونرد معدلcopy.svg'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -28,9 +27,10 @@ export default function Navbar() {
     : [
         { to: '/', label: t('الرئيسية', 'Home') },
         { to: '/games', label: t('الألعاب', 'Games') },
+        { to: '/quiz', label: t('محتار؟', 'Not sure?') },
         { to: '/cafes', label: t('المقاهي', 'Cafés') },
+        { to: '/subscriptions', label: t('اشتراكاتنا', 'Subscriptions') },
         { to: '/about', label: t('كيف تشتغل؟', 'How it works') },
-        ...(user ? [{ to: '/orders', label: t('طلباتي', 'My orders') }] : []),
       ]
 
   return (
@@ -54,11 +54,11 @@ export default function Navbar() {
 
           {!user && (
             <div className="nav-auth-mobile">
-              <Link className="nav-auth-btn nav-auth-btn--ghost" to="/login" onClick={closeMenu}>
+              <Link className="nav-auth-btn nav-auth-btn--ghost" to="/auth?tab=login" onClick={closeMenu}>
                 <SignIn size={18} aria-hidden="true" />
                 {t('تسجيل الدخول', 'Log in')}
               </Link>
-              <Link className="nav-auth-btn nav-auth-btn--primary" to="/register" onClick={closeMenu}>
+              <Link className="nav-auth-btn nav-auth-btn--primary" to="/auth" onClick={closeMenu}>
                 <UserPlus size={18} aria-hidden="true" />
                 {t('إنشاء حساب', 'Sign up')}
               </Link>
@@ -67,6 +67,12 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          {!isAdmin && (
+            <Link to="/games" className="nav-play-btn" aria-label={t('تصفّح الألعاب', 'Browse games')}>
+              <DiceFive size={15} weight="fill" aria-hidden="true" />
+              {t('العب هلأ', 'Play Now')}
+            </Link>
+          )}
           <button
             className="icon-btn"
             aria-label={language === 'ar' ? 'Switch to English' : 'التبديل للعربية'}
@@ -82,10 +88,12 @@ export default function Navbar() {
           </button>
 
           {!isAdmin && (
-            <Link className="icon-btn" to="/cart" aria-label={t(`السلة، ${count} عناصر`, `Cart, ${count} ${count === 1 ? 'item' : 'items'}`)}>
-              <Tote size={20} />
-              {count > 0 && <span className="nav-badge">{count > 99 ? '99+' : count}</span>}
-            </Link>
+            <>
+              <Link className="icon-btn" to="/cart" aria-label={t(`السلة، ${count} عناصر`, `Cart, ${count} ${count === 1 ? 'item' : 'items'}`)}>
+                <Tote size={20} />
+                {count > 0 && <span className="nav-badge">{count > 99 ? '99+' : count}</span>}
+              </Link>
+            </>
           )}
 
           {user ? (
@@ -93,14 +101,13 @@ export default function Navbar() {
               <span aria-hidden="true">{user.name.trim().charAt(0)}</span>
             </Link>
           ) : (
-            <div className="nav-auth">
-              <NavLink className="nav-auth-btn nav-auth-btn--ghost" to="/login">
-                {t('تسجيل الدخول', 'Log in')}
-              </NavLink>
-              <NavLink className="nav-auth-btn nav-auth-btn--primary" to="/register">
-                {t('إنشاء حساب', 'Sign up')}
-              </NavLink>
-            </div>
+            <Link
+              className="icon-btn"
+              to="/auth"
+              aria-label={t('تسجيل الدخول / إنشاء حساب', 'Sign in / Sign up')}
+            >
+              <User size={20} weight="bold" />
+            </Link>
           )}
         </div>
 
