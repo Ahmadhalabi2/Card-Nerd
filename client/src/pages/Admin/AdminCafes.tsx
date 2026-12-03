@@ -31,14 +31,14 @@ export default function AdminCafes() {
   const rows = useMemo(() => {
     const term = normalizeArabic(q)
     return (data ?? [])
-      .filter((c) => !term || normalizeArabic(`${c.name} ${c.address}`).includes(term))
-      .filter((c) => status === 'all' || c.status === status)
+      .filter((c: CafeListItem) => !term || normalizeArabic(`${c.name} ${c.address}`).includes(term))
+      .filter((c: CafeListItem) => status === 'all' || c.status === status)
   }, [data, q, status])
 
   const counts = useMemo(() => ({
     all: data?.length ?? 0,
-    ACTIVE: data?.filter((c) => c.status === 'ACTIVE').length ?? 0,
-    INACTIVE: data?.filter((c) => c.status === 'INACTIVE').length ?? 0,
+    ACTIVE: data?.filter((c: CafeListItem) => c.status === 'ACTIVE').length ?? 0,
+    INACTIVE: data?.filter((c: CafeListItem) => c.status === 'INACTIVE').length ?? 0,
   }), [data])
 
   async function handleDelete(cafe: CafeListItem) {
@@ -136,7 +136,7 @@ export default function AdminCafes() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((cafe) => (
+                {rows.map((cafe: CafeListItem) => (
                   <tr key={cafe.id}>
                     {/* الاسم + صورة */}
                     <td>

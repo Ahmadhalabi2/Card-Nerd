@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, CalendarCheck, CheckCircle, Clock,
   Heart, Sparkle, Star, UsersThree,
@@ -252,7 +252,7 @@ export default function Subscriptions() {
         </div>
       ) : (
         <div className="subs-plans">
-          {plans.map((plan) => (
+          {plans.map((plan: any) => (
             <PlanCard key={plan.id} plan={plan} onSelect={() => setSelectedPlan(plan)} />
           ))}
         </div>
@@ -679,17 +679,16 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
         </div>
         <div className="subs-wizard-steps">
           {stepLabels.map((label, i) => (
-            <>
-              {i > 0 && <span key={`sep-${i}`} className="subs-wizard-step-sep">←</span>}
+            <React.Fragment key={i}>
+              {i > 0 && <span className="subs-wizard-step-sep">←</span>}
               <span
-                key={i}
                 className={`subs-wizard-step${step === i + 1 ? ' active' : step > i + 1 ? ' done' : ''}${i === 0 ? ' plan-step' : ''}`}
                 onClick={() => i === 0 && onBack()}
                 style={i === 0 ? { cursor: 'pointer' } : {}}
               >
                 {label}
               </span>
-            </>
+            </React.Fragment>
           ))}
         </div>
       </div>
@@ -969,9 +968,9 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
       const weeklyCount = plan.tiers.reduce((s, x) => s + x.count, 0)
       /* نحاول المطابقة بالاسم أولاً (لو الباقة جاية من السيرفر)، ثم بعدد الألعاب */
       const match =
-        serverPackages.find((p) => p.name === plan.id) ??
-        serverPackages.find((p) => p.games_per_week === weeklyCount && p.max_c_games === (plan.tiers.find((x) => x.tier === 'C')?.count ?? 0)) ??
-        serverPackages.find((p) => p.games_per_week === weeklyCount)
+        serverPackages.find((p: any) => p.name === plan.id) ??
+        serverPackages.find((p: any) => p.games_per_week === weeklyCount && p.max_c_games === (plan.tiers.find((x) => x.tier === 'C')?.count ?? 0)) ??
+        serverPackages.find((p: any) => p.games_per_week === weeklyCount)
 
       if (!match) {
         notify(t('ما لقينا باقة مطابقة على السيرفر، تواصل مع الإدارة.', 'No matching plan found on the server — contact the admin.'), 'error')

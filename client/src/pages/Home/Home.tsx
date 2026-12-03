@@ -319,7 +319,7 @@ export default function Home() {
     })
   }, [catalog.data, t])
 
-  const partnerCafes = (cafes.data ?? []).filter((c) => c.status === 'ACTIVE').slice(0, 2)
+  const partnerCafes = (cafes.data ?? []).filter((c: any) => c.status === 'ACTIVE').slice(0, 2)
 
   return (
     <main>
@@ -500,7 +500,7 @@ export default function Home() {
             )
           ) : (
           <div className="place-grid">
-            {partnerCafes.map((cafe, i) => (
+            {partnerCafes.map((cafe: any, i: number) => (
               <article className="place-card" key={cafe.id}>
                 <div className={`place-photo cafe-${(i % 2) + 1}`}>
                   {cafe.primary_image_url ? (

@@ -98,7 +98,7 @@ export default function Navbar() {
 
           {user ? (
             <Link className="icon-btn nav-user" to="/account" aria-label={t(`حسابي: ${user.name}`, `My account: ${user.name}`)} title={user.name}>
-              <span aria-hidden="true">{user.name.trim().charAt(0)}</span>
+              <span aria-hidden="true">{user.name?.trim().charAt(0) || '?'}</span>
             </Link>
           ) : (
             <Link

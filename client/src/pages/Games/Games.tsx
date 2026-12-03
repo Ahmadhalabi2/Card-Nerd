@@ -8,6 +8,7 @@ import GamesPager from './GamesPager'
 import { ErrorState } from '../../components/ui/ui'
 import { GameGridSkeleton } from '../../components/ui/Skeleton'
 import { categoriesApi, gamesApi } from '../../lib/endpoints'
+import { api } from '../../lib/api'
 import { LEVEL_LABEL, normalizeArabic } from '../../lib/format'
 import type { Category, GameListItem, TopRatedGame } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
@@ -77,12 +78,53 @@ interface CatalogData {
 }
 
 export async function loadCatalog(): Promise<CatalogData> {
-  const [games, categories, top] = await Promise.all([
-    gamesApi.list(),
+  // جلب كل الألعاب (pagination loop)
+  const allGames: any[] = []
+  let cursor: string | null | undefined = undefined
+  
+  // Loop through all pages
+  while (true) {
+    const url = cursor 
+      ? `/api/v1/games?cursor=${encodeURIComponent(cursor)}` 
+      : '/api/v1/games'
+    
+    // Use raw fetch to get full response structure
+    const response = await fetch(url, { 
+      credentials: 'include',
+      headers: {
+        'X-CSRF-Protection': '1'
+      }
+    })
+    const json = await response.json()
+    
+    // Extract data from backend wrapper {success, statusCode, message, data}
+    const page = json.data || json
+    
+    // Backend returns {items: [...], next_cursor: "...", has_more: true}
+    if (page && typeof page === 'object' && 'items' in page && Array.isArray(page.items)) {
+      allGames.push(...page.items)
+      
+      // Check if there are more pages
+      if (!page.has_more || !page.next_cursor) {
+        break
+      }
+      cursor = page.next_cursor
+    } else if (Array.isArray(page)) {
+      // Fallback if backend returns array directly
+      allGames.push(...page)
+      break
+    } else {
+      console.error('Unexpected games API response format:', page)
+      break
+    }
+  }
+
+  const [categories, top] = await Promise.all([
     categoriesApi.list(),
-    gamesApi.topRated().catch(() => [] as TopRatedGame[]), // التقييمات إضافية، ما بتوقف الصفحة
+    gamesApi.topRated().catch(() => [] as TopRatedGame[]),
   ])
-  return { games, categories, ratings: new Map(top.map((t) => [t.id, t])) }
+  
+  return { games: allGames, categories, ratings: new Map(top.map((t: any) => [t.id, t])) }
 }
 
 export default function Games() {

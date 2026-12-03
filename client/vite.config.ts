@@ -4,10 +4,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { seoFiles } from './seo.plugin'
 
 // ══════════════════════════════════════════════════════════════════════
-// Mock Mode - Frontend يشتغل standalone بدون backend
-// الـ proxy معطل، كل البيانات من mock data
+// Backend Proxy - Frontend متصل بالـ Backend
 // ══════════════════════════════════════════════════════════════════════
-const proxy = {} // No backend proxy needed
+const proxy = {
+  '/api': {
+    target: 'http://localhost:3000',
+    changeOrigin: true,
+  },
+  '/uploads': {
+    target: 'http://localhost:3000',
+    changeOrigin: true,
+  },
+}
 
 export default defineConfig(({ mode }) => {
   // VITE_SITE_URL (مثال: https://kartwnard.sy) → sitemap.xml وروابط معاينة مطلقة

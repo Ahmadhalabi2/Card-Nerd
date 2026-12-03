@@ -94,7 +94,7 @@ export default function CafeDetails() {
                   {t('مكتبة الألعاب المتاحة بهذا المقهى:', 'Games library available at this café:')}
                 </h2>
                 <div className="cd-games-grid">
-                  {cafe.games.map((g) => (
+                  {cafe.games.map((g: any) => (
                     <Link key={g.id} to={`/games/${g.id}`} className="cd-game-item">
                       <img src={gameImage(g.primary_image_url)} alt={g.name} loading="lazy" />
                       <div className="cd-game-info">
@@ -201,10 +201,10 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
   const [phone, setPhone] = useState('')
   const [confirm, setConfirm] = useState<BookingConfirm | null>(null)
 
-  const activeGames = cafe.games.filter((g) => g.status === 'ACTIVE')
+  const activeGames = cafe.games.filter((g: any) => g.status === 'ACTIVE')
   const today = new Date().toISOString().split('T')[0]
 
-  const gameOptions: DropdownOption[] = activeGames.map((g) => ({
+  const gameOptions: DropdownOption[] = activeGames.map((g: any) => ({
     value: String(g.id),
     label: `${g.name} (${playersLabel(g.min_players, g.max_players)})`,
   }))
@@ -212,7 +212,7 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!selectedGame || !date || !slot || !name || !phone) return
-    const gameName = cafe.games.find((g) => String(g.id) === selectedGame)?.name ?? selectedGame
+    const gameName = cafe.games.find((g: any) => String(g.id) === selectedGame)?.name ?? selectedGame
 
     // انتقال لصفحة التأكيد
     // حفظ الحجز بـ localStorage

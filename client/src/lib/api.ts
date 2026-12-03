@@ -90,3 +90,149 @@ export function errorMessage(err: unknown): string {
   if (err instanceof Error && err.message) return err.message
   return tr('صار خطأ غير متوقع.', 'Something unexpected went wrong.')
 }
+
+// ══════════════════════════════════════════════════════════════════════
+// HTTP Client - للاتصال بالـ Backend
+// ══════════════════════════════════════════════════════════════════════
+
+const BASE_URL = '/api/v1'
+
+async function request(path: string, options: RequestInit = {}): Promise<any> {
+  const url = `${BASE_URL}${path}`
+  
+  const response = await fetch(url, {
+    ...options,
+    credentials: 'include', // Session cookies
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Protection': '1', // Required by backend for POST/PATCH/DELETE
+      ...options.headers,
+    },
+  })
+
+  // Handle non-JSON responses (like 204 No Content)
+  const text = await response.text()
+  const data = text ? JSON.parse(text) : null
+
+  if (!response.ok) {
+    const message = translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
+    throw new ApiError(
+      response.status,
+      message,
+      data?.code,
+      data?.details || []
+    )
+  }
+
+  // Backend wraps responses in {success, statusCode, message, data}
+  // - Arrays become {data: {items: [...]}}
+  // - Paginated lists become {data: {items: [], total: X, page: Y, limit: Z}}
+  // - Objects become {data: {...}}
+  // - null/empty becomes {data: null}
+  if (data && typeof data === 'object' && 'data' in data) {
+    const payload = data.data
+    
+    // Check if it's an array wrapper (only has items + optional pagination metadata)
+    if (payload && typeof payload === 'object' && 'items' in payload && Array.isArray(payload.items)) {
+      const keys = Object.keys(payload)
+      const isArrayWrapper = keys.length === 1 || // Only 'items'
+        keys.every(k => ['items', 'total', 'page', 'limit', 'next_cursor', 'has_more'].includes(k))
+      
+      if (isArrayWrapper) {
+        // If it has pagination metadata, keep the whole object
+        if ('total' in payload || 'page' in payload || 'has_more' in payload) {
+          return payload
+        }
+        // Otherwise just return the items array
+        return payload.items
+      }
+    }
+    
+    // If data is null, return null
+    if (payload === null) {
+      return null
+    }
+    
+    // Otherwise return the data object as-is (e.g., Order with items property)
+    return payload
+  }
+
+  return data
+}
+
+export const api = {
+  async get(path: string, options?: RequestInit) {
+    return request(path, { ...options, method: 'GET' })
+  },
+
+  async post(path: string, body?: any, options?: RequestInit) {
+    return request(path, {
+      ...options,
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  },
+
+  async patch(path: string, body?: any, options?: RequestInit) {
+    return request(path, {
+      ...options,
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  },
+
+  async del(path: string, options?: RequestInit) {
+    return request(path, { ...options, method: 'DELETE' })
+  },
+
+  // For multipart/form-data (file uploads)
+  async postForm(path: string, formData: FormData, options?: RequestInit) {
+    const url = `${BASE_URL}${path}`
+    const response = await fetch(url, {
+      ...options,
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'X-CSRF-Protection': '1', // Required by backend
+        ...options?.headers,
+      },
+      body: formData,
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : null
+
+    if (!response.ok) {
+      const message = translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
+      throw new ApiError(response.status, message, data?.code, data?.details || [])
+    }
+
+    // Unwrap backend response structure (same as request function)
+    if (data && typeof data === 'object' && 'data' in data) {
+      const payload = data.data
+      
+      // Check if it's an array wrapper (only has items + optional pagination metadata)
+      if (payload && typeof payload === 'object' && 'items' in payload && Array.isArray(payload.items)) {
+        const keys = Object.keys(payload)
+        const isArrayWrapper = keys.length === 1 || 
+          keys.every(k => ['items', 'total', 'page', 'limit', 'next_cursor', 'has_more'].includes(k))
+        
+        if (isArrayWrapper) {
+          // If it has pagination metadata, keep the whole object
+          if ('total' in payload || 'page' in payload || 'has_more' in payload) {
+            return payload
+          }
+          return payload.items
+        }
+      }
+      
+      if (payload === null) {
+        return null
+      }
+      
+      return payload
+    }
+
+    return data
+  },
+}

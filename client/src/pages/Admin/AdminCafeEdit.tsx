@@ -8,6 +8,7 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { adminCafesApi, gamesApi } from '../../lib/endpoints'
+import { loadCatalog } from '../Games/Games'
 import type { CafeAdminResponse, CafeInput, GameListItem, Media } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -90,7 +91,8 @@ export default function AdminCafeEdit() {
     (signal) => (isNew ? Promise.resolve(null) : adminCafesApi.get(id!, signal)),
     [id, isNew],
   )
-  const gamesAsync = useAsync(() => gamesApi.list(), [])
+  // Load all games (not just first 10)
+  const gamesAsync = useAsync(() => loadCatalog().then(catalog => catalog.games), [])
 
   usePageMeta(
     isNew ? t('مقهى جديد', 'New café') : t(`تعديل: ${cafeAsync.data?.name ?? ''}`, `Edit: ${cafeAsync.data?.name ?? ''}`),
@@ -167,7 +169,7 @@ export default function AdminCafeEdit() {
     setSaving(true)
     try {
       if (isNew) {
-        const created = await adminCafesApi.create(
+        const created: any = await adminCafesApi.create(
           { ...form },
           newFiles,
           newFiles.length ? primaryIndex : undefined,

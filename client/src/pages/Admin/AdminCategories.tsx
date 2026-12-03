@@ -78,7 +78,7 @@ export default function AdminCategories() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data?.map((c) =>
+                  {data?.map((c: Category) =>
                     editing === c.id ? (
                       <tr key={c.id}>
                         <td colSpan={4}>

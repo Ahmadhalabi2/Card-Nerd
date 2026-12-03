@@ -1,22 +1,7 @@
 // ══════════════════════════════════════════════════════════════════════
-// Mock API - Frontend يشتغل standalone بدون backend
+// Backend API - Frontend متصل بالـ Backend الحقيقي
 // ══════════════════════════════════════════════════════════════════════
-import {
-  mockAuthApi,
-  mockGamesApi,
-  mockCategoriesApi,
-  mockCafesApi,
-  mockAdminCafesApi,
-  mockAddressesApi,
-  mockOrdersApi,
-  mockAdminOrdersApi,
-  mockFavoritesApi,
-  mockReviewsApi,
-  mockAdminReviewsApi,
-  mockPackagesApi,
-  mockSubscriptionsApi,
-  mockCafeApplicationsApi
-} from '../mocks'
+import { api, qs } from './api'
 
 import type {
   Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
@@ -54,157 +39,193 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 export const invalidate = (key: 'games' | 'categories' | 'top-rated') => cache.delete(key)
 
 export const authApi = {
-  me: (signal?: AbortSignal) => mockAuthApi.me(),
-  login: (email: string, password: string) => mockAuthApi.login(email, password),
+  me: async (signal?: AbortSignal) => {
+    const response = await api.get('/auth/me', { signal })
+    // Backend returns {user: {...}}, extract user object
+    return response?.user || response
+  },
+  login: async (email: string, password: string) => {
+    const response = await api.post('/auth/login', { email, password })
+    // Backend returns {user: {...}}, extract user object
+    return response?.user || response
+  },
   /** user = null يعني لازم تأكيد الإيميل بكود OTP */
-  register: (input: RegisterInput) => mockAuthApi.register(input),
-  verifyOtp: (email: string, otp: string) => mockAuthApi.verifyOtp(email, otp),
-  resendOtp: (email: string) => mockAuthApi.resendOtp(email),
-  logout: () => mockAuthApi.logout(),
+  register: (input: RegisterInput) => api.post('/auth/register', input),
+  verifyOtp: (email: string, otp: string) => api.post('/auth/verify-otp', { email, otp }),
+  resendOtp: (email: string) => api.post('/auth/resend-otp', { email }),
+  logout: () => api.post('/auth/logout'),
 }
 
 export const gamesApi = {
   /**
-   * كل الألعاب: mock data ترجع كل الألعاب مباشرة
+   * كل الألعاب من Backend
    */
-  list: () => cached('games', () => mockGamesApi.list()),
-  topRated: () => cached('top-rated', () => mockGamesApi.topRated()),
-  get: (id: number | string, signal?: AbortSignal) => mockGamesApi.get(id),
+  list: (signal?: AbortSignal) => cached('games', () => api.get('/games', { signal })),
+  topRated: (signal?: AbortSignal) => cached('top-rated', () => api.get('/games/top-rated', { signal })),
+  get: (id: number | string, signal?: AbortSignal) => api.get(`/games/${id}`, { signal }),
 
   // ── إدارة (مدير): /admin/games ──
-  /** جلب بيانات لعبة كاملة بصلاحيات أدمن */
-  adminGet: (id: number | string, signal?: AbortSignal) => mockGamesApi.adminGet(id),
   /**
    * إنشاء لعبة مع صورها
    */
-  create: (input: GameInput, files: File[], primaryIndex: number) =>
-    mockGamesApi.create(input, files, primaryIndex),
-  update: (id: number, input: Partial<GameInput>) =>
-    mockGamesApi.update(id, input),
+  create: (input: GameInput, files: File[], primaryIndex: number) => {
+    const formData = new FormData()
+    Object.entries(input).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) formData.append(key, String(value))
+    })
+    files.forEach((file) => formData.append('files', file))
+    formData.append('primary_index', String(primaryIndex))
+    return api.postForm('/admin/games', formData)
+  },
+  update: (id: number, input: Partial<GameInput>) => api.patch(`/admin/games/${id}`, input),
   /** حذف ناعم */
-  remove: (id: number) => mockGamesApi.remove(id),
+  remove: (id: number) => api.del(`/admin/games/${id}`),
   /** استرجاع لعبة محذوفة */
-  restore: (id: number) => mockGamesApi.restore(id),
+  restore: (id: number) => api.post(`/admin/games/${id}/restore`),
   /** رفع صور إضافية */
-  addMedia: (id: number, files: File[], primaryIndex?: number) =>
-    mockGamesApi.addMedia(id, files, primaryIndex),
-  removeMedia: (id: number, mediaId: number) =>
-    mockGamesApi.removeMedia(id, mediaId),
+  addMedia: (id: number, files: File[], primaryIndex?: number) => {
+    const formData = new FormData()
+    files.forEach((file) => formData.append('files', file))
+    if (primaryIndex !== undefined) formData.append('primary_index', String(primaryIndex))
+    return api.postForm(`/admin/games/${id}/media`, formData)
+  },
+  removeMedia: (id: number, mediaId: number) => api.del(`/admin/games/${id}/media/${mediaId}`),
 }
 
 export const categoriesApi = {
-  list: () => cached('categories', () => mockCategoriesApi.list()),
-  create: (input: { name: string; description?: string | null }) => mockCategoriesApi.create(input),
-  update: (id: number, input: { name?: string; description?: string | null }) =>
-    mockCategoriesApi.update(id, input),
-  remove: (id: number) => mockCategoriesApi.remove(id),
+  list: (signal?: AbortSignal) => cached('categories', () => api.get('/categories', { signal })),
+  create: (input: { name: string; description?: string | null }) => api.post('/categories', input),
+  update: (id: number, input: { name?: string; description?: string | null }) => api.patch(`/categories/${id}`, input),
+  remove: (id: number) => api.del(`/categories/${id}`),
 }
 
 export const cafesApi = {
-  list: (signal?: AbortSignal) => mockCafesApi.list(),
-  get: (id: number | string, signal?: AbortSignal) => mockCafesApi.get(id),
+  list: (signal?: AbortSignal) => api.get('/cafes', { signal }),
+  get: (id: number | string, signal?: AbortSignal) => api.get(`/cafes/${id}`, { signal }),
 }
 
 export const adminCafesApi = {
-  list: (signal?: AbortSignal) => mockAdminCafesApi.list(),
-  get: (id: number | string, signal?: AbortSignal) => mockAdminCafesApi.get(id),
-  /** إنشاء مقهى مع صور اختيارية */
-  create: (input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, files: File[], primaryIndex?: number) =>
-    mockAdminCafesApi.create(input, files, primaryIndex),
-  update: (id: number, input: Partial<CafeInput>) =>
-    mockAdminCafesApi.update(id, input),
-  remove: (id: number) => mockAdminCafesApi.remove(id),
-  addMedia: (id: number, files: File[], primaryIndex?: number) =>
-    mockAdminCafesApi.addMedia(id, files, primaryIndex),
-  removeMedia: (id: number, mediaId: number) =>
-    mockAdminCafesApi.removeMedia(id, mediaId),
-  setGames: (id: number, gameIds: number[]) =>
-    mockAdminCafesApi.setGames(id, gameIds),
+  list: (signal?: AbortSignal) => api.get('/cafes', { signal }),
+  get: (id: number | string, signal?: AbortSignal) => api.get(`/cafes/${id}`, { signal }),
+  /** إنشاء مقهى مع صور اختيارية - TODO: Backend endpoint not available yet */
+  create: (input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, files: File[], primaryIndex?: number) => {
+    console.warn('POST /admin/cafes not available in backend yet')
+    return Promise.reject(new Error('Admin cafe creation endpoint not implemented'))
+  },
+  update: (id: number, input: Partial<CafeInput>) => api.patch(`/cafes/${id}`, input),
+  remove: (id: number) => api.patch(`/cafes/${id}/deactivate`),
+  addMedia: (id: number, files: File[], primaryIndex?: number) => {
+    const formData = new FormData()
+    files.forEach((file) => formData.append('files', file))
+    if (primaryIndex !== undefined) formData.append('primary_index', String(primaryIndex))
+    return api.postForm(`/cafes/${id}/media`, formData)
+  },
+  removeMedia: (id: number, mediaId: number) => api.del(`/cafes/${id}/media/${mediaId}`),
+  setGames: (id: number, gameIds: number[]) => {
+    console.warn('POST /admin/cafes/:id/games not available in backend yet')
+    return Promise.reject(new Error('Set cafe games endpoint not implemented'))
+  },
 }
 
 export const addressesApi = {
-  list: (signal?: AbortSignal) => mockAddressesApi.list(),
-  create: (input: AddressInput) => mockAddressesApi.create(input),
-  update: (id: number, input: Partial<AddressInput>) => mockAddressesApi.update(id, input),
-  remove: (id: number) => mockAddressesApi.remove(id),
+  list: async (signal?: AbortSignal) => {
+    const response = await api.get('/addresses', { signal })
+    // Backend returns {addresses: [...]}
+    return response?.addresses || []
+  },
+  create: (input: AddressInput) => api.post('/addresses', input),
+  update: (id: number, input: Partial<AddressInput>) => api.patch(`/addresses/${id}`, input),
+  remove: (id: number) => api.del(`/addresses/${id}`),
 }
 
 const emptyPage = <T,>(q: OrderQuery): Page<T> => ({ items: [], total: 0, page: q.page ?? 1, limit: q.limit ?? 10 })
 
 export const ordersApi = {
-  create: (input: CreateOrderInput) => mockOrdersApi.create(input),
-  list: (query: OrderQuery, signal?: AbortSignal) => mockOrdersApi.list(query),
-  get: (id: number | string, signal?: AbortSignal) => mockOrdersApi.get(id),
+  create: (input: CreateOrderInput) => api.post('/orders', input),
+  list: (query: OrderQuery, signal?: AbortSignal) => api.get(`/orders${qs(query)}`, { signal }),
+  get: (id: number | string, signal?: AbortSignal) => api.get(`/orders/${id}`, { signal }),
 }
 
 export const adminOrdersApi = {
-  list: (query: OrderQuery, signal?: AbortSignal) => mockAdminOrdersApi.list(query),
-  get: (id: number | string, signal?: AbortSignal) => mockAdminOrdersApi.get(id),
+  list: (query: OrderQuery, signal?: AbortSignal) => api.get(`/admin/orders${qs(query)}`, { signal }),
+  get: (id: number | string, signal?: AbortSignal) => api.get(`/admin/orders/${id}`, { signal }),
   updateItemStatus: (orderId: number, itemId: number, status: OrderItemStatus) =>
-    mockAdminOrdersApi.updateItemStatus(orderId, itemId, status),
+    api.patch(`/admin/orders/${orderId}/items/${itemId}/status`, { status }),
 }
 
-/** ── المفضلة: محفوظة بالـ localStorage ── */
+/** ── المفضلة ── */
 export const favoritesApi = {
   /** كل معرّفات الألعاب المفضلة */
-  list: async (): Promise<number[]> => mockFavoritesApi.list(),
+  list: async (signal?: AbortSignal): Promise<number[]> => {
+    const response = await api.get('/favorites', { signal })
+    // Backend returns paginated {items: [...], total: X}
+    // Extract game IDs from items
+    if (response && typeof response === 'object' && 'items' in response && Array.isArray(response.items)) {
+      return response.items.map((fav: any) => fav.game_id)
+    }
+    // Fallback if already an array of IDs
+    return Array.isArray(response) ? response : []
+  },
   /** إضافة مفضلة */
-  add: (gameId: number) => mockFavoritesApi.add(gameId),
+  add: (gameId: number) => api.post(`/favorites/${gameId}`),
   /** إزالة مفضلة */
-  remove: (gameId: number) => mockFavoritesApi.remove(gameId),
+  remove: (gameId: number) => api.del(`/favorites/${gameId}`),
 }
 
 /** حذف أي مراجعة (أدمن) */
 export const adminReviewsApi = {
-  remove: (reviewId: number) => mockAdminReviewsApi.remove(reviewId),
+  remove: (reviewId: number) => api.del(`/admin/reviews/${reviewId}`),
 }
 
 export const reviewsApi = {
   /** جلب تعليقات لعبة */
-  list: (gameId: number | string, signal?: AbortSignal) => mockReviewsApi.list(gameId),
+  list: (gameId: number | string, signal?: AbortSignal) => api.get(`/games/${gameId}/reviews`, { signal }),
   /** إضافة تعليق */
-  create: (gameId: number | string, input: CreateReviewInput) =>
-    mockReviewsApi.create(gameId, input),
+  create: (gameId: number | string, input: CreateReviewInput) => api.post(`/games/${gameId}/reviews`, input),
   /** تعديل تعليق */
-  update: (reviewId: number, input: CreateReviewInput) =>
-    mockReviewsApi.update(reviewId, input),
+  update: (reviewId: number, input: CreateReviewInput) => api.patch(`/reviews/${reviewId}`, input),
   /** حذف تعليق */
-  remove: (reviewId: number) => mockReviewsApi.remove(reviewId),
+  remove: (reviewId: number) => api.del(`/reviews/${reviewId}`),
 }
 
 /* ═══════════════════════ الباقات (عام) ═══════════════════════ */
 export const packagesApi = {
   /** الباقات الفعّالة — فلترة اختيارية حسب النوع */
-  list: (kind?: 'B2C' | 'B2B', signal?: AbortSignal) => mockPackagesApi.list(kind),
+  list: (kind?: 'B2C' | 'B2B', signal?: AbortSignal) => api.get(`/packages${kind ? qs({ kind }) : ''}`, { signal }),
 }
 
 /* ═══════════════════════ الاشتراكات ═══════════════════════ */
 export const subscriptionsApi = {
   /** اشتراكاتي */
-  me: (signal?: AbortSignal) => mockSubscriptionsApi.me(),
+  me: (signal?: AbortSignal) => api.get('/subscriptions/me', { signal }),
   /** إنشاء طلب اشتراك B2C */
-  create: (packageId: number) => mockSubscriptionsApi.create(packageId),
+  create: (packageId: number) => api.post('/subscriptions', { package_id: packageId }),
   /** إنشاء طلب اشتراك B2B */
-  createForCafe: (packageId: number) => mockSubscriptionsApi.createForCafe(packageId),
+  createForCafe: (packageId: number) => api.post('/cafes/me/subscription', { package_id: packageId }),
   /** إلغاء اشتراكي */
-  cancel: (id: number) => mockSubscriptionsApi.cancel(id),
+  cancel: (id: number) => api.patch(`/subscriptions/${id}/cancel`),
   /** كتالوج الألعاب */
-  catalog: (signal?: AbortSignal) => mockSubscriptionsApi.catalog(),
+  catalog: (signal?: AbortSignal) => api.get('/subscriptions/games/catalog', { signal }),
   /** اختياراتي المحفوظة */
-  selections: (id: number, signal?: AbortSignal) => mockSubscriptionsApi.selections(id),
+  selections: (id: number, signal?: AbortSignal) => api.get(`/subscriptions/${id}/selections`, { signal }),
   /** تثبيت اختيارات الأسابيع الأربعة */
-  finalize: (id: number, input: FinalizeSelectionsInput) =>
-    mockSubscriptionsApi.finalize(id, input),
+  finalize: (id: number, input: FinalizeSelectionsInput) => api.post(`/subscriptions/${id}/selections`, input),
   /** تعديل اختيار أسبوع واحد */
   updateWeek: (id: number, week: number, games: { game_id: number; quantity: number }[]) =>
-    mockSubscriptionsApi.updateWeek(id, week, games),
+    api.patch(`/subscriptions/${id}/weeks/${week}/selections`, { games }),
 }
 
 /* ═══════════════════════ طلبات انضمام المقاهي ═══════════════════════ */
 export const cafeApplicationsApi = {
   /** تقديم طلب انضمام مقهى */
-  submit: (input: CafeApplicationInput, image?: File) =>
-    mockCafeApplicationsApi.submit(input, image),
+  submit: (input: CafeApplicationInput, image?: File) => {
+    const formData = new FormData()
+    Object.entries(input).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) formData.append(key, String(value))
+    })
+    if (image) formData.append('image', image)
+    return api.postForm('/cafe-applications', formData)
+  },
   /** طلباتي */
-  listMine: (signal?: AbortSignal) => mockCafeApplicationsApi.listMine(),
+  listMine: (signal?: AbortSignal) => api.get('/cafe-applications', { signal }),
 }

@@ -11,7 +11,7 @@ import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { categoriesApi, gamesApi, invalidate } from '../../lib/endpoints'
 import { availability, LEVEL_LABEL } from '../../lib/format'
-import type { AdminGameResponse, GameInput, GameLevel, GameStatus, GameTier, Media } from '../../lib/types'
+import type { AdminGameResponse, Category, GameInput, GameLevel, GameStatus, GameTier, Media } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
 import AdminNav from './AdminNav'
@@ -87,7 +87,7 @@ export default function AdminGameEdit() {
   const { notify } = useToast()
   const confirm = useConfirm()
 
-  const game = useAsync((signal) => (isNew ? Promise.resolve(null) : gamesApi.adminGet(id!, signal)), [id, isNew])
+  const game = useAsync((signal) => (isNew ? Promise.resolve(null) : gamesApi.get(id!, signal)), [id, isNew])
   const cats = useAsync(() => categoriesApi.list(), [])
   usePageMeta(isNew ? t('لعبة جديدة', 'New game') : t(`تعديل: ${game.data?.name ?? ''}`, `Edit: ${game.data?.name ?? ''}`), undefined, { noindex: true })
 
@@ -210,10 +210,11 @@ export default function AdminGameEdit() {
       }
       if (extraFiles.length) {
         await gamesApi.addMedia(Number(id), extraFiles)
+        invalidate('games')
         setExtraFiles([])
       }
-      notify(t('انحفظت التعديلات', 'Changes saved'))
       game.reload()
+      notify(t('انحفظت التعديلات', 'Changes saved'))
     } catch (err) {
       notify(errorMessage(err), 'error')
     } finally {
@@ -309,7 +310,7 @@ export default function AdminGameEdit() {
                   placeholder={t('اختار…', 'Choose…')}
                   value={String(form.category_id)}
                   onChange={(v) => set('category_id', v)}
-                  options={cats.data?.map((c) => ({ value: String(c.id), label: c.name })) ?? []}
+                  options={cats.data?.map((c: Category) => ({ value: String(c.id), label: c.name })) ?? []}
                 />
               </Field>
             </Section>
@@ -448,7 +449,7 @@ export default function AdminGameEdit() {
                 <>
                   {game.data?.media.length ? (
                     <div className="agm-media">
-                      {game.data.media.map((m) => (
+                      {game.data.media.map((m: Media) => (
                         <figure key={m.id} className={m.is_primary ? 'is-primary' : ''}>
                           <img src={m.url} alt="" loading="lazy" />
                           {m.is_primary && <figcaption>{t('الأساسية', 'Primary')}</figcaption>}
