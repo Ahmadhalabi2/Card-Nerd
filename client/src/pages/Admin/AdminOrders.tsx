@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Package } from '@phosphor-icons/react'
+import { Receipt } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, Pagination } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { adminOrdersApi } from '../../lib/endpoints'
@@ -45,7 +45,7 @@ export default function AdminOrders() {
         ) : error ? (
           <ErrorState error={error} onRetry={reload} />
         ) : !data || data.items.length === 0 ? (
-          <EmptyState icon={<Package size={28} />} title={t('ما في طلبات', 'No orders')} />
+          <EmptyState icon={<Receipt size={28} />} title={t('ما في طلبات', 'No orders')} />
         ) : (
           <>
             <OrdersTable orders={data.items} basePath="/admin/orders" showUser />

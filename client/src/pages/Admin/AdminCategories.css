@@ -1,0 +1,64 @@
+/* ═══════════════ إدارة التصنيفات ═══════════════
+   الكلاسات القديمة (acat-card, acat-grid …) ما كانت مستعملة بالصفحة،
+   فبدلتها بتنسيق يغطّي الماركب الفعلي: جدول + نموذج جانبي.
+   كل الألوان من متغيّرات الثيم النهاري/الليلي. */
+
+.acat {
+  align-items: start;
+}
+
+.acat > .ui-card > h2,
+.acat > aside > h2 {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider, var(--border));
+  color: var(--heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+}
+
+/* النموذج الجانبي يلصق أثناء التمرير على الشاشات الواسعة */
+.acat > aside {
+  position: sticky;
+  top: calc(72px + var(--space-4));
+}
+
+.acat .ui-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.acat .ui-field {
+  display: grid;
+  gap: 6px;
+}
+
+.acat .ui-field > span {
+  color: var(--heading);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+}
+
+.acat .ui-field textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: var(--lh-normal);
+}
+
+.acat .ui-table td.ui-td-main b {
+  color: var(--heading);
+  font-size: var(--fs-sm);
+}
+
+/* صف التعديل داخل الجدول */
+.acat .ui-table td[colspan] {
+  padding: var(--space-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+
+@media (max-width: 960px) {
+  .acat > aside {
+    position: static;
+  }
+}

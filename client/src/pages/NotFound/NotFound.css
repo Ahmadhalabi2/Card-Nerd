@@ -264,8 +264,12 @@
     gap: var(--space-3);
   }
 
+  /* كان 10px بسطر واحد؛ هلق 12px وبينزل لسطرين إذا لزم (inline-flex مع nowrap كان يوسّع الصفحة) */
   .nf-hint {
-    font-size: 10px;
+    font-size: var(--fs-xs);
+    white-space: normal;
+    text-align: center;
+    border-radius: var(--r-md);
     padding-inline: var(--space-3);
   }
 

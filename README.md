@@ -6,15 +6,20 @@
 
 ---
 
-## 🚀 الوضع الحالي: Frontend Standalone
+## 🚀 الوضع الحالي: Full-Stack Application
 
-**التطبيق حالياً يعمل على Mock Data بدون الحاجة لـ Backend!**
+**التطبيق الآن مربوط مع Backend!**
 
-تم تحويل المشروع ليعمل بشكل مستقل باستخدام بيانات افتراضية (Mock Data) محلية، مما يسمح بـ:
-- ✅ تشغيل التطبيق بدون الحاجة لقاعدة بيانات
-- ✅ تطوير واختبار الواجهة الأمامية بشكل مستقل
-- ✅ نشر التطبيق كـ Static Site على أي منصة (Netlify, Vercel, GitHub Pages...)
-- ✅ ربط Backend جديد بشكل تدريجي (قسم قسم)
+تم ربط Frontend مع Backend (NestJS) بشكل كامل:
+- ✅ Authentication & Session Management
+- ✅ Games CRUD (عام + Admin)
+- ✅ Categories Management
+- ✅ Orders System (Rental + Purchase)
+- ✅ Addresses Management
+- ✅ Favorites & Reviews
+- ✅ Subscriptions (B2C + B2B)
+- ✅ Cafe Applications
+- ✅ Admin Panel
 
 ---
 
@@ -27,11 +32,16 @@ kart_w_nard/
 │   │   ├── components/       # مكونات React
 │   │   ├── pages/           # صفحات التطبيق
 │   │   ├── lib/             # Utilities & API
-│   │   └── mocks/           # 🆕 Mock Data & API
-│   │       ├── data.ts      # بيانات افتراضية (ألعاب، مقاهي، مستخدمين...)
-│   │       ├── mockApi.ts   # Mock API functions
-│   │       └── index.ts     # Exports
-│   ├── public/              # ملفات ثابتة (صور، أيقونات...)
+│   │   │   ├── api.ts       # HTTP Client
+│   │   │   └── endpoints.ts # API Endpoints
+│   │   └── mocks/           # Mock Data (للتطوير المستقل)
+│   ├── public/              # ملفات ثابتة
+│   └── package.json
+├── server/                   # Backend (NestJS)
+│   ├── src/
+│   │   ├── modules/         # Feature modules
+│   │   ├── games/           # Games module
+│   │   └── main.ts
 │   └── package.json
 ├── design-reference/         # مراجع التصميم
 └── README.md
@@ -44,35 +54,63 @@ kart_w_nard/
 ### المتطلبات
 - Node.js (v18+)
 - npm أو yarn
+- PostgreSQL (للـ Backend)
+- Redis (للـ Sessions)
 
 ### التثبيت والتشغيل
 
+**1. Backend:**
 ```bash
-# 1. دخول مجلد client
-cd client
+**1. Backend:**
+```bash
+# دخول مجلد server
+cd server
 
-# 2. تثبيت المكتبات
+# تثبيت المكتبات
 npm install
 
-# 3. تشغيل الـ dev server
+# إعداد .env (انسخ من .env.example)
+cp .env.example .env
+# عدّل DATABASE_URL, REDIS_URL, SESSION_SECRET
+
+# تشغيل migrations
+npm run migration:run
+
+# تشغيل seeders (بيانات افتراضية)
+npm run seed
+
+# تشغيل Backend
+npm run start:dev
+
+# Backend يعمل على: http://localhost:3000
+```
+
+**2. Frontend:**
+```bash
+# دخول مجلد client
+cd client
+
+# تثبيت المكتبات
+npm install
+
+# تشغيل الـ dev server
 npm run dev
 
-# 4. فتح المتصفح على: http://localhost:5173
+# Frontend يعمل على: http://localhost:5173
 ```
 
 ### البناء للإنتاج (Production Build)
 
 ```bash
+# Backend
+cd server
+npm run build
+npm run start:prod
+
+# Frontend
 cd client
 npm run build
-
-# الملفات المبنية تكون في: client/dist/
-```
-
-### معاينة البناء
-
-```bash
-npm run preview
+# الملفات المبنية في: client/dist/
 ```
 
 ---

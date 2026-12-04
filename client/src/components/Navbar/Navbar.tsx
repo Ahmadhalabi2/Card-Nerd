@@ -69,7 +69,6 @@ export default function Navbar() {
         <div className="nav-actions">
           {!isAdmin && (
             <Link to="/games" className="nav-play-btn" aria-label={t('تصفّح الألعاب', 'Browse games')}>
-              <DiceFive size={15} weight="fill" aria-hidden="true" />
               {t('العب هلأ', 'Play Now')}
             </Link>
           )}

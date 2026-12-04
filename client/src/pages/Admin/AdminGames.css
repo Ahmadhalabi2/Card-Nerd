@@ -1,12 +1,15 @@
-/* ═══════════════ إدارة الألعاب (قائمة + تعديل) ═══════════════ */
+/* ═══════════════ إدارة الألعاب (قائمة + تعديل) ═══════════════
+   نفس أسماء الكلاسات — الألوان والخطوط كلها من متغيّرات الثيم */
 
-/* ── القائمة ── */
+/* ── شريط الأدوات ── */
 .agm-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider, var(--border));
 }
 
 .agm-toolbar > .agm-cat-select {
@@ -38,52 +41,74 @@
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
+
+.agm-search input::placeholder { color: var(--subtle); }
+.agm-search input:hover { border-color: var(--muted); }
 
 .agm-search input:focus {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
+/* فلاتر الحالة: مفتاح مقسّم (segmented) */
 .agm-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
 }
 
 .agm-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--muted);
   font: inherit;
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 
+.agm-chip:hover { color: var(--heading); }
+
 .agm-chip span {
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: var(--r-pill);
   background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
 }
 
 .agm-chip.is-active {
-  border-color: var(--gold);
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--gold), 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.agm-chip.is-active span {
   background: var(--gold-soft);
   color: var(--accent-text);
 }
 
 .agm-chip:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
+/* ── الجدول ── */
 .agm-table td {
   vertical-align: middle;
 }
@@ -99,7 +124,8 @@
   flex: none;
   width: 48px;
   height: 36px;
-  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   object-fit: cover;
   background: var(--img-bg);
 }
@@ -116,15 +142,18 @@
 .agm-game small {
   color: var(--subtle);
   font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .agm-qty {
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
-  padding: 2px 8px;
+  min-width: 30px;
+  padding: 2px 9px;
   border-radius: var(--r-pill);
   background: var(--surface-2);
+  color: var(--heading);
+  font-size: var(--fs-xs);
   font-weight: var(--fw-black);
   font-variant-numeric: tabular-nums;
 }
@@ -164,6 +193,11 @@
   gap: var(--space-4);
 }
 
+.agm-section > header {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--divider, var(--border));
+}
+
 .agm-section > header h2 {
   margin: 0;
   font-size: var(--fs-md);
@@ -194,7 +228,7 @@
 }
 
 .agm-label {
-  color: var(--text);
+  color: var(--heading);
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
 }
@@ -224,8 +258,8 @@
 .agm-seg {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface-sunken);
@@ -243,7 +277,10 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
+
+.agm-seg button:hover:not(.is-active) { color: var(--heading); }
 
 .agm-seg button.is-active {
   background: var(--gold);
@@ -261,7 +298,8 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid rgb(var(--orange-rgb) / 0.5);
-  border-radius: var(--r-lg);
+  border-inline-start-width: 4px;
+  border-radius: var(--r-md);
   background: rgb(var(--orange-rgb) / 0.1);
   color: var(--text);
 }
@@ -304,6 +342,7 @@
 .agm-media figure.is-primary {
   grid-column: 1 / -1;
   border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
 }
 
 .agm-media img {
@@ -314,9 +353,9 @@
 
 .agm-media figcaption {
   position: absolute;
-  top: 6px;
-  inset-inline-start: 6px;
-  padding: 2px 8px;
+  top: 8px;
+  inset-inline-start: 8px;
+  padding: 2px 9px;
   border-radius: var(--r-pill);
   background: var(--gold);
   color: var(--on-gold);
@@ -355,6 +394,34 @@
   gap: var(--space-2);
 }
 
+/* زر حذف صورة فوق المصغّرة */
+.agm-media-del {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--danger);
+  color: var(--on-danger, #fff);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.agm-media figure:hover .agm-media-del,
+.agm-media-del:focus-visible { opacity: 1; }
+.agm-media-del:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.agm-media-del:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* على اللمس ما في hover: خلّي الزر ظاهر */
+@media (hover: none) {
+  .agm-media-del { opacity: 0.9; }
+}
+
 @media (max-width: 960px) {
   .agm-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -374,29 +441,20 @@
   .agm-toolbar > .agm-cat-select {
     width: 100%;
   }
+
+  .agm-chips {
+    width: 100%;
+  }
+
+  .agm-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
-/* زر حذف صورة فوق مصغّرة الميديا */
-.agm-media figure {
-  position: relative;
+@media (prefers-reduced-motion: reduce) {
+  .agm-search input,
+  .agm-chip,
+  .agm-seg button,
+  .agm-media-del { transition: none; }
 }
-
-.agm-media-del {
-  position: absolute;
-  top: 6px;
-  inset-inline-end: 6px;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(220, 38, 38, 0.9);
-  color: #fff;
-  cursor: pointer;
-  opacity: 0.85;
-  transition: opacity 0.15s ease;
-}
-
-.agm-media-del:hover:not(:disabled) { opacity: 1; }
-.agm-media-del:disabled { cursor: not-allowed; opacity: 0.5; }

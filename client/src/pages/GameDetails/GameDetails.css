@@ -1094,3 +1094,11 @@
   opacity: 1;
   background: rgba(220, 38, 38, 0.08);
 }
+
+/* الموبايل: زر المفضلة بالبطاقات المقترحة أكبر شوي للإصبع */
+@media (max-width: 560px) {
+  .gd-rcard-fav {
+    width: 38px;
+    height: 38px;
+  }
+}

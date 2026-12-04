@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { ChartBar, Coffee, Package, PuzzlePiece, Tag } from '@phosphor-icons/react'
+import { GameController, Receipt, Shapes, SquaresFour, Storefront } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import './AdminDashboard.css'
 
@@ -7,23 +7,27 @@ import './AdminDashboard.css'
 export default function AdminNav() {
   const { t } = usePreferences()
   const tabs = [
-    { to: '/admin',            end: true,  icon: <ChartBar   size={17} weight="duotone" />, label: t('نظرة عامة', 'Overview')    },
-    { to: '/admin/games',      end: false, icon: <PuzzlePiece size={17} weight="duotone" />, label: t('الألعاب',   'Games')       },
-    { to: '/admin/cafes',      end: false, icon: <Coffee      size={17} weight="duotone" />, label: t('المقاهي',   'Cafés')       },
-    { to: '/admin/orders',     end: false, icon: <Package     size={17} weight="duotone" />, label: t('الطلبات',   'Orders')      },
-    { to: '/admin/categories', end: false, icon: <Tag         size={17} weight="duotone" />, label: t('التصنيفات', 'Categories')  },
+    { to: '/admin',            end: true,  Icon: SquaresFour,    label: t('نظرة عامة', 'Overview')   },
+    { to: '/admin/games',      end: false, Icon: GameController, label: t('الألعاب',   'Games')      },
+    { to: '/admin/cafes',      end: false, Icon: Storefront,     label: t('المقاهي',   'Cafés')      },
+    { to: '/admin/orders',     end: false, Icon: Receipt,        label: t('الطلبات',   'Orders')     },
+    { to: '/admin/categories', end: false, Icon: Shapes,         label: t('التصنيفات', 'Categories') },
   ]
   return (
     <nav className="adm-tabs" aria-label={t('أقسام لوحة التحكم', 'Dashboard sections')}>
-      {tabs.map((tab) => (
+      {tabs.map(({ to, end, Icon, label }) => (
         <NavLink
-          key={tab.to}
-          to={tab.to}
-          end={tab.end}
+          key={to}
+          to={to}
+          end={end}
           className={({ isActive }) => `adm-tab ${isActive ? 'is-active' : ''}`}
         >
-          {tab.icon}
-          {tab.label}
+          {({ isActive }) => (
+            <>
+              <Icon size={18} weight={isActive ? 'fill' : 'regular'} aria-hidden="true" />
+              {label}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

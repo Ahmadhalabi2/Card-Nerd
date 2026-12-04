@@ -509,3 +509,16 @@
     transition: none !important;
   }
 }
+
+/* الموبايل: مساحة نقر أكبر للنقاط بدون تكبيرها */
+@media (max-width: 560px) {
+  .gc-dot {
+    position: relative;
+  }
+
+  .gc-dot::before {
+    content: '';
+    position: absolute;
+    inset: -16px -4px;
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, FloppyDisk, Image as ImageIcon, Trash } from '@phosphor-icons/react'
+import { CaretRight, FloppyDiskBack, ImageSquare as ImageIcon, TrashSimple } from '@phosphor-icons/react'
 
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
@@ -98,7 +98,13 @@ export default function AdminGameEdit() {
   const [newFiles, setNewFiles] = useState<File[]>([])
   const [primaryIndex, setPrimaryIndex] = useState(0)
   const [extraFiles, setExtraFiles] = useState<File[]>([])
+  /* أي صورة جديدة بتصير الأساسية (null = خلّي الحالية). بدون هاد الصور الجديدة ما بتصير أساسية أبداً،
+     وقائمة الألعاب بتعرض الأساسية بس، فاللعبة بتطلع بلا صورة بالقائمة */
+  const [extraPrimary, setExtraPrimary] = useState<number | null>(null)
   const [mediaBusy, setMediaBusy] = useState(false)
+  const hasPrimary = !!game.data?.media.some((m: Media) => m.is_primary)
+  /* إذا ما في أساسية (مثلاً انمسحت)، أول صورة جديدة بتصير الأساسية */
+  const extraMain = extraPrimary ?? (hasPrimary ? null : 0)
 
   useEffect(() => {
     if (game.data) setForm(fromGame(game.data))
@@ -209,9 +215,10 @@ export default function AdminGameEdit() {
         return
       }
       if (extraFiles.length) {
-        await gamesApi.addMedia(Number(id), extraFiles)
+        await gamesApi.addMedia(Number(id), extraFiles, extraMain ?? undefined)
         invalidate('games')
         setExtraFiles([])
+        setExtraPrimary(null)
       }
       game.reload()
       notify(t('انحفظت التعديلات', 'Changes saved'))
@@ -281,7 +288,7 @@ export default function AdminGameEdit() {
       title={title}
       actions={
         <Link className="ui-btn ui-btn--ghost" to="/admin/games">
-          <ArrowRight size={15} className="dir-flip" aria-hidden="true" /> {t('كل الألعاب', 'All games')}
+          <CaretRight size={15} className="dir-flip" aria-hidden="true" /> {t('كل الألعاب', 'All games')}
         </Link>
       }
     >
@@ -450,9 +457,13 @@ export default function AdminGameEdit() {
                   {game.data?.media.length ? (
                     <div className="agm-media">
                       {game.data.media.map((m: Media) => (
-                        <figure key={m.id} className={m.is_primary ? 'is-primary' : ''}>
+                        <figure key={m.id} className={m.is_primary && extraMain === null ? 'is-primary' : ''}>
                           <img src={m.url} alt="" loading="lazy" />
-                          {m.is_primary && <figcaption>{t('الأساسية', 'Primary')}</figcaption>}
+                          {m.is_primary && (
+                            <figcaption>
+                              {extraMain === null ? t('الأساسية', 'Primary') : t('الحالية', 'Current')}
+                            </figcaption>
+                          )}
                           <button
                             type="button"
                             className="agm-media-del"
@@ -460,7 +471,7 @@ export default function AdminGameEdit() {
                             disabled={mediaBusy}
                             aria-label={t('حذف الصورة', 'Delete image')}
                           >
-                            <Trash size={14} aria-hidden="true" />
+                            <TrashSimple size={14} aria-hidden="true" />
                           </button>
                         </figure>
                       ))}
@@ -476,18 +487,56 @@ export default function AdminGameEdit() {
                       type="file"
                       accept="image/*"
                       multiple
-                      onChange={(e) => setExtraFiles(Array.from(e.target.files ?? []))}
+                      onChange={(e) => {
+                        setExtraFiles(Array.from(e.target.files ?? []))
+                        setExtraPrimary(null)
+                      }}
                     />
                   </Field>
                   {extraFiles.length > 0 && (
-                    <div className="agm-media">
-                      {extraFiles.map((f, i) => (
-                        <figure key={f.name + i}>
-                          <img src={URL.createObjectURL(f)} alt={f.name} />
-                          <figcaption>{t('جديدة', 'New')}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
+                    <>
+                      <div className="agm-media">
+                        {extraFiles.map((f, i) => (
+                          <figure key={f.name + i} className={i === extraMain ? 'is-primary' : ''}>
+                            <img src={URL.createObjectURL(f)} alt={f.name} />
+                            <figcaption>
+                              {i !== extraMain
+                                ? t('جديدة', 'New')
+                                : hasPrimary
+                                  ? t('الأساسية الجديدة', 'New primary')
+                                  : t('الأساسية', 'Primary')}
+                            </figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                      <Field label={t('الصورة الأساسية', 'Primary image')} group>
+                        <div className="agm-seg" role="radiogroup" aria-label={t('الصورة الأساسية', 'Primary image')}>
+                          {hasPrimary && (
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={extraMain === null}
+                              className={extraMain === null ? 'is-active' : ''}
+                              onClick={() => setExtraPrimary(null)}
+                            >
+                              {t('الحالية', 'Current')}
+                            </button>
+                          )}
+                          {extraFiles.map((f, i) => (
+                            <button
+                              key={f.name + i}
+                              type="button"
+                              role="radio"
+                              aria-checked={extraMain === i}
+                              className={extraMain === i ? 'is-active' : ''}
+                              onClick={() => setExtraPrimary(i)}
+                            >
+                              {t(`الجديدة ${i + 1}`, `New ${i + 1}`)}
+                            </button>
+                          ))}
+                        </div>
+                      </Field>
+                    </>
                   )}
                 </>
               )}
@@ -511,11 +560,11 @@ export default function AdminGameEdit() {
 
             <div className="agm-actions">
               <button type="submit" className="ui-btn ui-btn--block" disabled={saving}>
-                <FloppyDisk size={16} aria-hidden="true" /> {isNew ? t('إضافة اللعبة', 'Add game') : t('حفظ التعديلات', 'Save changes')}
+                <FloppyDiskBack size={16} aria-hidden="true" /> {isNew ? t('إضافة اللعبة', 'Add game') : t('حفظ التعديلات', 'Save changes')}
               </button>
               {!isNew && (
                 <button type="button" className="ui-btn ui-btn--danger ui-btn--block" onClick={onDelete} disabled={saving}>
-                  <Trash size={16} aria-hidden="true" /> {t('حذف اللعبة', 'Delete game')}
+                  <TrashSimple size={16} aria-hidden="true" /> {t('حذف اللعبة', 'Delete game')}
                 </button>
               )}
             </div>

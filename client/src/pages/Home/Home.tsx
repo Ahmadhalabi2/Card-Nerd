@@ -39,13 +39,15 @@ import pcDie from '../../assets/images/pieces/die.webp'
  * بأعماق مختلفة (قريب/بعيد) فبيطلع إحساس طبقات بدل ديكور مبعثر.
  * x/y نسب مئوية من القسم، x من بداية السطر.
  */
+// mx/my = مكان القطعة على الموبايل (≤640px). انزاحت شوي لبرّا ولتحت لما كبرت صورة العيلة،
+// لتضل العيلة بعيدة عنها ~10px، والفيل ما يقعد على زر «محتار؟» (Home.css → صورة العيلة)
 const HERO_PIECES: Piece[] = [
-  { src: pcKnight, x: 8, y: 18, size: 132, depth: 0.05, rotate: -10, mx: 9, my: 94 },
-  { src: pcKing, x: 91, y: 15, size: 118, depth: 0.12, rotate: 9, mx: 91, my: 93 },
+  { src: pcKnight, x: 8, y: 18, size: 132, depth: 0.05, rotate: -10, mx: 4, my: 89 },
+  { src: pcKing, x: 91, y: 15, size: 118, depth: 0.12, rotate: 9, mx: 95, my: 89 },
   { src: pcDie, x: 21, y: 34, size: 62, depth: 0.7, rotate: 16, desktopOnly: true },
   { src: pcFlag, x: 79, y: 36, size: 66, depth: 0.55, rotate: -8, desktopOnly: true },
-  { src: pcPawnGold, x: 13, y: 63, size: 78, depth: 0.35, rotate: 7 },
-  { src: pcBishop, x: 87, y: 60, size: 92, depth: 0.28, rotate: -7 },
+  { src: pcPawnGold, x: 13, y: 63, size: 78, depth: 0.35, rotate: 7, mx: 8.5, my: 73 },
+  { src: pcBishop, x: 87, y: 60, size: 92, depth: 0.28, rotate: -7, mx: 93, my: 72 },
   { src: pcCards, x: 4, y: 86, size: 92, depth: 0.2, rotate: -14, desktopOnly: true },
   { src: pcPawnWhite, x: 95, y: 86, size: 60, depth: 0.75, rotate: 10, desktopOnly: true },
 ]

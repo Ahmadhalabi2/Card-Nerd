@@ -1,12 +1,14 @@
 /* ═══════════════ إدارة المقاهي (قائمة + تعديل) ═══════════════ */
 
-/* ── شريط أدوات القائمة ── */
+/* ── شريط الأدوات ── */
 .acf-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider, var(--border));
 }
 
 .acf-search {
@@ -33,52 +35,71 @@
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
+
+.acf-search input::placeholder { color: var(--subtle); }
+.acf-search input:hover { border-color: var(--muted); }
 
 .acf-search input:focus {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
-/* فلاتر الحالة */
+/* فلاتر الحالة: مفتاح مقسّم (segmented) */
 .acf-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
 }
 
 .acf-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--muted);
   font: inherit;
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
+.acf-chip:hover { color: var(--heading); }
+
 .acf-chip span {
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: var(--r-pill);
   background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
 }
 
 .acf-chip.is-active {
-  border-color: var(--gold);
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--gold), 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.acf-chip.is-active span {
   background: var(--gold-soft);
   color: var(--accent-text);
 }
 
 .acf-chip:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 /* ── الجدول ── */
@@ -99,7 +120,8 @@
   place-items: center;
   width: 48px;
   height: 36px;
-  border-radius: var(--r-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   overflow: hidden;
   background: var(--img-bg);
   color: var(--subtle);
@@ -224,13 +246,14 @@
 .acf-game-row.is-linked {
   border-color: var(--gold);
   background: var(--gold-soft);
+  box-shadow: 0 0 0 1px var(--gold);
 }
 
 .acf-game-row img {
   flex: none;
   width: 40px;
   height: 30px;
-  border-radius: var(--r-xs);
+  border-radius: var(--r-sm);
   object-fit: cover;
   background: var(--img-bg);
 }

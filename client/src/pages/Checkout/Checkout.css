@@ -234,7 +234,7 @@
   padding: 0 var(--space-4);
   border: 1.5px solid var(--co-field-border);
   border-radius: 14px;
-  background: var(--co-input);
+  background-color: var(--co-input);
   color: white;
   font: inherit;
   font-size: var(--fs-sm);
@@ -250,8 +250,23 @@
 .co-coupon-row input:focus {
   outline: none;
   border-color: var(--co-gold);
+  box-shadow: 0 0 0 4px rgba(246, 185, 77, 0.18);
 }
 
+.co-field input:hover,
+.co-field select:hover,
+.co-saved-select:hover,
+.co-coupon-row input:hover {
+  border-color: rgba(246, 185, 77, 0.5);
+}
+
+.co-field select option {
+  background: var(--co-inner);
+  color: white;
+  padding: 10px;
+}
+
+/* سهم القائمة: الصورة + عدم التكرار + الموضع (الألوان تتغيّر فقط بالثيم) */
 .co-field select,
 .co-saved-select {
   appearance: none;
@@ -259,6 +274,7 @@
   padding-inline-start: 38px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
+  background-size: 12px 12px;
   background-position: left 14px center;
 }
 
@@ -560,12 +576,19 @@
   color: #374151;
 }
 
+/* ✅ الإصلاح: background-color بدل background المختصر،
+   لأن المختصر كان يصفّر background-repeat/position فيتكرر السهم */
 [data-theme='light'] .co-field input,
 [data-theme='light'] .co-field select,
 [data-theme='light'] .co-saved-select,
 [data-theme='light'] .co-coupon-row input {
-  background: var(--co-input);
+  background-color: var(--co-input);
   border-color: var(--co-field-border);
+  color: #111827;
+}
+
+[data-theme='light'] .co-field select option {
+  background: #ffffff;
   color: #111827;
 }
 
@@ -574,6 +597,7 @@
   color: #9ca3af;
 }
 
+/* لون السهم فقط — التكرار والموضع موروثان من القاعدة الأساسية */
 [data-theme='light'] .co-field select,
 [data-theme='light'] .co-saved-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");

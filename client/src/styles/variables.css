@@ -232,3 +232,10 @@
   --scrollbar-thumb-hover: linear-gradient(180deg, #8F89E0 0%, #5D57A8 55%, var(--purple) 100%);
   --scrollbar-solid: var(--purple);
 }
+
+/* على الموبايل أصغر خط 12px (كانت الشارات والتقييمات 11px وصعب تنقرا) */
+@media (max-width: 560px) {
+  :root {
+    --fs-2xs: 12px;
+  }
+}

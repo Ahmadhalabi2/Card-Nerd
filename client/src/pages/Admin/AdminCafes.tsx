@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Coffee, MagnifyingGlass, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { Storefront, MagnifyingGlass, PencilSimpleLine, Plus, TrashSimple } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -119,7 +119,7 @@ export default function AdminCafes() {
           <ErrorState error={error} onRetry={reload} />
         ) : rows.length === 0 ? (
           <EmptyState
-            icon={<Coffee size={28} />}
+            icon={<Storefront size={28} />}
             title={t('ما في مقاهي بهالفلتر', 'No cafés match this filter')}
           />
         ) : (
@@ -139,12 +139,12 @@ export default function AdminCafes() {
                 {rows.map((cafe: CafeListItem) => (
                   <tr key={cafe.id}>
                     {/* الاسم + صورة */}
-                    <td>
+                    <td className="ui-td-main">
                       <span className="acf-cafe">
                         <span className="acf-cafe-img">
                           {cafe.primary_image_url
                             ? <img src={cafe.primary_image_url} alt="" loading="lazy" />
-                            : <Coffee size={22} />}
+                            : <Storefront size={22} />}
                         </span>
                         <span>
                           <b>{cafe.name}</b>
@@ -152,24 +152,24 @@ export default function AdminCafes() {
                         </span>
                       </span>
                     </td>
-                    <td className="acf-address">{cafe.address}</td>
-                    <td dir="ltr" className="acf-phone">{cafe.phone}</td>
-                    <td className="acf-hours" dir="ltr">
-                      {cafe.opens_at} – {cafe.closes_at}
+                    <td className="acf-address ui-td-wide" data-label={t('العنوان', 'Address')}>{cafe.address}</td>
+                    <td className="acf-phone" data-label={t('الهاتف', 'Phone')}><span dir="ltr">{cafe.phone}</span></td>
+                    <td className="acf-hours" data-label={t('أوقات العمل', 'Hours')}>
+                      <span dir="ltr">{cafe.opens_at} – {cafe.closes_at}</span>
                     </td>
-                    <td>
+                    <td data-label={t('الحالة', 'Status')}>
                       {cafe.status === 'ACTIVE'
                         ? <StatusBadge tone="success">{t('فعّال', 'Active')}</StatusBadge>
                         : <StatusBadge tone="neutral">{t('موقوف', 'Inactive')}</StatusBadge>}
                     </td>
-                    <td>
+                    <td className="ui-td-actions">
                       <span className="acf-actions">
                         <Link
                           className="ui-btn ui-btn--ghost ui-btn--sm"
                           to={`/admin/cafes/${cafe.id}`}
                           aria-label={t(`تعديل ${cafe.name}`, `Edit ${cafe.name}`)}
                         >
-                          <PencilSimple size={14} aria-hidden="true" /> {t('تعديل', 'Edit')}
+                          <PencilSimpleLine size={14} aria-hidden="true" /> {t('تعديل', 'Edit')}
                         </Link>
                         <button
                           type="button"
@@ -178,7 +178,7 @@ export default function AdminCafes() {
                           aria-label={t(`حذف ${cafe.name}`, `Delete ${cafe.name}`)}
                           onClick={() => handleDelete(cafe)}
                         >
-                          <Trash size={14} aria-hidden="true" />
+                          <TrashSimple size={14} aria-hidden="true" />
                         </button>
                       </span>
                     </td>

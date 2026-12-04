@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, Coffee, FloppyDisk, Image as ImageIcon, PuzzlePiece, Trash, X } from '@phosphor-icons/react'
+import { CaretRight, Storefront, FloppyDiskBack, ImageSquare as ImageIcon, GameController, Trash, X } from '@phosphor-icons/react'
 import { ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/ConfirmContext'
@@ -291,7 +291,7 @@ export default function AdminCafeEdit() {
       title={isNew ? t('مقهى جديد', 'New café') : (cafeAsync.data?.name ?? t('تعديل المقهى', 'Edit café'))}
       actions={
         <Link className="ui-btn ui-btn--ghost" to="/admin/cafes">
-          <ArrowRight size={15} className="dir-flip" /> {t('كل المقاهي', 'All cafés')}
+          <CaretRight size={15} className="dir-flip" /> {t('كل المقاهي', 'All cafés')}
         </Link>
       }
     >
@@ -459,7 +459,7 @@ export default function AdminCafeEdit() {
             {/* أزرار الحفظ */}
             <div className="ui-card agm-actions">
               <button type="submit" className="ui-btn" disabled={saving}>
-                <FloppyDisk size={16} aria-hidden="true" />
+                <FloppyDiskBack size={16} aria-hidden="true" />
                 {saving ? t('جار الحفظ…', 'Saving…') : isNew ? t('إنشاء المقهى', 'Create café') : t('حفظ التعديلات', 'Save changes')}
               </button>
               {!isNew && cafeAsync.data && (
@@ -469,7 +469,7 @@ export default function AdminCafeEdit() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Coffee size={15} aria-hidden="true" /> {t('عرض الصفحة', 'View page')}
+                  <Storefront size={15} aria-hidden="true" /> {t('عرض الصفحة', 'View page')}
                 </Link>
               )}
             </div>

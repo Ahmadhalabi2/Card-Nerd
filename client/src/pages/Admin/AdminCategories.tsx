@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { FloppyDisk, Package, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react'
+import { FloppyDiskBack, PencilSimpleLine, Plus, TrashSimple, X } from '@phosphor-icons/react'
 import { ErrorState, FormError, PageShell } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
@@ -13,6 +12,7 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 import AdminNav from './AdminNav'
 import { tr } from '../../lib/i18n'
+import './AdminCategories.css'
 
 function categoryError(err: unknown): string {
   if (err instanceof ApiError && err.status === 409) return tr('في تصنيف بنفس الاسم، أو التصنيف مرتبط بألعاب.', 'A category with this name already exists, or the category is linked to games.')
@@ -59,7 +59,7 @@ export default function AdminCategories() {
       subtitle={t('تصنيفات الألعاب اللي بتظهر بالفلاتر وبالصفحة الرئيسية.', 'Game categories shown in the filters and on the home page.')}
     >
       <AdminNav />
-      <div className="ui-grid-2">
+      <div className="ui-grid-2 acat">
         <section className="ui-card">
           <h2>{t('كل التصنيفات', 'All categories')}</h2>
           {loading && !data ? (
@@ -96,16 +96,16 @@ export default function AdminCategories() {
                       </tr>
                     ) : (
                       <tr key={c.id}>
-                        <td>{c.id}</td>
-                        <td><b>{c.name}</b></td>
-                        <td style={{ whiteSpace: 'normal', color: 'var(--muted)' }}>{c.description ?? '—'}</td>
-                        <td>
+                        <td data-label="#">{c.id}</td>
+                        <td className="ui-td-main"><b>{c.name}</b></td>
+                        <td data-label={t('الوصف', 'Description')} style={{ whiteSpace: 'normal', color: 'var(--muted)' }}>{c.description ?? '—'}</td>
+                        <td className="ui-td-actions">
                           <span style={{ display: 'inline-flex', gap: 6 }}>
                             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setEditing(c.id)} aria-label={t(`تعديل ${c.name}`, `Edit ${c.name}`)}>
-                              <PencilSimple size={14} />
+                              <PencilSimpleLine size={14} />
                             </button>
                             <button type="button" className="ui-btn ui-btn--danger ui-btn--sm" onClick={() => remove(c)} aria-label={t(`حذف ${c.name}`, `Delete ${c.name}`)}>
-                              <Trash size={14} />
+                              <TrashSimple size={14} />
                             </button>
                           </span>
                         </td>
@@ -176,7 +176,7 @@ function CategoryForm({
       <FormError message={error} />
       <div className="ui-page-actions">
         <button type="submit" className="ui-btn ui-btn--sm" disabled={saving}>
-          {initial ? <FloppyDisk size={14} /> : <Plus size={14} />} {saving ? t('جارٍ الحفظ...', 'Saving...') : initial ? t('حفظ', 'Save') : t('إضافة', 'Add')}
+          {initial ? <FloppyDiskBack size={14} /> : <Plus size={14} />} {saving ? t('جارٍ الحفظ...', 'Saving...') : initial ? t('حفظ', 'Save') : t('إضافة', 'Add')}
         </button>
         {onCancel && (
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={onCancel}>

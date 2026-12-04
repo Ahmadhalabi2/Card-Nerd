@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight } from '@phosphor-icons/react'
+import { CaretRight } from '@phosphor-icons/react'
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import { OrderSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
@@ -26,7 +26,7 @@ export default function AdminOrderDetails() {
       eyebrow={t('لوحة التحكم', 'Dashboard')}
       title={t(`الطلب #${id}`, `Order #${id}`)}
       subtitle={data ? t(`المستخدم #${data.user_id}`, `User #${data.user_id}`) : undefined}
-      actions={<Link className="ui-btn ui-btn--ghost" to="/admin/orders"><ArrowRight size={15} className="dir-flip" /> {t('كل الطلبات', 'All orders')}</Link>}
+      actions={<Link className="ui-btn ui-btn--ghost" to="/admin/orders"><CaretRight size={15} className="dir-flip" /> {t('كل الطلبات', 'All orders')}</Link>}
     >
       {loading && !data ? (
         <OrderSkeleton />

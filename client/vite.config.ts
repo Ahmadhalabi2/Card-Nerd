@@ -5,21 +5,26 @@ import { seoFiles } from './seo.plugin'
 
 // ══════════════════════════════════════════════════════════════════════
 // Backend Proxy - Frontend متصل بالـ Backend
+// يمكن تعديل الـ target من .env عبر VITE_API_TARGET
 // ══════════════════════════════════════════════════════════════════════
-const proxy = {
-  '/api': {
-    target: 'http://localhost:3000',
-    changeOrigin: true,
-  },
-  '/uploads': {
-    target: 'http://localhost:3000',
-    changeOrigin: true,
-  },
-}
-
 export default defineConfig(({ mode }) => {
   // VITE_SITE_URL (مثال: https://kartwnard.sy) → sitemap.xml وروابط معاينة مطلقة
+  // VITE_API_TARGET (مثال: http://116.203.254.150:8015) → عنوان Backend
   const env = loadEnv(mode, process.cwd(), '')
+  
+  const apiTarget = env.VITE_API_TARGET || 'http://localhost:3000'
+  
+  const proxy = {
+    '/api': {
+      target: apiTarget,
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(/^\/api/, '/API'),
+    },
+    '/uploads': {
+      target: apiTarget,
+      changeOrigin: true,
+    },
+  }
 
   return {
     plugins: [

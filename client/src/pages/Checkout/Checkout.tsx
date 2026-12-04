@@ -9,7 +9,7 @@ import { addressesApi, invalidate, ordersApi } from '../../lib/endpoints'
 import { errorMessage } from '../../lib/api'
 import { formatPrice, toNumber } from '../../lib/format'
 import { formatAddress } from '../Account/AddressForm'
-import type { Address, CreateOrderInput, OrderType } from '../../lib/types'
+import type { CreateOrderInput, OrderType } from '../../lib/types'
 import type { CartItem } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -83,8 +83,6 @@ export default function Checkout() {
   const [city, setCity] = useState(CITIES[0])
   const [detail, setDetail] = useState('')
   const [notes, setNotes] = useState('')
-  const [saved, setSaved] = useState<Address[]>([])
-  const [savedId, setSavedId] = useState('')
   const [coupon, setCoupon] = useState('')
   const [couponInput, setCouponInput] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -101,17 +99,15 @@ export default function Checkout() {
     setPhone((c) => c || str(p.phone))
   }, [user])
 
-  /* ── جلب العناوين المحفوظة ── */
+  /* ── تعبئة المدينة والعنوان من أول عنوان محفوظ (بدون قائمة اختيار) ── */
   useEffect(() => {
     if (!user || isAdmin) return
     const ctrl = new AbortController()
     addressesApi
       .list(ctrl.signal)
       .then((list) => {
-        setSaved(list)
         const first = list[0]
         if (first) {
-          setSavedId((cur) => cur || String(first.id))
           setDetail((cur) => cur || formatAddress(first))
           if (CITIES.includes(first.city)) setCity(first.city)
         }
@@ -119,14 +115,6 @@ export default function Checkout() {
       .catch(() => undefined)
     return () => ctrl.abort()
   }, [user, isAdmin])
-
-  function pickSaved(id: string) {
-    setSavedId(id)
-    const a = saved.find((x) => String(x.id) === id)
-    if (!a) return
-    setDetail(formatAddress(a))
-    if (CITIES.includes(a.city)) setCity(a.city)
-  }
 
   function applyCoupon(code: string) {
     const c = code.trim().toUpperCase()
@@ -310,20 +298,6 @@ export default function Checkout() {
           <section className="co-card" aria-labelledby="co-delivery-title">
             <div className="co-card-head">
               <h2 id="co-delivery-title">{t('2. بيانات التوصيل الموحدة', '2. Delivery details')}</h2>
-              {saved.length > 0 && (
-                <select
-                  className="co-saved-select"
-                  value={savedId}
-                  onChange={(e) => pickSaved(e.target.value)}
-                  aria-label={t('العناوين المحفوظة', 'Saved addresses')}
-                >
-                  {saved.map((a) => (
-                    <option key={a.id} value={String(a.id)}>
-                      {formatAddress(a)}
-                    </option>
-                  ))}
-                </select>
-              )}
             </div>
 
             <div className="co-form">
