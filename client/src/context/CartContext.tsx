@@ -4,7 +4,8 @@ import { favoritesApi } from '../lib/endpoints'
 
 // السلة محفوظة بـ localStorage مفصولين بالـ userId.
 // مفتاح الزائر: 'kart-cart:guest' — مفتاح المستخدم: 'kart-cart:42'
-// عند تسجيل الدخول يُحمّل بيانات المستخدم، عند الخروج تبقى محفوظة وترجع عند الدخول مجدداً.
+// عند تسجيل الدخول: سلة ومفضلة الزائر بينضمّوا لحساب المستخدم، ونسخة الزائر بتتفضى.
+// عند الخروج: بيانات الحساب بتضل محفوظة إلو، والزائر بيبلش بسلة ومفضلة فاضيين (اتفاق أحمد وهمام، 3 كانون الأول).
 // عند الدفع تُفرغ السلة عبر clearMode من Checkout.
 //
 // المفضلة: للزائر/الأدمن محلية (localStorage). للزبون المسجل مصدرها السيرفر
@@ -17,6 +18,8 @@ export interface CartItem {
   quantity: number
   /** أيام الإيجار (1..365)، بتنتجاهل للشراء */
   days: number
+  /** تاريخ التوصيل (YYYY-MM-DD)، للإيجار فقط */
+  deliveryDate?: string
   name: string
   image: string | null
   rentPrice: string
@@ -29,7 +32,7 @@ interface CartValue {
   items: CartItem[]
   count: number
   add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => void
-  update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days'>>) => void
+  update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
   favorites: number[]
@@ -72,11 +75,38 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const [serverFavs, setServerFavs] = useState(false)
   const serverFavsRef = useRef(false)
   serverFavsRef.current = serverFavs
+  /** المستخدم بالرندر السابق (undefined = أول تحميل)، لنعرف إذا صار دخول أو خروج */
+  const prevUser = useRef<number | null | undefined>(undefined)
+  /** مفضلة الزائر اللي انضمّت عند الدخول وبدها تنبعت للسيرفر */
+  const guestFavs = useRef<number[]>([])
 
   // عند تغيير المستخدم (login/logout) نحمّل بياناته من localStorage
   useEffect(() => {
-    setItems(readJson<CartItem[]>(cartKey, []))
-    setFavorites(readJson<number[]>(favKey, []))
+    const prev = prevUser.current
+    prevUser.current = userId
+    const guestCart = storageKey('kart-cart', null)
+    const guestFav = storageKey('kart-favorites', null)
+    if (userId !== null && prev === null) {
+      // دخول: اللي اختاره كزائر بينضاف لحسابه (ما بيضيع لما يسجّل دخول ليكمّل الطلب)
+      const mine = readJson<CartItem[]>(cartKey, [])
+      const fromGuest = readJson<CartItem[]>(guestCart, []).filter((g) => !mine.some((i) => i.key === g.key))
+      const myFavs = readJson<number[]>(favKey, [])
+      const newFavs = readJson<number[]>(guestFav, []).filter((id) => !myFavs.includes(id))
+      setItems([...mine, ...fromGuest])
+      setFavorites([...myFavs, ...newFavs])
+      guestFavs.current = newFavs
+      localStorage.removeItem(guestCart)
+      localStorage.removeItem(guestFav)
+    } else if (userId === null && prev != null) {
+      // خروج: الزائر ما بيشوف شي من الحساب اللي طلع منه
+      localStorage.removeItem(guestCart)
+      localStorage.removeItem(guestFav)
+      setItems([])
+      setFavorites([])
+    } else {
+      setItems(readJson<CartItem[]>(cartKey, []))
+      setFavorites(readJson<number[]>(favKey, []))
+    }
     setServerFavs(false)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartKey, favKey])
@@ -89,17 +119,15 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
       try {
         const serverIds = await favoritesApi.list()
         const syncedKey = `kart-fav-synced:${userId}`
-        let merged = serverIds
-        if (!localStorage.getItem(syncedKey)) {
-          // أول دخول: مندمج المفضلة المحلية بالسيرفر
-          const local = readJson<number[]>(favKey, [])
-          const missing = local.filter((id) => !serverIds.includes(id))
-          for (const id of missing) {
-            await favoritesApi.add(id).catch(() => undefined)
-          }
-          merged = [...serverIds, ...missing]
-          localStorage.setItem(syncedKey, '1')
+        // أول دخول: كل المفضلة المحلية. بعدها: بس اللي جابها من وقت كان زائر
+        const local = localStorage.getItem(syncedKey) ? guestFavs.current : readJson<number[]>(favKey, [])
+        const missing = [...new Set([...local, ...guestFavs.current])].filter((id) => !serverIds.includes(id))
+        for (const id of missing) {
+          await favoritesApi.add(id).catch(() => undefined)
         }
+        const merged = [...serverIds, ...missing]
+        localStorage.setItem(syncedKey, '1')
+        guestFavs.current = []
         if (cancelled) return
         setFavorites(merged)
         setServerFavs(true)
@@ -137,7 +165,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
     })
   }, [])
 
-  const update = useCallback((key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days'>>) => {
+  const update = useCallback((key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => {
     setItems((cur) =>
       cur.map((i) =>
         i.key !== key
@@ -146,6 +174,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
               ...i,
               ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, 99) } : {}),
               ...(patch.days !== undefined ? { days: clamp(patch.days, 1, MAX_RENTAL_DAYS) } : {}),
+              ...(patch.deliveryDate !== undefined ? { deliveryDate: patch.deliveryDate } : {}),
             },
       ),
     )

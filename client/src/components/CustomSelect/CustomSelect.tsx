@@ -75,14 +75,8 @@ export default function CustomSelect({
 
   const openMenu = () => {
     if (disabled) return
-    // احسب dropUp قبل الفتح بناءً على موضع الزر في الشاشة
-    if (rootRef.current) {
-      const r = rootRef.current.getBoundingClientRect()
-      const estMenuH = Math.min(options.length * 44 + 12, 300)
-      const spaceBelow = window.innerHeight - r.bottom
-      const spaceAbove = r.top
-      setDropUp(spaceBelow < estMenuH && spaceAbove > spaceBelow)
-    }
+    // دايماً تنزل لتحت - ما نستخدم dropUp
+    setDropUp(false)
     setActive(selectedIndex >= 0 ? selectedIndex : firstEnabled(options, 0, 1))
     setOpen(true)
   }

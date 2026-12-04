@@ -53,11 +53,8 @@ export default function DatePicker({ value, onChange, min, placeholder = 'اخت
 
   function toggle() {
     if (!open && ref.current) {
-      const r = ref.current.getBoundingClientRect()
-      // التقويم ارتفاعه تقريبي 300px
-      const spaceBelow = window.innerHeight - r.bottom
-      const spaceAbove = r.top
-      setDropUp(spaceBelow < 300 && spaceAbove > spaceBelow)
+      // دايماً تنزل لتحت - ما نستخدم dropUp
+      setDropUp(false)
     }
     setOpen(o => !o)
   }

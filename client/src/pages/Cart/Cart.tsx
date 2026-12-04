@@ -1,27 +1,44 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CalendarCheck, Info, Minus, Plus, ShoppingCartSimple, Tote, Trash } from '@phosphor-icons/react'
+import { Minus, Plus, Tote, Trash } from '@phosphor-icons/react'
 import { EmptyState, PageShell } from '../../components/ui/ui'
 import { type CartItem } from '../../context/CartContext'
 import { useShopActions } from '../../lib/useShopActions'
-import { formatPrice, gameImage, toNumber } from '../../lib/format'
+import { formatPrice, toNumber } from '../../lib/format'
 import type { OrderType } from '../../lib/types'
+import DatePicker from '../../components/ui/DatePicker'
+import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import './Cart.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useAuth } from '../../context/AuthContext'
 
+const SHIPPING_FEE = 15000
+
+// rentPrice = سعر اليوم، والإيجار الأسبوعي = rentPrice × 7
 const lineTotal = (i: CartItem) =>
-  i.mode === 'RENTAL' ? toNumber(i.rentPrice) * i.quantity * i.days : toNumber(i.buyPrice) * i.quantity
+  i.mode === 'RENTAL'
+    ? toNumber(i.rentPrice) * i.quantity * (i.days || 7)
+    : toNumber(i.buyPrice) * i.quantity
+
+const RENT_OPTIONS = [
+  { days: 7, ar: '1 أسبوع (7 أيام)', en: '1 week (7 days)' },
+  { days: 14, ar: '2 أسبوع (14 يوم)', en: '2 weeks (14 days)' },
+  { days: 21, ar: '3 أسابيع (21 يوم)', en: '3 weeks (21 days)' },
+  { days: 28, ar: '4 أسابيع (28 يوم)', en: '4 weeks (28 days)' },
+]
 
 export default function Cart() {
   const { t } = usePreferences()
   usePageMeta(t('السلة', 'Cart'), undefined, { noindex: true })
-  const { items, update, removeFromCart, clearCartMode } = useShopActions()
+  const { items, update, removeFromCart } = useShopActions()
   const navigate = useNavigate()
+  const { isAdmin } = useAuth()
+  const [editingKey, setEditingKey] = useState<string | null>(null)
 
   const groups = useMemo(
     () =>
-      (['RENTAL', 'PURCHASE'] as OrderType[])
+      (['PURCHASE', 'RENTAL'] as OrderType[])
         .map((mode) => ({ mode, items: items.filter((i) => i.mode === mode) }))
         .filter((g) => g.items.length > 0),
     [items],
@@ -40,92 +57,208 @@ export default function Cart() {
     )
   }
 
+  const totalOf = (mode: OrderType) =>
+    items.filter((i) => i.mode === mode).reduce((s, i) => s + lineTotal(i), 0)
+  const purchaseTotal = totalOf('PURCHASE')
+  const rentalTotal = totalOf('RENTAL')
+  const shipping = SHIPPING_FEE
+  const grandTotal = purchaseTotal + rentalTotal + shipping
+
   return (
-    <PageShell
-      eyebrow={t('السلة', 'Cart')}
-      title={t('سلّتك', 'Your cart')}
-      subtitle={t('الإيجار والشراء بينبعتوا كطلبين منفصلين.', 'Rentals and purchases are sent as two separate orders.')}
-    >
-      <div className="cart-groups">
-        {groups.map(({ mode, items: group }) => {
-          const total = group.reduce((s, i) => s + lineTotal(i), 0)
-          return (
-            <section key={mode} className="ui-card cart-group" aria-labelledby={`cart-${mode}`}>
-              <div className="cart-group-head">
-                <h2 id={`cart-${mode}`}>
-                  {mode === 'RENTAL' ? <CalendarCheck size={18} /> : <ShoppingCartSimple size={18} />}
-                  {mode === 'RENTAL' ? t('ألعاب للإيجار', 'Games to rent') : t('ألعاب للشراء', 'Games to buy')}
-                </h2>
-                <button type="button" className="cart-clear" onClick={() => clearCartMode(mode)}>
-                  <Trash size={13} aria-hidden="true" />
-                  {t('تفريغ', 'Clear')}
-                </button>
-              </div>
+    <div className="cart-page-wrapper">
+      <header className="cart-page-head">
+        <div className="cart-page-head-text">
+          <h1>{t('سلتك', 'Your cart')}</h1>
+          <p>{t('مفصولة لفاتورتين واضحتين لسهولة المراجعة والتوصيل.', 'Split into two clear invoices for easy review and delivery.')}</p>
+        </div>
+        <Link to="/games" className="cart-add-more">
+          + {t('إضافة ألعاب أخرى', 'Add more games')}
+        </Link>
+      </header>
 
-              {mode === 'PURCHASE' && (
-                <p className="ui-note cart-note">
-                  <Info size={14} />{' '}
-                  {t(
-                    'الشراء متاح للألعاب اللي استأجرتها ورجّعتها قبل — جرّب قبل ما تشتري!',
-                    "You can buy games you've rented and returned before — try before you buy!",
-                  )}
-                </p>
-              )}
+      <div className="cart-page-container">
+        {/* الفواتير (يمين) */}
+        <div className="cart-items-wrapper">
+          {groups.map(({ mode, items: group }) => {
+            const total = group.reduce((s, i) => s + lineTotal(i), 0)
+            const isRental = mode === 'RENTAL'
+            return (
+              <section key={mode} className="cart-invoice-wrapper">
+                <div className="cart-invoice-header">
+                  <div className={`cart-invoice-icon-badge ${isRental ? 'is-rental' : 'is-purchase'}`}>
+                    {isRental ? '🎲' : '🛍️'}
+                  </div>
+                  <div className="cart-invoice-header-text">
+                    <h2>
+                      {isRental ? t('فاتورة الإيجار', 'Rental Invoice') : t('فاتورة الشراء', 'Purchase Invoice')}{' '}
+                      <span dir="ltr">({isRental ? 'Rental Invoice' : 'Purchase Invoice'})</span>
+                    </h2>
+                    <p>
+                      {isRental
+                        ? t('استئجار أسبوعي مرن مع إمكانية تعديل التاريخ والمدة مباشرة', 'Flexible weekly rental — edit date and duration right here')
+                        : t('ألعاب جديدة بتتملكها وتضل بمكتبتك الخاصة', 'New games you own and keep in your library')}
+                    </p>
+                  </div>
+                  <span className="cart-invoice-count">
+                    {group.length} {isRental ? t('حجوزات', 'bookings') : t('أصناف', 'items')}
+                  </span>
+                </div>
 
-              <ul className="cart-list">
-                {group.map((item) => (
-                  <li key={item.key} className="cart-item">
-                    <img src={gameImage(item.image)} alt="" width={72} height={72} />
-                    <div className="cart-item-info">
-                      <Link to={`/games/${item.gameId}`} className="cart-item-name">{item.name}</Link>
-                      <small>
-                        {mode === 'RENTAL'
-                          ? `${formatPrice(item.rentPrice)} / ${t('يوم', 'day')}`
-                          : formatPrice(item.buyPrice)}
-                      </small>
-                      <div className="cart-stepper" aria-label={t('الكمية', 'Quantity')}>
-                        <button type="button" onClick={() => update(item.key, { quantity: item.quantity - 1 })} disabled={item.quantity <= 1} aria-label={t('تقليل', 'Decrease')}>
-                          <Minus size={12} />
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button type="button" onClick={() => update(item.key, { quantity: item.quantity + 1 })} disabled={item.quantity >= 99} aria-label={t('زيادة', 'Increase')}>
-                          <Plus size={12} />
-                        </button>
+                <div className="cart-invoice-items">
+                  {group.map((item) => (
+                    <div key={item.key} className={`cart-mini-item ${isRental ? 'is-rental' : 'is-purchase'}`}>
+                      <div className="cart-mini-item-top">
+                        <div className="cart-mini-item-icon">🏝️</div>
+                        <div className="cart-mini-item-info">
+                          <h3>{item.name}</h3>
+                          <p>
+                            {isRental ? t('الإيجار الأسبوعي:', 'Weekly rent:') : t('سعر القطعة:', 'Unit price:')}{' '}
+                            {formatPrice(isRental ? toNumber(item.rentPrice) * 7 : item.buyPrice)}
+                          </p>
+                        </div>
+                        <div className="cart-mini-item-actions">
+                          <span className="cart-mini-item-price">{formatPrice(lineTotal(item))}</span>
+                          <button
+                            type="button"
+                            className="cart-mini-delete"
+                            aria-label={t('حذف', 'Remove')}
+                            onClick={() => void removeFromCart(item)}
+                          >
+                            <Trash size={16} weight="regular" />
+                          </button>
+                          <button
+                            type="button"
+                            className="cart-mini-edit"
+                            aria-expanded={editingKey === item.key}
+                            onClick={() => setEditingKey(editingKey === item.key ? null : item.key)}
+                          >
+                            {t('تعديل', 'Edit')}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="cart-item-end">
-                      <b>{formatPrice(lineTotal(item))}</b>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--danger ui-btn--sm"
-                        onClick={() => void removeFromCart(item)}
-                        aria-label={t(`حذف ${item.name}`, `Remove ${item.name}`)}
-                      >
-                        <Trash size={14} />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
 
-              <div className="cart-total">
-                <span>{t('المجموع التقديري', 'Estimated total')}</span>
-                <b>{formatPrice(total)}</b>
-              </div>
+                      {editingKey === item.key && (
+                        <div className="cart-mini-item-edit">
+                          <span>{t('الكمية:', 'Quantity:')}</span>
+                          <div className="cart-mini-qty">
+                            <button
+                              type="button"
+                              onClick={() => update(item.key, { quantity: item.quantity - 1 })}
+                              disabled={item.quantity <= 1}
+                              aria-label="-"
+                            >
+                              <Minus size={12} />
+                            </button>
+                            <b>{item.quantity}</b>
+                            <button
+                              type="button"
+                              onClick={() => update(item.key, { quantity: item.quantity + 1 })}
+                              disabled={item.quantity >= 99}
+                              aria-label="+"
+                            >
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
 
+                      {isRental && (
+                        <div className="cart-mini-item-bottom">
+                          <div className="cart-mini-field">
+                            <span className="cart-mini-label">📅 {t('تاريخ التوصيل:', 'Delivery date:')}</span>
+                            <DatePicker
+                              value={item.deliveryDate || ''}
+                              onChange={(date) => update(item.key, { deliveryDate: date })}
+                              min={new Date().toISOString().split('T')[0]}
+                              placeholder={t('اختر تاريخ التوصيل', 'Select delivery date')}
+                            />
+                          </div>
+                          <div className="cart-mini-field">
+                            <span className="cart-mini-label">⌛ {t('مدة الاستئجار:', 'Rental period:')}</span>
+                            <CustomSelect
+                              value={String(item.days || 7)}
+                              onChange={(val) => update(item.key, { days: Number(val) })}
+                              options={RENT_OPTIONS.map((o) => ({
+                                value: String(o.days),
+                                label: t(o.ar, o.en),
+                              }))}
+                              placeholder={t('اختر المدة', 'Select period')}
+                              size="sm"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cart-invoice-footer">
+                  <Link to={isRental ? '/rental-policy' : '/purchase-policy'} className="cart-invoice-footnote">
+                    {isRental ? '📜' : '📦'}{' '}
+                    {isRental ? t('مراجعة سياسة الاستئجار', 'Review rental policy') : t('مراجعة سياسة الشراء', 'Review purchase policy')}
+                  </Link>
+                  <div className="cart-invoice-total-line">
+                    <span>{isRental ? t('مجموع فاتورة الإيجار:', 'Rental total:') : t('مجموع فاتورة الشراء:', 'Purchase total:')}</span>
+                    <strong className="cart-invoice-total-price">{formatPrice(total)}</strong>
+                  </div>
+                </div>
+              </section>
+            )
+          })}
+        </div>
+
+        {/* الملخص (يسار) */}
+        <aside className="cart-summary-card">
+          <h2 className="cart-summary-title">{t('ملخص السلة الموحد', 'Unified cart summary')}</h2>
+
+          <dl className="cart-summary-section">
+            <div>
+              <dt>{t('مجموع فاتورة الشراء:', 'Purchase total:')}</dt>
+              <dd>{formatPrice(purchaseTotal)}</dd>
+            </div>
+            <div>
+              <dt>{t('مجموع فاتورة الإيجار:', 'Rental total:')}</dt>
+              <dd>{formatPrice(rentalTotal)}</dd>
+            </div>
+            <div>
+              <dt>{t('أجور التوصيل:', 'Delivery fee:')}</dt>
+              <dd>{formatPrice(shipping)}</dd>
+            </div>
+          </dl>
+
+          <div className="cart-summary-total">
+            <span>{t('الإجمالي التقديري:', 'Estimated total:')}</span>
+            <strong className="cart-summary-total-amount">{formatPrice(grandTotal)}</strong>
+          </div>
+
+          <p className="cart-summary-note">
+            💡{' '}
+            {t(
+              'عند المتابعة لإتمام الدفع، فيك تختار من قسائمك المحفوظة أو تدخل رمز كوبون جديد، ورح يصدرلك النظام فاتورتين منفصلتين تلقائياً!',
+              'At checkout you can pick from your saved coupons or enter a new code, and the system will automatically issue two separate invoices!',
+            )}
+          </p>
+
+          {isAdmin ? (
+            <p className="ui-note">
+              {t('حسابات الإدارة ما بتقدر تبعت طلبات. جرّب بحساب زبون.', "Admin accounts can't place orders.")}
+            </p>
+          ) : (
+            <>
               <button
                 type="button"
-                className="ui-btn ui-btn--block"
-                onClick={() => navigate(`/checkout?type=${mode}`)}
+                className="cart-btn-checkout"
+                onClick={() => navigate('/checkout')}
               >
-                {mode === 'RENTAL'
-                  ? t('متابعة لإتمام الإيجار', 'Continue to rental checkout')
-                  : t('متابعة لإتمام الشراء', 'Continue to purchase checkout')}
+                ← {t('المتابعة لإتمام الدفع', 'Continue to checkout')}
               </button>
-            </section>
-          )
-        })}
+              <button type="button" className="cart-btn-continue" onClick={() => navigate('/games')}>
+                {t('متابعة التسوق', 'Continue shopping')}
+              </button>
+            </>
+          )}
+        </aside>
       </div>
-    </PageShell>
+    </div>
   )
 }
