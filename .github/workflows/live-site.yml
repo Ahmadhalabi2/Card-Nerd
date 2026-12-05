@@ -1,0 +1,62 @@
+# Shows on every commit to main whether it reached the live site.
+# The server (Hetzner) builds main by itself about a minute after each push and
+# publishes https://kartnard.aishat.duckdns.org/pipeline.json with the commit it is
+# on, its state (building / live / failed) and, for a failed build, the error lines.
+# This job only reads that public file: no secrets, nothing is deployed from here.
+# ✓ = this commit is live. ✗ = its build failed (the site keeps the last good build)
+# or nothing happened within 12 minutes. Grey = a newer push replaced this check.
+name: Live site
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: live-site
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  live:
+    name: Live on kartnard.aishat.duckdns.org
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - name: Wait until the server builds and publishes this commit
+        env:
+          SHA: ${{ github.sha }}
+          STATUS_URL: https://kartnard.aishat.duckdns.org/pipeline.json
+          SITE_URL: https://kartnard.aishat.duckdns.org/
+        run: |
+          short() { echo "${1:0:7}"; }
+          for i in $(seq 1 72); do
+            j=$(curl -fsS -m 15 "$STATUS_URL?t=$(date +%s)" 2>/dev/null || true)
+            state=$(jq -r '.state // empty' <<<"$j" 2>/dev/null || true)
+            commit=$(jq -r '.commit // empty' <<<"$j" 2>/dev/null || true)
+            live=$(jq -r '.live // empty' <<<"$j" 2>/dev/null || true)
+
+            if [ "$live" = "$SHA" ]; then
+              echo "✅ $(short "$SHA") is live: $SITE_URL"
+              echo "### ✅ Live: $(short "$SHA") is on $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$commit" = "$SHA" ] && [ "$state" = "failed" ]; then
+              echo "❌ The build of $(short "$SHA") failed. The site keeps $(short "$live")."
+              echo "--- last lines of the build log ---"
+              jq -r '.log[]?' <<<"$j"
+              {
+                echo "### ❌ Build failed: the site keeps $(short "$live")"
+                echo '```'
+                jq -r '.log[]?' <<<"$j"
+                echo '```'
+                echo "Fix it and push again; a new commit is built by itself."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "⏳ waiting ($((i * 10))s): server is ${state:-unknown} on $(short "$commit"), live is $(short "$live")"
+            sleep 10
+          done
+          echo "❌ $(short "$SHA") did not go live within 12 minutes. The pipeline may be paused or stuck."
+          echo "### ❌ Not live after 12 minutes (pipeline paused or stuck?)" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
