@@ -28,10 +28,6 @@ const CITIES = [
   'درعا', 'السويداء', 'القنيطرة', 'إدلب', 'دير الزور', 'الرقة', 'الحسكة',
 ]
 
-/* TODO: استبدلها بقسائم المستخدم الحقيقية من الـ API (صفحة "قسائمي") */
-const SAVED_COUPONS = ['LAMMA20', 'KARTFREE', 'SHAM10']
-const SUGGESTED_COUPONS = ['KART20', 'WELCOME25', 'SHAM15']
-
 /** صيغة YYYY-MM-DD بتوقيت محلي (مو UTC) */
 function isoDate(d: Date): string {
   const y = d.getFullYear()
@@ -83,8 +79,6 @@ export default function Checkout() {
   const [city, setCity] = useState(CITIES[0])
   const [detail, setDetail] = useState('')
   const [notes, setNotes] = useState('')
-  const [coupon, setCoupon] = useState('')
-  const [couponInput, setCouponInput] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -115,14 +109,6 @@ export default function Checkout() {
       .catch(() => undefined)
     return () => ctrl.abort()
   }, [user, isAdmin])
-
-  function applyCoupon(code: string) {
-    const c = code.trim().toUpperCase()
-    if (!c) return
-    setCoupon(c)
-    setCouponInput('')
-    notify(t(`تم تطبيق الكوبون ${c}`, `Coupon ${c} applied`))
-  }
 
   /* ── حسابات السعر ── */
   const groupTotal = (items: CartItem[]) => items.reduce((s, i) => s + lineSubtotal(i), 0)
@@ -192,7 +178,6 @@ export default function Checkout() {
                 }
               : {}),
           })),
-          ...(g.mode === 'RENTAL' && coupon ? { coupon_code: coupon } : {}),
         }
         const order = await ordersApi.create(input)
         created.push({ mode: g.mode, id: order.id })
@@ -345,56 +330,6 @@ export default function Checkout() {
 
         {/* ══ العمود الأيسر ══ */}
         <aside className="co-side">
-          {/* ── القسائم ── */}
-          <section className="co-card" aria-labelledby="co-coupon-title">
-            <h2 id="co-coupon-title" className="co-card-title">
-              <span>🎟️</span> {t('القسائم وكوبونات الخصم', 'Vouchers & coupons')}
-            </h2>
-
-            <p className="co-hint">{t('قسائمك المحفوظة في "قسائمي" (اضغط للتطبيق):', 'Your saved vouchers (tap to apply):')}</p>
-            <div className="co-chips">
-              {SAVED_COUPONS.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={`co-chip ${coupon === code ? 'is-active' : ''}`}
-                  onClick={() => applyCoupon(code)}
-                >
-                  <b>{code}</b>
-                  <span>{coupon === code ? t('مطبّق', 'Applied') : t('تطبيق', 'Apply')}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="co-coupon-divider" />
-
-            <p className="co-hint">
-              {t('أو أدخل رمز كوبون جديد (جرب:', 'Or enter a new code (try:')}{' '}
-              <strong dir="ltr">{SUGGESTED_COUPONS.join(` ${t('أو', 'or')} `)}</strong>
-              {'):'}
-            </p>
-            <div className="co-coupon-row">
-              <input
-                type="text"
-                value={couponInput}
-                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                onKeyDown={(e) => e.key === 'Enter' && applyCoupon(couponInput)}
-                placeholder={t('اكتب رمز الكوبون الجديد هنا...', 'Type the new coupon code here...')}
-                maxLength={60}
-              />
-              <button type="button" className="co-btn-gold" onClick={() => applyCoupon(couponInput)}>
-                {t('تطبيق', 'Apply')}
-              </button>
-            </div>
-
-            {coupon && !SAVED_COUPONS.includes(coupon) && (
-              <p className="co-coupon-applied">
-                {t('الكوبون المطبّق:', 'Applied coupon:')} <b dir="ltr">{coupon}</b>
-                <button type="button" onClick={() => setCoupon('')}>{t('إزالة', 'Remove')}</button>
-              </p>
-            )}
-          </section>
-
           {/* ── ملخص الدفع ── */}
           <section className="co-card" aria-labelledby="co-summary-title">
             <h2 id="co-summary-title" className="co-card-title co-card-title--line">

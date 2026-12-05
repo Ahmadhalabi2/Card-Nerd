@@ -17,6 +17,19 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 
 const ALL = 'all'
+
+type SortKey = 'default' | 'newest' | 'name' | 'rent-asc' | 'rent-desc' | 'buy-asc' | 'buy-desc'
+const SORT_KEYS: SortKey[] = ['default', 'newest', 'name', 'rent-asc', 'rent-desc', 'buy-asc', 'buy-desc']
+const num = (v: string) => Number(v) || 0
+
+const SORTERS: Record<Exclude<SortKey, 'default'>, (a: GameListItem, b: GameListItem) => number> = {
+  newest: (a, b) => b.id - a.id,
+  name: (a, b) => a.name.localeCompare(b.name, 'ar'),
+  'rent-asc': (a, b) => num(a.rental_price_per_day) - num(b.rental_price_per_day),
+  'rent-desc': (a, b) => num(b.rental_price_per_day) - num(a.rental_price_per_day),
+  'buy-asc': (a, b) => num(a.purchase_price) - num(b.purchase_price),
+  'buy-desc': (a, b) => num(b.purchase_price) - num(a.purchase_price),
+}
 // قيم الفلاتر المسموحة بالرابط (/games?players=2-4&time=<30&age=12%2B&level=EASY)، متل ما بيبعتها «محتار؟»
 export const FILTER_VALUES = {
   players: ['2-4', '5-8', '9+'],
@@ -160,6 +173,10 @@ export default function Games() {
   const [age, setAge] = useState(() => fromUrl('age'))
   const [difficulty, setDifficulty] = useState(() => fromUrl('level'))
   const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [sort, setSort] = useState<SortKey>(() => {
+    const v = params.get('sort')
+    return SORT_KEYS.includes(v as SortKey) ? (v as SortKey) : 'default'
+  })
 
   const setCategory = (value: string) => {
     const next = new URLSearchParams(params)
@@ -175,12 +192,34 @@ export default function Games() {
     [data, t],
   )
 
+  const sortOptions = useMemo(
+    () => [
+      { label: t('ترتيب: الافتراضي', 'Sort: Default'), value: 'default' },
+      { label: t('الأحدث', 'Newest'), value: 'newest' },
+      { label: t('الاسم (أ → ي)', 'Name (A → Z)'), value: 'name' },
+      { label: t('الإيجار: الأرخص أولاً', 'Rental: low to high'), value: 'rent-asc' },
+      { label: t('الإيجار: الأغلى أولاً', 'Rental: high to low'), value: 'rent-desc' },
+      { label: t('الشراء: الأرخص أولاً', 'Price: low to high'), value: 'buy-asc' },
+      { label: t('الشراء: الأغلى أولاً', 'Price: high to low'), value: 'buy-desc' },
+    ],
+    [t],
+  )
+
+  const changeSort = (value: string) => {
+    setSort(value as SortKey)
+    const next = new URLSearchParams(params)
+    if (value === 'default') next.delete('sort')
+    else next.set('sort', value)
+    setParams(next, { replace: true })
+  }
+
   const visibleGames = useMemo(() => {
     const games = data?.games ?? []
+    const ordered = (list: GameListItem[]) => (sort === 'default' ? list : [...list].sort(SORTERS[sort]))
     // المفضلة قائمة شخصية: بتنعرض كاملة بدون بحث ولا فلاتر (والفلاتر بتضل محفوظة للرجعة)
-    if (onlyFavorites) return games.filter((g) => favorites.includes(g.id))
+    if (onlyFavorites) return ordered(games.filter((g) => favorites.includes(g.id)))
     const term = normalizeArabic(search)
-    return games.filter((g) => {
+    return ordered(games.filter((g) => {
       const haystack = normalizeArabic(`${g.name} ${categoryName.get(g.category_id) ?? ''} ${g.description}`)
       return (
         (!term || haystack.includes(term)) &&
@@ -190,8 +229,8 @@ export default function Games() {
         matchesAge(g, age) &&
         (difficulty === ALL || g.level_game === difficulty)
       )
-    })
-  }, [data, search, category, players, time, age, difficulty, onlyFavorites, favorites, categoryName])
+    }))
+  }, [data, search, category, players, time, age, difficulty, onlyFavorites, favorites, categoryName, sort])
 
   const resetFilters = () => {
     setSearch('')
@@ -200,6 +239,7 @@ export default function Games() {
     setTime(ALL)
     setAge(ALL)
     setDifficulty(ALL)
+    setSort('default')
     setOnlyFavorites(false)
   }
 
@@ -308,6 +348,17 @@ export default function Games() {
                     {t('مسح الفلاتر', 'Clear filters')} <X size={12} />
                   </button>
                 )}
+
+                <CustomSelect
+                  size="sm"
+                  inline
+                  className="games-sort"
+                  ariaLabel={t('ترتيب النتائج', 'Sort results')}
+                  placeholder={t('ترتيب', 'Sort')}
+                  value={sort}
+                  onChange={changeSort}
+                  options={sortOptions}
+                />
               </div>
             </div>
 

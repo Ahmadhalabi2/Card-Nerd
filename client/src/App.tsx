@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar/Navbar'
 import Footer from './components/Footer/Footer'
+import OfflineNotice from './components/OfflineNotice/OfflineNotice'
 import BackToTop from './components/BackToTop/BackToTop'
 import PageLoader from './components/PageLoader/PageLoader'
 import { RequireAuth } from './components/ui/ui'
@@ -136,6 +137,7 @@ export default function App() {
 
       <Footer />
       <BackToTop />
+      <OfflineNotice />
     </>
   )
 }

@@ -373,7 +373,7 @@ export default function GameDetails({
             {!onSubmitReview ? (
               <div className="gd-form">
                 <h3><PencilSimple size={15} aria-hidden="true" /> {t('شاركنا رأيك وتجربتك', 'Share your thoughts')}</h3>
-                <p className="gd-empty">{reviewsNotice ?? t('إضافة التعليقات رح تتفعّل قريباً.', 'Adding comments is coming soon.')}</p>
+                <p className="gd-empty">{reviewsNotice ?? t('سجّل دخول لتتمكن من كتابة تعليق على اللعبة.', 'Log in to leave a review for this game.')}</p>
               </div>
             ) : (
             <form className="gd-form" onSubmit={handleSubmit} noValidate>

@@ -1,0 +1,37 @@
+/* رسالة انقطاع الإنترنت — أسفل الشاشة بالنص، فوق كل شي (tokens فقط، تشتغل بالوضعين) */
+.offline-notice {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: fit-content;
+  max-width: calc(100% - var(--space-8));
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  animation: offline-in var(--dur) var(--ease);
+}
+
+.offline-notice svg { flex: none; }
+.offline-notice.is-offline svg { color: var(--danger); }
+.offline-notice.is-back { border-color: var(--success); }
+.offline-notice.is-back svg { color: var(--success); }
+
+@keyframes offline-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offline-notice { animation: none; }
+}
