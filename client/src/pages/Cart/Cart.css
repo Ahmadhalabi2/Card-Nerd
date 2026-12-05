@@ -313,6 +313,7 @@
 /* تعديل الكمية (يظهر عند الضغط على "تعديل") */
 .cart-mini-item-edit {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-top: 12px;
@@ -320,6 +321,11 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--cart-muted);
   font-size: var(--fs-sm);
+}
+
+.cart-mini-item-edit small {
+  color: var(--gold);
+  font-weight: 600;
 }
 
 .cart-mini-qty {

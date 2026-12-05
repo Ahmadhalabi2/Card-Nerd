@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useCart, type CartGame, type CartItem } from '../context/CartContext'
+import { useCart, maxQtyOf, type CartGame, type CartItem } from '../context/CartContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useToast } from '../context/ToastContext'
 import { usePreferences } from '../context/PreferencesContext'
@@ -18,14 +18,25 @@ export function useShopActions() {
   const confirm = useConfirm()
   const navigate = useNavigate()
   const { t } = usePreferences()
-  const { add, remove, clearMode, isFavorite, toggleFavorite } = cart
+  const { add, remove, clearMode, isFavorite, toggleFavorite, items } = cart
 
   const modeLabel = (mode: OrderType) =>
     mode === 'RENTAL' ? t('إيجار', 'rental') : t('شراء', 'purchase')
 
   const addToCart = useCallback(
     (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
+      const stock = game.available_quantity && game.available_quantity > 0 ? Math.min(99, game.available_quantity) : undefined
+      const inCart = items.find((i) => i.key === `${mode}-${game.id}`)?.quantity ?? 0
+      const wanted = inCart + (opts?.quantity ?? 1)
       add(game, mode, opts)
+      if (stock !== undefined && wanted > stock) {
+        notify(
+          t(`المتوفر من «${game.name}» ${stock} فقط، عدّلنا الكمية`, `Only ${stock} of "${game.name}" available, quantity adjusted`),
+          'info',
+          { action: { label: t('عرض السلة', 'View cart'), onClick: () => navigate('/cart') } },
+        )
+        return
+      }
       notify(
         t(`انضافت «${game.name}» للسلة (${modeLabel(mode)})`, `Added "${game.name}" to your cart (${modeLabel(mode)})`),
         'success',
@@ -33,7 +44,7 @@ export function useShopActions() {
       )
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [add, notify, navigate, t],
+    [add, items, notify, navigate, t],
   )
 
   const toggleFavoriteWithToast = useCallback(

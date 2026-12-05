@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Tote, Trash } from '@phosphor-icons/react'
 import { EmptyState, PageShell } from '../../components/ui/ui'
-import { type CartItem } from '../../context/CartContext'
+import { maxQtyOf, type CartItem } from '../../context/CartContext'
 import { useShopActions } from '../../lib/useShopActions'
 import { formatPrice, toNumber } from '../../lib/format'
 import type { OrderType } from '../../lib/types'
@@ -153,12 +153,15 @@ export default function Cart() {
                             <button
                               type="button"
                               onClick={() => update(item.key, { quantity: item.quantity + 1 })}
-                              disabled={item.quantity >= 99}
+                              disabled={item.quantity >= maxQtyOf(item)}
                               aria-label="+"
                             >
                               <Plus size={12} />
                             </button>
                           </div>
+                          {item.quantity >= maxQtyOf(item) && item.maxQty ? (
+                            <small role="status">{t(`المتوفر ${item.maxQty} فقط`, `Only ${item.maxQty} available`)}</small>
+                          ) : null}
                         </div>
                       )}
 
