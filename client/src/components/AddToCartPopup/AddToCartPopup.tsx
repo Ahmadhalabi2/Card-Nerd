@@ -6,7 +6,7 @@ import { CaretDown, CaretUp, ShieldCheck, ShoppingCartSimple, X } from '@phospho
 import { formatPrice, toNumber } from '../../lib/format'
 import { useShopActions } from '../../lib/useShopActions'
 import { usePreferences } from '../../context/PreferencesContext'
-import type { CartGame } from '../../context/CartContext'
+import { maxQtyOf, type CartGame } from '../../context/CartContext'
 import type { OrderType } from '../../lib/types'
 import './AddToCartPopup.css'
 
@@ -30,11 +30,15 @@ interface QuantityFieldProps {
   onChange: (n: number) => void
   incLabel: string
   decLabel: string
+  /** أقصى كمية (النسخ المتوفرة) */
+  max: number
+  /** ملاحظة بتظهر لما توصل الكمية للحد */
+  maxNote: string
 }
 
-function QuantityField({ label, value, onChange, incLabel, decLabel }: QuantityFieldProps) {
+function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNote }: QuantityFieldProps) {
   const labelId = useId()
-  const set = (n: number) => onChange(Math.min(MAX_QTY, Math.max(1, n)))
+  const set = (n: number) => onChange(Math.min(max, Math.max(1, n)))
 
   return (
     <div className="acp-field acp-qty-field">
@@ -44,7 +48,7 @@ function QuantityField({ label, value, onChange, incLabel, decLabel }: QuantityF
         <span className="acp-stepper-value" aria-live="polite">{value}</span>
 
         <div className="acp-stepper-btns">
-          <button type="button" className="acp-stepper-btn" onClick={() => set(value + 1)} disabled={value >= MAX_QTY} aria-label={incLabel}>
+          <button type="button" className="acp-stepper-btn" onClick={() => set(value + 1)} disabled={value >= max} aria-label={incLabel}>
             <CaretUp size={14} weight="bold" />
           </button>
           <button type="button" className="acp-stepper-btn" onClick={() => set(value - 1)} disabled={value <= 1} aria-label={decLabel}>
@@ -52,6 +56,7 @@ function QuantityField({ label, value, onChange, incLabel, decLabel }: QuantityF
           </button>
         </div>
       </div>
+      {value >= max && max < MAX_QTY && <span className="acp-qty-note">{maxNote}</span>}
     </div>
   )
 }
@@ -67,7 +72,18 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
   const [address,  setAddress]  = useState(t('دمشق - المزة', 'Damascus - Mazzeh'))
-  const [agreed,   setAgreed]   = useState(false)
+  // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وبتضل مكبوسة (طلب محمد، 5 كانون الأول)
+  const agreeKey = `kart-agreed:${mode}`
+  const [agreed,   setAgreedState] = useState(() => {
+    try { return localStorage.getItem(agreeKey) === '1' } catch { return false }
+  })
+  const setAgreed = (v: boolean) => {
+    setAgreedState(v)
+    try { if (v) localStorage.setItem(agreeKey, '1'); else localStorage.removeItem(agreeKey) } catch { /* تخزين ممنوع */ }
+  }
+  /* الكمية ما بتتعدى النسخ المتوفرة من اللعبة */
+  const maxQty = maxQtyOf(game.available_quantity)
+  const maxNote = t(`هاد كل المتوفر (${maxQty})`, `That's all in stock (${maxQty})`)
   const backdropRef = useRef<HTMLDivElement>(null)
 
   /* إغلاق بـ Escape + منع scroll */
@@ -137,6 +153,8 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
             /* ══ الإيجار: كمية | تاريخ الاستلام | مدة الإيجار ══ */
             <div className="acp-rental-fields">
               <QuantityField
+                max={maxQty}
+                maxNote={maxNote}
                 label={t('الكمية من اللعبة', 'Quantity')}
                 value={quantity}
                 onChange={setQuantity}
@@ -175,6 +193,8 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
             /* ══ الشراء: كمية | عنوان التوصيل ══ */
             <div className="acp-buy-fields">
               <QuantityField
+                max={maxQty}
+                maxNote={maxNote}
                 label={t('الكمية من اللعبة', 'Quantity')}
                 value={quantity}
                 onChange={setQuantity}

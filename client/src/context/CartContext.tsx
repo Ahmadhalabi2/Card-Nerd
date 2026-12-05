@@ -24,9 +24,17 @@ export interface CartItem {
   image: string | null
   rentPrice: string
   buyPrice: string
+  /** أقصى كمية = النسخ المتوفرة من اللعبة وقت الإضافة (99 إذا ما منعرف) */
+  maxQty?: number
 }
 
-export type CartGame = Pick<GameListItem, 'id' | 'name' | 'primary_image_url' | 'rental_price_per_day' | 'purchase_price'>
+export type CartGame = Pick<GameListItem, 'id' | 'name' | 'primary_image_url' | 'rental_price_per_day' | 'purchase_price'> & {
+  available_quantity?: number
+}
+
+/** أقصى كمية بالسلة: النسخ المتوفرة (بين 1 و99)، أو 99 إذا السيرفر ما بعتها */
+export const maxQtyOf = (available?: number) =>
+  typeof available === 'number' && Number.isFinite(available) ? Math.max(1, Math.min(99, available)) : 99
 
 interface CartValue {
   items: CartItem[]
@@ -144,10 +152,11 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
     const key = `${mode}-${game.id}`
     const days = clamp(opts?.days ?? 1, 1, MAX_RENTAL_DAYS)
-    const quantity = clamp(opts?.quantity ?? 1, 1, 99)
+    const maxQty = maxQtyOf(game.available_quantity)
+    const quantity = clamp(opts?.quantity ?? 1, 1, maxQty)
     setItems((cur) => {
       const existing = cur.find((i) => i.key === key)
-      if (existing) return cur.map((i) => (i.key === key ? { ...i, quantity: Math.min(99, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
+      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty, quantity: Math.min(maxQty, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
       return [
         ...cur,
         {
@@ -160,6 +169,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           image: game.primary_image_url,
           rentPrice: game.rental_price_per_day,
           buyPrice: game.purchase_price,
+          maxQty,
         },
       ]
     })
@@ -172,7 +182,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           ? i
           : {
               ...i,
-              ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, 99) } : {}),
+              ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, i.maxQty ?? 99) } : {}),
               ...(patch.days !== undefined ? { days: clamp(patch.days, 1, MAX_RENTAL_DAYS) } : {}),
               ...(patch.deliveryDate !== undefined ? { deliveryDate: patch.deliveryDate } : {}),
             },

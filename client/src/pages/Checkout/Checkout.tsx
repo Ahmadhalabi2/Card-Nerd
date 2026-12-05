@@ -275,7 +275,7 @@ export default function Checkout() {
                       {group.map((i) => (
                         <li key={i.key}>
                           <span className="co-inv-name">
-                            <span>🏝️</span> {i.name}{' '}
+                            {i.image ? <img className="co-inv-thumb" src={i.image} alt="" loading="lazy" /> : <span>🏝️</span>} {i.name}{' '}
                             {isRental ? `(${durationLabel(i.days)})` : `× ${i.quantity}`}
                             {isRental && i.quantity > 1 ? ` × ${i.quantity}` : ''}
                           </span>
