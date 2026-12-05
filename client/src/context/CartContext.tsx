@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { GameListItem, OrderType } from '../lib/types'
-import { favoritesApi } from '../lib/endpoints'
+import { favoritesApi, gamesApi } from '../lib/endpoints'
 
 // السلة محفوظة بـ localStorage مفصولين بالـ userId.
 // مفتاح الزائر: 'kart-cart:guest' — مفتاح المستخدم: 'kart-cart:42'
@@ -43,6 +43,8 @@ interface CartValue {
   update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
+  /** بيجيب النسخ المتوفرة من جديد لكل لعبة بالسلة وبينقّص الكمية الزايدة؛ بيرجّع اللي تنقّص */
+  refreshStock: (signal?: AbortSignal) => Promise<{ name: string; quantity: number }[]>
   favorites: number[]
   isFavorite: (gameId: number) => boolean
   toggleFavorite: (gameId: number) => void
@@ -193,6 +195,44 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const remove = useCallback((key: string) => setItems((cur) => cur.filter((i) => i.key !== key)), [])
   const clearMode = useCallback((mode: OrderType) => setItems((cur) => cur.filter((i) => i.mode !== mode)), [])
 
+  // النسخ المتوفرة بتتغير بعد الإضافة، وسلات قديمة انحفظت قبل حد الكمية (أو من صفحة اللعبة بدونه).
+  // فمنسأل السيرفر عن كل لعبة بالسلة ومنقص الكمية لحد المتوفر.
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const refreshStock = useCallback(async (signal?: AbortSignal) => {
+    const ids = [...new Set(itemsRef.current.map((i) => i.gameId))]
+    const stock = new Map<number, number>()
+    await Promise.all(
+      ids.map(async (id) => {
+        try {
+          const g = (await gamesApi.get(id, signal)) as { available_quantity?: number } | null
+          if (typeof g?.available_quantity === 'number') stock.set(id, g.available_quantity)
+        } catch {
+          // ما قدرنا نعرف: منخليها متل ما هي، والسيرفر بيرفض الزايد وقت الطلب
+        }
+      }),
+    )
+    if (signal?.aborted || stock.size === 0) return []
+    const capOf = (i: CartItem) => {
+      const available = stock.get(i.gameId)
+      return available === undefined ? undefined : maxQtyOf(available)
+    }
+    const reduced = itemsRef.current.flatMap((i) => {
+      const maxQty = capOf(i)
+      return maxQty !== undefined && i.quantity > maxQty ? [{ name: i.name, quantity: maxQty }] : []
+    })
+    setItems((cur) => {
+      const next = cur.map((i) => {
+        const maxQty = capOf(i)
+        if (maxQty === undefined) return i
+        const quantity = Math.min(i.quantity, maxQty)
+        return maxQty === i.maxQty && quantity === i.quantity ? i : { ...i, maxQty, quantity }
+      })
+      return next.every((i, n) => i === cur[n]) ? cur : next
+    })
+    return reduced
+  }, [])
+
   const toggleFavorite = useCallback(
     (gameId: number) => {
       const wasFavorite = favorites.includes(gameId)
@@ -220,11 +260,12 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
       update,
       remove,
       clearMode,
+      refreshStock,
       favorites,
       isFavorite: (id) => favorites.includes(id),
       toggleFavorite,
     }),
-    [items, favorites, add, update, remove, clearMode, toggleFavorite],
+    [items, favorites, add, update, remove, clearMode, refreshStock, toggleFavorite],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
