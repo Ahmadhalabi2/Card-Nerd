@@ -14,6 +14,7 @@ import { useAsync } from '../../lib/useAsync'
 import OrderView from '../Orders/OrderView'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import AdminNav from './AdminNav'
 
 export default function AdminOrderDetails() {
   const { t } = usePreferences()
@@ -23,11 +24,12 @@ export default function AdminOrderDetails() {
 
   return (
     <PageShell
-      eyebrow={t('لوحة التحكم', 'Dashboard')}
+      eyebrow={t('الإدارة', 'Admin')}
       title={t(`الطلب #${id}`, `Order #${id}`)}
       subtitle={data ? t(`المستخدم #${data.user_id}`, `User #${data.user_id}`) : undefined}
       actions={<Link className="ui-btn ui-btn--ghost" to="/admin/orders"><CaretRight size={15} className="dir-flip" /> {t('كل الطلبات', 'All orders')}</Link>}
     >
+      <AdminNav />
       {loading && !data ? (
         <OrderSkeleton />
       ) : error ? (

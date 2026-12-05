@@ -15,6 +15,7 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import { gameImage } from '../../lib/format'
 import AdminNav from './AdminNav'
 import './AdminCafes.css'
+import './AdminGames.css' // كلاسات agm-* (النموذج والصور) معرّفة هناك
 
 /* ─────────────────── types ─────────────────── */
 interface FormState {
@@ -169,11 +170,11 @@ export default function AdminCafeEdit() {
     setSaving(true)
     try {
       if (isNew) {
-        const created: any = await adminCafesApi.create(
+        const created = (await adminCafesApi.create(
           { ...form },
           newFiles,
           newFiles.length ? primaryIndex : undefined,
-        )
+        )) as { id: number }
         notify(t('تم إنشاء المقهى', 'Café created'), 'success')
         navigate(`/admin/cafes/${created.id}`, { replace: true })
       } else {
@@ -263,23 +264,19 @@ export default function AdminCafeEdit() {
   }, [allGames, gameSearch])
 
   /* ─── loading / error ─── */
-  if (!isNew && cafeAsync.loading && !cafeAsync.data) {
+  if (!isNew && ((cafeAsync.loading && !cafeAsync.data) || cafeAsync.error)) {
     return (
-      <main className="ps-page">
-        <div className="ps-wrap">
-          <Skeleton height={32} width={280} />
-          <Skeleton height={420} style={{ marginTop: 24 }} />
-        </div>
-      </main>
-    )
-  }
-  if (!isNew && cafeAsync.error) {
-    return (
-      <main className="ps-page">
-        <div className="ps-wrap">
+      <PageShell eyebrow={t('الإدارة', 'Admin')} title={t('تعديل المقهى', 'Edit café')}>
+        <AdminNav />
+        {cafeAsync.error ? (
           <ErrorState error={cafeAsync.error} onRetry={cafeAsync.reload} />
-        </div>
-      </main>
+        ) : (
+          <div className="agm-layout">
+            <Skeleton height={420} radius={20} />
+            <Skeleton height={320} radius={20} />
+          </div>
+        )}
+      </PageShell>
     )
   }
 
@@ -291,7 +288,7 @@ export default function AdminCafeEdit() {
       title={isNew ? t('مقهى جديد', 'New café') : (cafeAsync.data?.name ?? t('تعديل المقهى', 'Edit café'))}
       actions={
         <Link className="ui-btn ui-btn--ghost" to="/admin/cafes">
-          <CaretRight size={15} className="dir-flip" /> {t('كل المقاهي', 'All cafés')}
+          <CaretRight size={15} className="dir-flip" aria-hidden="true" /> {t('كل المقاهي', 'All cafés')}
         </Link>
       }
     >
@@ -482,7 +479,7 @@ export default function AdminCafeEdit() {
 
               {/* الصور الموجودة */}
               {existingMedia.filter((m) => m.media_type === 'IMAGE').length > 0 && (
-                <div className="agm-media" style={{ marginBottom: 'var(--space-3)' }}>
+                <div className="agm-media agm-media--spaced">
                   {existingMedia
                     .filter((m) => m.media_type === 'IMAGE')
                     .map((m) => (
@@ -498,7 +495,7 @@ export default function AdminCafeEdit() {
                           aria-label={t('احذف الصورة', 'Delete image')}
                           onClick={() => handleRemoveMedia(m)}
                         >
-                          <X size={12} />
+                          <X size={12} aria-hidden="true" />
                         </button>
                       </figure>
                     ))}
@@ -525,12 +522,11 @@ export default function AdminCafeEdit() {
 
               {newFiles.length > 0 && (
                 <>
-                  <div className="agm-media" style={{ marginTop: 'var(--space-2)' }}>
+                  <div className="agm-media agm-media--spaced-top">
                     {newFiles.map((f, i) => (
                       <figure
                         key={i}
-                        className={i === primaryIndex ? 'is-primary' : ''}
-                        style={{ cursor: 'pointer' }}
+                        className={`agm-pick ${i === primaryIndex ? 'is-primary' : ''}`}
                         onClick={() => setPrimaryIndex(i)}
                         title={t('اضغط لتعيين كصورة رئيسية', 'Click to set as primary')}
                       >
@@ -541,7 +537,7 @@ export default function AdminCafeEdit() {
                       </figure>
                     ))}
                   </div>
-                  <p className="agm-fhint" style={{ marginTop: 'var(--space-1)' }}>
+                  <p className="agm-fhint agm-fhint--tight">
                     {t('اضغط على صورة لتعيينها كرئيسية', 'Tap an image to set it as primary')}
                   </p>
 
@@ -549,8 +545,7 @@ export default function AdminCafeEdit() {
                   {!isNew && (
                     <button
                       type="button"
-                      className="ui-btn ui-btn--sm"
-                      style={{ marginTop: 'var(--space-2)', width: '100%' }}
+                      className="ui-btn ui-btn--sm ui-btn--block agm-upload"
                       disabled={mediaBusy}
                       onClick={handleAddMedia}
                     >

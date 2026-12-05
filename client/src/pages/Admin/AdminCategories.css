@@ -62,3 +62,13 @@
     position: static;
   }
 }
+
+.acat .ui-table td.acat-desc {
+  white-space: normal;
+  color: var(--muted);
+}
+
+.acat-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}

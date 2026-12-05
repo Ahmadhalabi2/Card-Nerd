@@ -279,12 +279,11 @@ function RevenueSplit({ rent, buy }: { rent: number; buy: number }) {
 
 /** أعمدة يومية: سلسلة وحدة (لون واحد)، تلميح لكل عمود، وجدول مخفي لقارئ الشاشة */
 function DailyChart({ days }: { days: DayPoint[] }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const max = Math.max(1, ...days.map((d) => d.count))
   // خطوط شبكة بأرقام صحيحة نضيفة
   const top = max <= 4 ? max : Math.ceil(max / 2) * 2
   const ticks = top <= 4 ? Array.from({ length: top + 1 }, (_, i) => i) : [0, top / 2, top]
-  const { language } = usePreferences()
   // بالعربي أسماء الأشهر طويلة ("تشرين الثاني")، فمنكتب التاريخ بالأرقام
   const fmtDay = (d: Date) =>
     language === 'ar'
