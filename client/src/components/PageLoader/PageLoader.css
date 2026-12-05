@@ -5,6 +5,7 @@
 .page-loader {
   position: relative;
   min-height: calc(100vh - 160px);
+  min-height: calc(100dvh - 160px);
   min-height: calc(100svh - 160px);
   display: flex;
   flex-direction: column;

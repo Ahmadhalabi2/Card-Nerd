@@ -923,11 +923,11 @@
 /* التابلت: العيلة ~1.1 مرة (عرض 104% بدل 92%) */
 @media (min-width: 601px) and (max-width: 768px) {
   .hero-main-img {
-    width: 104%;
+    width: 125%;
     max-width: none;
-    margin-inline: -2%;
-    margin-top: calc(var(--space-4) - 15.25%);
-    margin-bottom: calc(var(--space-2) - 12.48%);
+    margin-inline: -12.5%;
+    margin-top: calc(var(--space-4) - 18.33%);
+    margin-bottom: calc(var(--space-2) - 15%);
     translate: 2.2% 0;
     pointer-events: none;
   }
@@ -937,7 +937,7 @@
    القطع حجمها ثابت بالـ px، فعلى الشاشات الأضيق العيلة بتصغر أسرع (146vw - 152px) لتضل بعيدة عنها */
 @media (max-width: 600px) {
   .hero-main-img {
-    --hero-img-w: min(115%, calc(146vw - 152px));
+    --hero-img-w: 150vw;
 
     width: var(--hero-img-w);
     max-width: none;

@@ -10,6 +10,7 @@
   padding-top: var(--space-10);
   padding-bottom: var(--space-16);
   min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
 }
 
 /* ════════════════ Sidebar ════════════════ */

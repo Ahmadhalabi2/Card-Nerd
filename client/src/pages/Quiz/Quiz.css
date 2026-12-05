@@ -6,6 +6,7 @@
   position: relative;
   isolation: isolate;
   min-height: calc(100vh - 160px);
+  min-height: calc(100dvh - 160px);
   padding-block: var(--space-12) var(--space-20, 80px);
   overflow-x: clip;
 }
