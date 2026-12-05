@@ -182,6 +182,14 @@
 }
 
 .co-inv-name { min-width: 0; }
+/* صورة اللعبة الصغيرة بمعاينة الفاتورة */
+.co-inv-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  vertical-align: middle;
+}
 
 .co-inv-total {
   display: flex;

@@ -510,3 +510,11 @@
 @media (prefers-reduced-motion: reduce) {
   .acp-backdrop, .acp-dialog { animation-duration: 0.01ms; }
 }
+/* ملاحظة لما توصل الكمية لكل النسخ المتوفرة */
+.acp-qty-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--gold);
+  font-size: var(--fs-xs, 12px);
+}
+[data-theme='light'] .acp-qty-note { color: #8F5C00; }

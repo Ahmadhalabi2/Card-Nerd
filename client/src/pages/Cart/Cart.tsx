@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Tote, Trash } from '@phosphor-icons/react'
 import { EmptyState, PageShell } from '../../components/ui/ui'
@@ -34,7 +34,6 @@ export default function Cart() {
   const { items, update, removeFromCart } = useShopActions()
   const navigate = useNavigate()
   const { isAdmin } = useAuth()
-  const [editingKey, setEditingKey] = useState<string | null>(null)
 
   const groups = useMemo(
     () =>
@@ -108,7 +107,9 @@ export default function Cart() {
                   {group.map((item) => (
                     <div key={item.key} className={`cart-mini-item ${isRental ? 'is-rental' : 'is-purchase'}`}>
                       <div className="cart-mini-item-top">
-                        <div className="cart-mini-item-icon">🏝️</div>
+                        <div className={`cart-mini-item-icon${item.image ? ' has-img' : ''}`}>
+                          {item.image ? <img src={item.image} alt="" loading="lazy" /> : '🏝️'}
+                        </div>
                         <div className="cart-mini-item-info">
                           <h3>{item.name}</h3>
                           <p>
@@ -126,41 +127,28 @@ export default function Cart() {
                           >
                             <Trash size={16} weight="regular" />
                           </button>
-                          <button
-                            type="button"
-                            className="cart-mini-edit"
-                            aria-expanded={editingKey === item.key}
-                            onClick={() => setEditingKey(editingKey === item.key ? null : item.key)}
-                          >
-                            {t('تعديل', 'Edit')}
-                          </button>
-                        </div>
-                      </div>
-
-                      {editingKey === item.key && (
-                        <div className="cart-mini-item-edit">
-                          <span>{t('الكمية:', 'Quantity:')}</span>
-                          <div className="cart-mini-qty">
+                          <div className="cart-mini-qty" role="group" aria-label={t('الكمية', 'Quantity')}>
                             <button
                               type="button"
                               onClick={() => update(item.key, { quantity: item.quantity - 1 })}
                               disabled={item.quantity <= 1}
-                              aria-label="-"
+                              aria-label={t('إنقاص الكمية', 'Decrease quantity')}
                             >
-                              <Minus size={12} />
+                              <Minus size={14} weight="bold" />
                             </button>
-                            <b>{item.quantity}</b>
+                            <b aria-live="polite">{item.quantity}</b>
                             <button
                               type="button"
                               onClick={() => update(item.key, { quantity: item.quantity + 1 })}
-                              disabled={item.quantity >= 99}
-                              aria-label="+"
+                              disabled={item.quantity >= (item.maxQty ?? 99)}
+                              aria-label={t('زيادة الكمية', 'Increase quantity')}
+                              title={item.quantity >= (item.maxQty ?? 99) ? t('هاد كل المتوفر', "That's all in stock") : undefined}
                             >
-                              <Plus size={12} />
+                              <Plus size={14} weight="bold" />
                             </button>
                           </div>
                         </div>
-                      )}
+                      </div>
 
                       {isRental && (
                         <div className="cart-mini-item-bottom">
