@@ -217,9 +217,9 @@ export const subscriptionsApi = {
 
 /* ═══════════════════════ إدارة الاشتراكات (مدير) ═══════════════════════ */
 export const adminSubscriptionsApi = {
-  /** كل طلبات الاشتراك، مع فلتر اختياري بالحالة */
-  list: (status?: string, signal?: AbortSignal) =>
-    api.get(`/admin/subscriptions${qs(status ? { status } : {})}`, { signal }),
+  /** طلبات الاشتراك (بصفحات cursor)، مع فلتر اختياري بالحالة */
+  list: (params: { status?: string; cursor?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/subscriptions${qs(params)}`, { signal }),
   /** قبول طلب PENDING (بعد استلام الدفعة) */
   approve: (id: number) => api.patch(`/admin/subscriptions/${id}/approve`),
   /** رفض طلب PENDING */

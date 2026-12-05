@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { CheckCircle, CreditCard, XCircle } from '@phosphor-icons/react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CheckCircle, CreditCard, SpinnerGap, XCircle } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
@@ -7,9 +7,9 @@ import { useConfirm } from '../../context/ConfirmContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { errorMessage } from '../../lib/api'
 import { adminSubscriptionsApi } from '../../lib/endpoints'
+import { loadAdminPending, subscriptionsPage } from '../../lib/adminData'
 import { formatDate, formatPrice } from '../../lib/format'
 import type { Subscription, SubscriptionStatus } from '../../lib/types'
-import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
 import AdminNav from './AdminNav'
 import './AdminCafes.css'
@@ -27,23 +27,55 @@ const STATUS: Record<SubscriptionStatus, [ar: string, en: string, tone: Tone]> =
 type Filter = 'ALL' | SubscriptionStatus
 const FILTERS: Filter[] = ['PENDING', 'APPROVED', 'ACTIVE', 'ALL']
 
-/** الرد ممكن يجي مصفوفة أو { items } (cursor) — منقبل الشكلين */
-function toRows(data: unknown): Subscription[] {
-  if (Array.isArray(data)) return data as Subscription[]
-  const items = (data as { items?: unknown } | null)?.items
-  return Array.isArray(items) ? (items as Subscription[]) : []
-}
-
 export default function AdminSubscriptions() {
   const { t } = usePreferences()
   usePageMeta(t('إدارة الاشتراكات', 'Manage subscriptions'), undefined, { noindex: true })
   const { notify } = useToast()
   const confirm = useConfirm()
   const [filter, setFilter] = useState<Filter>('PENDING')
-  const { data, error, loading, reload } = useAsync((signal) => adminSubscriptionsApi.list(undefined, signal), [])
+  const [all, setAll] = useState<Subscription[]>([])
+  const [next, setNext] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const [busyId, setBusyId] = useState<number | null>(null)
 
-  const all = useMemo(() => toRows(data), [data])
+  /** أول صفحة (بتبدّل القائمة كلها) */
+  const reload = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const page = subscriptionsPage(await adminSubscriptionsApi.list({}))
+      setAll(page.items)
+      setNext(page.next)
+      setLoaded(true)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void reload()
+  }, [reload])
+
+  /** الصفحة التالية (بتنضاف تحت اللي انعرض) */
+  async function loadMore() {
+    if (!next) return
+    setLoadingMore(true)
+    try {
+      const page = subscriptionsPage(await adminSubscriptionsApi.list({ cursor: next }))
+      setAll((prev) => [...prev, ...page.items.filter((n) => !prev.some((p) => p.id === n.id))])
+      setNext(page.next)
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
   const rows = filter === 'ALL' ? all : all.filter((s) => s.status === filter)
   const count = (f: Filter) => (f === 'ALL' ? all.length : all.filter((s) => s.status === f).length)
 
@@ -65,7 +97,8 @@ export default function AdminSubscriptions() {
     try {
       await (approve ? adminSubscriptionsApi.approve(s.id) : adminSubscriptionsApi.reject(s.id))
       notify(approve ? t('تم قبول الطلب.', 'Request approved.') : t('تم رفض الطلب.', 'Request rejected.'))
-      reload()
+      void reload()
+      void loadAdminPending(true)
     } catch (err) {
       notify(errorMessage(err), 'error')
     } finally {
@@ -98,11 +131,11 @@ export default function AdminSubscriptions() {
           </div>
         </div>
 
-        {loading && !data ? (
+        {loading && !loaded ? (
           <TableSkeleton rows={6} cols={6} />
         ) : error ? (
-          <ErrorState error={error} onRetry={reload} />
-        ) : rows.length === 0 ? (
+          <ErrorState error={error} onRetry={() => void reload()} />
+        ) : rows.length === 0 && !next ? (
           <EmptyState icon={<CreditCard size={28} />} title={t('ما في طلبات اشتراك بهالفلتر', 'No subscription requests match this filter')} />
         ) : (
           <div className="ui-table-wrap">
@@ -148,6 +181,18 @@ export default function AdminSubscriptions() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {next && !loading && !error && (
+          <div className="adm-more">
+            {rows.length === 0 && (
+              <p>{t('ما في طلبات بهالفلتر ضمن اللي انحمّل. في طلبات أقدم لسا.', 'No matches in what is loaded so far. There are older requests.')}</p>
+            )}
+            <button type="button" className="ui-btn ui-btn--ghost" onClick={loadMore} disabled={loadingMore}>
+              {loadingMore && <SpinnerGap size={16} className="ui-spin" aria-hidden="true" />}
+              {loadingMore ? t('جارٍ التحميل…', 'Loading…') : t('تحميل المزيد', 'Load more')}
+            </button>
           </div>
         )}
       </section>

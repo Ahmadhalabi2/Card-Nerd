@@ -643,3 +643,19 @@
     transition: none;
   }
 }
+
+/* عدّاد الطلبات والاشتراكات المعلّقة جنب «لوحة التحكم» (للأدمن) */
+.nav-link-dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-inline-start: var(--space-2);
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--danger-solid);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-black);
+  line-height: 1;
+}

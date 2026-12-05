@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Heart, MagnifyingGlass, SlidersHorizontal, X } from '@phosphor-icons/react'
 
@@ -161,29 +161,45 @@ export default function Games() {
   const { data, error, loading, reload } = useAsync(() => loadCatalog(), [])
   const { favorites } = useShopActions()
 
-  const category = params.get('category') ?? ALL
-  const [search, setSearch] = useState('')
-  // الفلاتر بتبلش من الرابط إذا جاية من «محتار؟»، وإلا «الكل»
+  // كل الفلاتر والبحث والترتيب محفوظين بالرابط: الزبون ينسخه وبيبعته وبيفتح نفس النتيجة
   const fromUrl = (key: keyof typeof FILTER_VALUES) => {
     const v = params.get(key)
     return v && (FILTER_VALUES[key] as readonly string[]).includes(v) ? v : ALL
   }
-  const [players, setPlayers] = useState(() => fromUrl('players'))
-  const [time, setTime] = useState(() => fromUrl('time'))
-  const [age, setAge] = useState(() => fromUrl('age'))
-  const [difficulty, setDifficulty] = useState(() => fromUrl('level'))
+  const category = params.get('category') ?? ALL
+  const players = fromUrl('players')
+  const time = fromUrl('time')
+  const age = fromUrl('age')
+  const difficulty = fromUrl('level')
+  const sortParam = params.get('sort')
+  const sort: SortKey = SORT_KEYS.includes(sortParam as SortKey) ? (sortParam as SortKey) : 'default'
+  const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
-  const [sort, setSort] = useState<SortKey>(() => {
-    const v = params.get('sort')
-    return SORT_KEYS.includes(v as SortKey) ? (v as SortKey) : 'default'
-  })
 
-  const setCategory = (value: string) => {
-    const next = new URLSearchParams(params)
-    if (value === ALL) next.delete('category')
-    else next.set('category', value)
-    setParams(next, { replace: true })
-  }
+  /** بيحدّث بارامتر واحد بالرابط (القيمة الافتراضية/الفاضية بتنشال منه) */
+  const setParam = (key: string, value: string, empty: string = ALL) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (!value || value === empty) next.delete(key)
+        else next.set(key, value)
+        return next
+      },
+      { replace: true },
+    )
+
+  const setCategory = (value: string) => setParam('category', value)
+  const setPlayers = (value: string) => setParam('players', value)
+  const setTime = (value: string) => setParam('time', value)
+  const setAge = (value: string) => setParam('age', value)
+  const setDifficulty = (value: string) => setParam('level', value)
+
+  // البحث بينكتب للرابط بعد ما يوقف الزبون عن الكتابة (بدون ما نعبّي سجل المتصفح)
+  useEffect(() => {
+    const id = window.setTimeout(() => setParam('q', search.trim(), ''), 300)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search])
 
   const categoryName = useMemo(() => new Map(data?.categories.map((c) => [c.id, c.name]) ?? []), [data])
 
@@ -205,13 +221,7 @@ export default function Games() {
     [t],
   )
 
-  const changeSort = (value: string) => {
-    setSort(value as SortKey)
-    const next = new URLSearchParams(params)
-    if (value === 'default') next.delete('sort')
-    else next.set('sort', value)
-    setParams(next, { replace: true })
-  }
+  const changeSort = (value: string) => setParam('sort', value, 'default')
 
   const visibleGames = useMemo(() => {
     const games = data?.games ?? []
@@ -234,12 +244,7 @@ export default function Games() {
 
   const resetFilters = () => {
     setSearch('')
-    setParams(new URLSearchParams(), { replace: true }) // الفئة وفلاتر «محتار؟» من الرابط
-    setPlayers(ALL)
-    setTime(ALL)
-    setAge(ALL)
-    setDifficulty(ALL)
-    setSort('default')
+    setParams(new URLSearchParams(), { replace: true }) // الفئة والفلاتر والترتيب كلها من الرابط
     setOnlyFavorites(false)
   }
 

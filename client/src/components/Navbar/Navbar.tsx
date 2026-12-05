@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useHomeLink } from '../../lib/useHomeLink'
+import { useAdminPending } from '../../lib/useAdminPending'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -16,6 +17,8 @@ export default function Navbar() {
   const { user, isAdmin } = useAuth()
   const { count } = useCart()
   const closeMenu = useCallback(() => setOpen(false), [])
+  const pending = useAdminPending(isAdmin)
+  const pendingTotal = (pending?.orders ?? 0) + (pending?.subscriptions ?? 0)
   const onHomeClick = useHomeLink(closeMenu)
 
   // المدير بيشوف أدوات الإدارة بس: بلا روابط الموقع العامة وبلا سلة (حسابات الإدارة ما بتطلب)
@@ -49,6 +52,11 @@ export default function Navbar() {
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.to === '/' || link.to === '/admin'} onClick={link.to === '/' ? onHomeClick : closeMenu}>
               {link.label}
+              {isAdmin && link.to === '/admin' && pendingTotal > 0 && (
+                <span className="nav-link-dot" aria-label={t(`${pendingTotal} طلب معلّق`, `${pendingTotal} pending`)}>
+                  {pendingTotal > 99 ? '99+' : pendingTotal}
+                </span>
+              )}
             </NavLink>
           ))}
 

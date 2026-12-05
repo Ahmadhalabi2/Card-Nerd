@@ -1,12 +1,13 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowsClockwise, CalendarCheck, ClockCountdown, Coins, Hourglass, Package, Storefront, Tag, Warning, WarningCircle,
+  ArrowLeft, ArrowsClockwise, CalendarCheck, ClockCountdown, Coins, DownloadSimple, Hourglass, Package, Storefront, Tag, Warning, WarningCircle,
 } from '@phosphor-icons/react'
 
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'
+import { downloadCsv, ordersToCsv } from '../../lib/adminData'
 import { formatPrice, ORDER_STATUS_LABEL } from '../../lib/format'
 import { locale } from '../../lib/i18n'
 import { useAsync } from '../../lib/useAsync'
@@ -30,10 +31,21 @@ export default function AdminDashboard() {
       title={t('لوحة التحكم', 'Dashboard')}
       subtitle={t('نظرة سريعة على الطلبات والإيجارات والمخزون.', 'A quick look at orders, rentals and stock.')}
       actions={
-        <button type="button" className="ui-btn ui-btn--ghost" onClick={reload} disabled={loading}>
-          <ArrowsClockwise size={15} className={loading ? 'ui-spin' : ''} aria-hidden="true" />
-          {t('تحديث', 'Refresh')}
-        </button>
+        <>
+          <button
+            type="button"
+            className="ui-btn ui-btn--ghost"
+            disabled={!data}
+            onClick={() => data && downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, ordersToCsv(data.orders))}
+          >
+            <DownloadSimple size={15} aria-hidden="true" />
+            {t('تصدير الطلبات CSV', 'Export orders CSV')}
+          </button>
+          <button type="button" className="ui-btn ui-btn--ghost" onClick={reload} disabled={loading}>
+            <ArrowsClockwise size={15} className={loading ? 'ui-spin' : ''} aria-hidden="true" />
+            {t('تحديث', 'Refresh')}
+          </button>
+        </>
       }
     >
       <AdminNav />
