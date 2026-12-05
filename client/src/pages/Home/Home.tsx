@@ -10,7 +10,6 @@ import StepsJourney, { type JourneyStep } from '../../components/StepsJourney/St
 import TestimonialsCarousel from '../../components/TestimonialsCarousel/TestimonialsCarousel'
 import GamesCarousel, { type GameItem } from '../../components/GamesCarousel/GamesCarousel'
 import TypesCarousel, { type TypeItem } from '../../components/TypesCarousel/TypesCarousel'
-import HomeSubscriptions from '../../components/HomeSubscriptions/HomeSubscriptions'
 import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import { categoryVisual } from '../../lib/categoryIcons'
 
@@ -553,9 +552,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* ══════════════════════ SUBSCRIPTIONS ══════════════════════ */}
-      <HomeSubscriptions />
 
       {/* ══════════════════════ ASSISTANT ══════════════════════ */}
       <section className="container assistant-banner">
