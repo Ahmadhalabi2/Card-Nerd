@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { GameController, Receipt, Shapes, SquaresFour, Storefront } from '@phosphor-icons/react'
+import { CreditCard, GameController, Receipt, Shapes, SquaresFour, Storefront } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import './AdminDashboard.css'
 
@@ -11,6 +11,7 @@ export default function AdminNav() {
     { to: '/admin/games',      end: false, Icon: GameController, label: t('الألعاب',   'Games')      },
     { to: '/admin/cafes',      end: false, Icon: Storefront,     label: t('المقاهي',   'Cafés')      },
     { to: '/admin/orders',     end: false, Icon: Receipt,        label: t('الطلبات',   'Orders')     },
+    { to: '/admin/subscriptions', end: false, Icon: CreditCard,  label: t('الاشتراكات', 'Subscriptions') },
     { to: '/admin/categories', end: false, Icon: Shapes,         label: t('التصنيفات', 'Categories') },
   ]
   return (

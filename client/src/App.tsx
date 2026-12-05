@@ -62,6 +62,7 @@ const AdminCategories = page(() => import('./pages/Admin/AdminCategories'))
 const AdminDashboard = page(() => import('./pages/Admin/AdminDashboard'))
 const AdminGames = page(() => import('./pages/Admin/AdminGames'))
 const AdminGameEdit = page(() => import('./pages/Admin/AdminGameEdit'))
+const AdminSubscriptions = page(() => import('./pages/Admin/AdminSubscriptions'))
 const AdminCafes = page(() => import('./pages/Admin/AdminCafes'))
 const AdminCafeEdit = page(() => import('./pages/Admin/AdminCafeEdit'))
 const Subscriptions = page(() => import('./pages/Subscriptions/Subscriptions'))
@@ -123,6 +124,7 @@ export default function App() {
           <Route path="/admin/categories" element={<RequireAuth admin><AdminCategories /></RequireAuth>} />
         <Route path="/admin/games" element={<RequireAuth admin><AdminGames /></RequireAuth>} />
         <Route path="/admin/games/:id" element={<RequireAuth admin><AdminGameEdit /></RequireAuth>} />
+        <Route path="/admin/subscriptions" element={<RequireAuth admin><AdminSubscriptions /></RequireAuth>} />
         <Route path="/admin/cafes" element={<RequireAuth admin><AdminCafes /></RequireAuth>} />
         <Route path="/admin/cafes/:id" element={<RequireAuth admin><AdminCafeEdit /></RequireAuth>} />
 
