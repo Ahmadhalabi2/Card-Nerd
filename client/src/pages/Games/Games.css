@@ -4,6 +4,7 @@
 
 .games-page {
   min-height: calc(100vh - 150px);
+  min-height: calc(100dvh - 150px);
   padding: var(--space-16) var(--gutter) var(--space-20);
   color: var(--text);
 }

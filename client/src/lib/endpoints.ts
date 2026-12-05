@@ -215,6 +215,17 @@ export const subscriptionsApi = {
     api.patch(`/subscriptions/${id}/weeks/${week}/selections`, { games }),
 }
 
+/* ═══════════════════════ إدارة الاشتراكات (مدير) ═══════════════════════ */
+export const adminSubscriptionsApi = {
+  /** طلبات الاشتراك، مع فلتر اختياري بالحالة */
+  list: (params: { status?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/subscriptions${qs(params)}`, { signal }),
+  /** قبول طلب PENDING (بعد استلام الدفعة) */
+  approve: (id: number) => api.patch(`/admin/subscriptions/${id}/approve`),
+  /** رفض طلب PENDING */
+  reject: (id: number) => api.patch(`/admin/subscriptions/${id}/reject`),
+}
+
 /* ═══════════════════════ طلبات انضمام المقاهي ═══════════════════════ */
 export const cafeApplicationsApi = {
   /** تقديم طلب انضمام مقهى */

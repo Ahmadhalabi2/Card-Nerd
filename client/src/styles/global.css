@@ -220,3 +220,27 @@ img[src="undefined"] {
   background: rgb(var(--gold-rgb) / 0.26);
   border-color: rgb(var(--gold-rgb) / 0.6);
 }
+
+
+/* ═══════════════════ لمس وموبايل (iOS / Android) ═══════════════════ */
+
+/* بلا تأخير النقر المزدوج ولا تكبير غير مقصود عند الضغط السريع */
+a,
+button,
+[role='button'],
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+/* iOS Safari بيكبّر الصفحة تلقائياً لما تركّز على حقل خطه أصغر من 16px */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

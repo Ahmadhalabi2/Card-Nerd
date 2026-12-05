@@ -1,12 +1,13 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowsClockwise, CalendarCheck, ClockCountdown, Coins, Hourglass, Package, Storefront, Tag, Warning, WarningCircle,
+  ArrowLeft, ArrowsClockwise, CalendarCheck, ClockCountdown, Coins, DownloadSimple, Hourglass, Package, Storefront, Tag, Warning, WarningCircle,
 } from '@phosphor-icons/react'
 
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'
+import { downloadCsv, ordersToCsv } from '../../lib/adminData'
 import { formatPrice, ORDER_STATUS_LABEL } from '../../lib/format'
 import { locale } from '../../lib/i18n'
 import { useAsync } from '../../lib/useAsync'
@@ -25,14 +26,26 @@ export default function AdminDashboard() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('لوحة التحكم', 'Dashboard')}
       subtitle={t('نظرة سريعة على الطلبات والإيجارات والمخزون.', 'A quick look at orders, rentals and stock.')}
       actions={
-        <button type="button" className="ui-btn ui-btn--ghost" onClick={reload} disabled={loading}>
-          <ArrowsClockwise size={15} className={loading ? 'ui-spin' : ''} aria-hidden="true" />
-          {t('تحديث', 'Refresh')}
-        </button>
+        <>
+          <button
+            type="button"
+            className="ui-btn ui-btn--ghost"
+            disabled={!data}
+            onClick={() => data && downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, ordersToCsv(data.orders))}
+          >
+            <DownloadSimple size={15} aria-hidden="true" />
+            {t('تصدير الطلبات CSV', 'Export orders CSV')}
+          </button>
+          <button type="button" className="ui-btn ui-btn--ghost" onClick={reload} disabled={loading}>
+            <ArrowsClockwise size={15} className={loading ? 'ui-spin' : ''} aria-hidden="true" />
+            {t('تحديث', 'Refresh')}
+          </button>
+        </>
       }
     >
       <AdminNav />
@@ -279,12 +292,11 @@ function RevenueSplit({ rent, buy }: { rent: number; buy: number }) {
 
 /** أعمدة يومية: سلسلة وحدة (لون واحد)، تلميح لكل عمود، وجدول مخفي لقارئ الشاشة */
 function DailyChart({ days }: { days: DayPoint[] }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const max = Math.max(1, ...days.map((d) => d.count))
   // خطوط شبكة بأرقام صحيحة نضيفة
   const top = max <= 4 ? max : Math.ceil(max / 2) * 2
   const ticks = top <= 4 ? Array.from({ length: top + 1 }, (_, i) => i) : [0, top / 2, top]
-  const { language } = usePreferences()
   // بالعربي أسماء الأشهر طويلة ("تشرين الثاني")، فمنكتب التاريخ بالأرقام
   const fmtDay = (d: Date) =>
     language === 'ar'

@@ -54,7 +54,8 @@ export default function AdminCategories() {
 
   return (
     <PageShell
-      eyebrow={t('لوحة التحكم', 'Dashboard')}
+      className="adm-page"
+      eyebrow={t('الإدارة', 'Admin')}
       title={t('التصنيفات', 'Categories')}
       subtitle={t('تصنيفات الألعاب اللي بتظهر بالفلاتر وبالصفحة الرئيسية.', 'Game categories shown in the filters and on the home page.')}
     >
@@ -98,14 +99,14 @@ export default function AdminCategories() {
                       <tr key={c.id}>
                         <td data-label="#">{c.id}</td>
                         <td className="ui-td-main"><b>{c.name}</b></td>
-                        <td data-label={t('الوصف', 'Description')} style={{ whiteSpace: 'normal', color: 'var(--muted)' }}>{c.description ?? '—'}</td>
+                        <td className="acat-desc" data-label={t('الوصف', 'Description')}>{c.description ?? '—'}</td>
                         <td className="ui-td-actions">
-                          <span style={{ display: 'inline-flex', gap: 6 }}>
+                          <span className="acat-actions">
                             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setEditing(c.id)} aria-label={t(`تعديل ${c.name}`, `Edit ${c.name}`)}>
-                              <PencilSimpleLine size={14} />
+                              <PencilSimpleLine size={14} aria-hidden="true" />
                             </button>
                             <button type="button" className="ui-btn ui-btn--danger ui-btn--sm" onClick={() => remove(c)} aria-label={t(`حذف ${c.name}`, `Delete ${c.name}`)}>
-                              <TrashSimple size={14} />
+                              <TrashSimple size={14} aria-hidden="true" />
                             </button>
                           </span>
                         </td>
@@ -176,11 +177,11 @@ function CategoryForm({
       <FormError message={error} />
       <div className="ui-page-actions">
         <button type="submit" className="ui-btn ui-btn--sm" disabled={saving}>
-          {initial ? <FloppyDiskBack size={14} /> : <Plus size={14} />} {saving ? t('جارٍ الحفظ...', 'Saving...') : initial ? t('حفظ', 'Save') : t('إضافة', 'Add')}
+          {initial ? <FloppyDiskBack size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />} {saving ? t('جارٍ الحفظ...', 'Saving...') : initial ? t('حفظ', 'Save') : t('إضافة', 'Add')}
         </button>
         {onCancel && (
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={onCancel}>
-            <X size={14} /> {t('إلغاء', 'Cancel')}
+            <X size={14} aria-hidden="true" /> {t('إلغاء', 'Cancel')}
           </button>
         )}
       </div>

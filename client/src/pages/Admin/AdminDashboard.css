@@ -21,50 +21,14 @@
   --a-card: var(--surface, #1b1a40);
   --a-inner: var(--surface-sunken, #15143a);
   --a-line: var(--divider, rgb(255 255 255 / 0.08));
-  --a-edge: rgb(var(--gold-rgb, 246 185 77) / 0.32);
+  --a-edge: var(--border, rgb(255 255 255 / 0.1));
   --a-gold: var(--gold, #f6b94d);
-  --a-gold-dark: #c98f2a;
+  --a-gold-dark: var(--gold-dark, #b8862e);
+  --a-chip: var(--surface-2, rgb(0 0 0 / 0.28));
+  --a-hover: var(--surface-2, rgb(255 255 255 / 0.05));
   --a-muted: var(--muted, #a9a7c4);
   --a-head: var(--heading, #fff);
 }
-
-/* ───────── التبويبات ───────── */
-.adm-tabs {
-  display: flex;
-  gap: var(--space-1);
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: var(--space-6);
-  padding: 5px;
-  overflow-x: auto;
-  border: 1.5px solid var(--a-edge);
-  border-radius: var(--r-pill);
-  background: var(--a-card);
-}
-
-.adm-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 9px var(--space-4);
-  border-radius: var(--r-pill);
-  color: var(--a-muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-heavy);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-
-.adm-tab:hover { color: var(--a-head); }
-
-.adm-tab.is-active {
-  background: var(--a-gold);
-  color: #1b1a2e;
-  box-shadow: 0 3px 0 var(--a-gold-dark);
-}
-
-.adm-tab:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
 
 /* ───────── الهيكل ───────── */
 .adm {
@@ -87,7 +51,7 @@
   border: 1.5px solid var(--a-edge);
   border-radius: 28px;
   background: var(--a-card);
-  box-shadow: 0 12px 0 -6px rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow-sm);
 }
 
 .adm-card-head {
@@ -113,7 +77,7 @@
 .adm-muted {
   padding: 4px 12px;
   border-radius: var(--r-pill);
-  background: rgb(0 0 0 / 0.28);
+  background: var(--a-chip);
   color: var(--a-muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
@@ -172,7 +136,7 @@
   border: 1.5px solid var(--a-edge);
   border-radius: 24px;
   background: var(--a-card);
-  box-shadow: 0 10px 0 -6px rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow-sm);
   color: var(--text, #fff);
   text-decoration: none;
   transition: border-color var(--dur-fast), transform var(--dur-fast);
@@ -279,7 +243,7 @@
   transition: opacity var(--dur-fast), filter var(--dur-fast);
 }
 
-.adm-chart-bars li.is-today .adm-chart-bar { opacity: 1; box-shadow: 0 0 0 2px rgb(246 185 77 / 0.25); }
+.adm-chart-bars li.is-today .adm-chart-bar { opacity: 1; box-shadow: 0 0 0 2px rgb(var(--gold-rgb) / 0.3); }
 .adm-chart-col:hover .adm-chart-bar,
 .adm-chart-col:focus-visible .adm-chart-bar { opacity: 1; filter: brightness(1.1); }
 
@@ -294,8 +258,8 @@
   padding: var(--space-2) var(--space-3);
   border: 1.5px solid var(--a-edge);
   border-radius: 12px;
-  background: #11102f;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
+  background: var(--surface-2, #11102f);
+  box-shadow: var(--shadow-md);
   color: var(--a-muted);
   font-size: var(--fs-2xs);
   text-align: start;
@@ -362,7 +326,7 @@
   transition: background-color var(--dur-fast);
 }
 
-.adm-bars a:hover { background: rgb(255 255 255 / 0.05); }
+.adm-bars a:hover { background: var(--a-hover); }
 .adm-bars a:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 1px; }
 .adm-bars--games .adm-bars-row { grid-template-columns: 24px minmax(70px, 120px) minmax(0, 1fr) 30px; }
 
@@ -378,7 +342,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: var(--r-pill);
-  background: rgb(0 0 0 / 0.32);
+  background: var(--a-chip);
 }
 
 .adm-bars-fill {
@@ -404,7 +368,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.32);
+  background: var(--a-chip);
   color: var(--a-gold);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-black);
@@ -448,7 +412,7 @@
   flex: none;
   padding: 4px 12px;
   border-radius: var(--r-pill);
-  background: rgb(0 0 0 / 0.32);
+  background: var(--a-chip);
   color: var(--a-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-heavy);

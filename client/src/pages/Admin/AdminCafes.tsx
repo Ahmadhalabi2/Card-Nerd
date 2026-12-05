@@ -67,6 +67,7 @@ export default function AdminCafes() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('إدارة المقاهي', 'Manage cafés')}
       subtitle={t('مقاهي الشركاء: أضف مقهى جديد أو عدّل بياناته وصوره وألعابه.', 'Partner cafés: add a new café or edit its details, images and games.')}

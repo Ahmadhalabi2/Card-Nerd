@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { MagnifyingGlass, PencilSimpleLine, Plus, GameController } from '@phosphor-icons/react'
 
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
@@ -17,15 +17,9 @@ type StatusFilter = 'all' | 'ACTIVE' | 'INACTIVE' | 'low'
 
 export default function AdminGames() {
   const { t } = usePreferences()
-  const location = useLocation()
   usePageMeta(t('إدارة الألعاب', 'Manage games'), undefined, { noindex: true })
   const { data, error, loading, reload } = useAsync(() => loadCatalog(), [])
-  
-  // Reload data when navigating back to this page
-  useEffect(() => {
-    reload()
-  }, [location.pathname]) // Reload when path changes (e.g., back from /admin/games/14)
-  
+
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
@@ -54,6 +48,7 @@ export default function AdminGames() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('إدارة الألعاب', 'Manage games')}
       subtitle={t('كل ألعاب المكتبة: عدّل التفاصيل والأسعار والمخزون والحالة.', 'Every game in the library: edit details, prices, stock and status.')}

@@ -187,11 +187,11 @@ export default function AdminGameEdit() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     const errs = validate(form)
+    setErrors(errs)
     if (isNew && newFiles.length === 0) {
       notify(t('لازم تختار صورة وحدة على الأقل (الأولى أو المحدد هي الأساسية)', 'Pick at least one image (the selected one becomes primary)'), 'error')
       return
     }
-    setErrors(errs)
     if (Object.keys(errs).length) {
       notify(t('في حقول بدها تصحيح', 'Some fields need fixing'), 'error')
       return
@@ -234,7 +234,7 @@ export default function AdminGameEdit() {
     const ok = await confirm({
       title: t(`حذف «${game.data.name}»؟`, `Delete “${game.data.name}”?`),
       message: t(
-        'اللعبة رح تنحذف ناعياً (ما بتنشال من قاعدة البيانات) وما رح تظهر بالموقع.',
+        'اللعبة رح تنحذف ناعماً (ما بتنشال من قاعدة البيانات) وما رح تظهر بالموقع.',
         'The game will be soft-deleted (kept in the database) and hidden from the site.',
       ),
       confirmLabel: t('حذف', 'Delete'),
@@ -284,7 +284,8 @@ export default function AdminGameEdit() {
 
   return (
     <PageShell
-      eyebrow={t('إدارة الألعاب', 'Manage games')}
+      className="adm-page"
+      eyebrow={t('الإدارة', 'Admin')}
       title={title}
       actions={
         <Link className="ui-btn ui-btn--ghost" to="/admin/games">

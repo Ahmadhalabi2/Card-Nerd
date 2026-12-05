@@ -458,3 +458,10 @@
   .agm-seg button,
   .agm-media-del { transition: none; }
 }
+
+/* صور المقهى (صفحة تعديل المقهى) */
+.agm-media--spaced { margin-bottom: var(--space-3); }
+.agm-media--spaced-top { margin-top: var(--space-2); }
+.agm-media figure.agm-pick { cursor: pointer; }
+.agm-fhint--tight { margin-top: var(--space-1); }
+.agm-upload { margin-top: var(--space-2); }

@@ -16,12 +16,12 @@ export default function NotFound(props: NotFoundProps) {
   const { t } = usePreferences()
   const title =
     props.title ??
-    t('يبدو إنو النرد وقع برا الطاولة… أو هالخدمة لسا عم تتجهّز!', 'Looks like the dice rolled off the table… or this page is still loading up!')
+    t('يبدو إنو النرد وقع برا الطاولة… والصفحة ضاعت!', 'Looks like the dice rolled off the table… and the page got lost!')
   const message =
     props.message ??
     t(
-      'قسم الاشتراكات حالياً قيد التجهيز لتقدملكم تجربة وأحلى فريبة. بس ما مكتبة الألعاب وحجوزات المقاهي جاهزين لسهرتك هلأ!',
-      'The subscriptions section is being prepped to give you an even better experience soon. But our game library and café bookings are ready for your night right now!',
+      'الصفحة اللي عم تدور عليها مش موجودة أو انتقلت لمكان تاني. بس مكتبة الألعاب وحجوزات المقاهي جاهزين لسهرتك هلأ!',
+      "The page you're looking for doesn't exist or has moved. But our game library and café bookings are ready for your night right now!",
     )
   usePageMeta(t('الصفحة مش موجودة', 'Page not found'), undefined, { noindex: true })
 
@@ -40,7 +40,7 @@ export default function NotFound(props: NotFoundProps) {
         {/* بادج علوي */}
         <div className="nf-top-badge">
           <DiceThree size={14} weight="fill" aria-hidden="true" />
-          {t('قسم الاشتراكات قيد التجهيز حالياً', 'Subscriptions section coming soon')}
+          {t('الصفحة مش موجودة', 'Page not found')}
         </div>
 
         {/* كود 404 */}
