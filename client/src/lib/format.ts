@@ -42,6 +42,7 @@ export const ITEM_STATUS_LABEL = i18nLabels<OrderItemStatus>({
   PREPARING: ['قيد التجهيز', 'Being prepared'],
   DELIVERING: ['بالطريق', 'On the way'],
   DELIVERED: ['تم التسليم', 'Delivered'],
+  RETURNED: ['تم الإرجاع', 'Returned'],
   COMPLETED: ['مكتمل', 'Completed'],
 })
 
@@ -53,6 +54,7 @@ export const STATUS_TONE: Record<OrderStatus | OrderItemStatus, 'gold' | 'info' 
   PREPARING: 'blue',
   DELIVERING: 'orange',
   DELIVERED: 'success',
+  RETURNED: 'info',
   COMPLETED: 'success',
 }
 

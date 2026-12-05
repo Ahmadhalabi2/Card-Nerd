@@ -90,6 +90,7 @@ const getStatusInfo = (t: T): Record<OrderItemStatus, string> => ({
   PREPARING: t('عم نجهّز الألعاب ونتأكد إنها كاملة ونضيفة.', "We're getting the games ready and making sure they're complete and clean."),
   DELIVERING: t('اللعبة طالعة لعنوانك.', 'The game is on its way to your address.'),
   DELIVERED: t('وصلتك! بالإيجار، من هون بيبلّش عدّ الأيام.', "It's arrived! For rentals, this is when the day count starts."),
+  RETURNED: t('رجعت اللعبة وعم نفحصها.', 'The game is back and we are inspecting it.'),
   COMPLETED: t('بالإيجار: رجعت اللعبة وانفحصت. بالشراء: صارت إلك.', "Rentals: the game is back and inspected. Purchases: it's all yours."),
 })
 
