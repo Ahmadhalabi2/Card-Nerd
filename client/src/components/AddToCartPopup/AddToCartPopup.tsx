@@ -72,14 +72,16 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
   const [address,  setAddress]  = useState(t('دمشق - المزة', 'Damascus - Mazzeh'))
-  // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وبتضل مكبوسة (طلب محمد، 5 كانون الأول)
-  const agreeKey = `kart-agreed:${mode}`
+  // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وحدة (إيجار أو شراء) وبتضل مكبوسة بالاتنين (طلب محمد، 5 كانون الأول)
   const [agreed,   setAgreedState] = useState(() => {
-    try { return localStorage.getItem(agreeKey) === '1' } catch { return false }
+    try { return ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].some((k) => localStorage.getItem(k) === '1') } catch { return false }
   })
   const setAgreed = (v: boolean) => {
     setAgreedState(v)
-    try { if (v) localStorage.setItem(agreeKey, '1'); else localStorage.removeItem(agreeKey) } catch { /* تخزين ممنوع */ }
+    try {
+      if (v) localStorage.setItem('kart-agreed', '1')
+      else ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].forEach((k) => localStorage.removeItem(k))
+    } catch { /* تخزين ممنوع */ }
   }
   /* الكمية ما بتتعدى النسخ المتوفرة من اللعبة */
   const maxQty = maxQtyOf(game.available_quantity)
