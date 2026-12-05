@@ -30,13 +30,11 @@ interface QuantityFieldProps {
   onChange: (n: number) => void
   incLabel: string
   decLabel: string
-  max: number
-  maxNote?: string
 }
 
-function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNote }: QuantityFieldProps) {
+function QuantityField({ label, value, onChange, incLabel, decLabel }: QuantityFieldProps) {
   const labelId = useId()
-  const set = (n: number) => onChange(Math.min(max, Math.max(1, n)))
+  const set = (n: number) => onChange(Math.min(MAX_QTY, Math.max(1, n)))
 
   return (
     <div className="acp-field acp-qty-field">
@@ -46,7 +44,7 @@ function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNot
         <span className="acp-stepper-value" aria-live="polite">{value}</span>
 
         <div className="acp-stepper-btns">
-          <button type="button" className="acp-stepper-btn" onClick={() => set(value + 1)} disabled={value >= max} aria-label={incLabel}>
+          <button type="button" className="acp-stepper-btn" onClick={() => set(value + 1)} disabled={value >= MAX_QTY} aria-label={incLabel}>
             <CaretUp size={14} weight="bold" />
           </button>
           <button type="button" className="acp-stepper-btn" onClick={() => set(value - 1)} disabled={value <= 1} aria-label={decLabel}>
@@ -54,7 +52,6 @@ function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNot
           </button>
         </div>
       </div>
-      {maxNote && value >= max && <p className="acp-hint" role="status">{maxNote}</p>}
     </div>
   )
 }
@@ -66,8 +63,6 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const isRental = mode === 'RENTAL'
   const titleId = useId()
 
-  const maxQty = game.available_quantity && game.available_quantity > 0 ? Math.min(MAX_QTY, game.available_quantity) : MAX_QTY
-  const hasStock = !!game.available_quantity && game.available_quantity > 0
   const [quantity, setQuantity] = useState(1)
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
@@ -147,8 +142,6 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
                 onChange={setQuantity}
                 incLabel={t('زيادة', 'Increase')}
                 decLabel={t('تقليل', 'Decrease')}
-                max={maxQty}
-                maxNote={hasStock ? t(`المتوفر ${maxQty} فقط`, `Only ${maxQty} available`) : undefined}
               />
 
               <div className="acp-field">
@@ -187,8 +180,6 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
                 onChange={setQuantity}
                 incLabel={t('زيادة', 'Increase')}
                 decLabel={t('تقليل', 'Decrease')}
-                max={maxQty}
-                maxNote={hasStock ? t(`المتوفر ${maxQty} فقط`, `Only ${maxQty} available`) : undefined}
               />
 
               <div className="acp-field">

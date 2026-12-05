@@ -24,16 +24,9 @@ export interface CartItem {
   image: string | null
   rentPrice: string
   buyPrice: string
-  /** المخزون المتاح وقت الإضافة (إن كان معروف) — حد أعلى للكمية */
-  maxQty?: number
 }
 
-export type CartGame = Pick<GameListItem, 'id' | 'name' | 'primary_image_url' | 'rental_price_per_day' | 'purchase_price'> & {
-  available_quantity?: number
-}
-
-/** الحد الأعلى للكمية: المخزون إن كان معروف وموجب، وإلا 99 */
-export const maxQtyOf = (i: { maxQty?: number }) => (i.maxQty && i.maxQty > 0 ? Math.min(99, i.maxQty) : 99)
+export type CartGame = Pick<GameListItem, 'id' | 'name' | 'primary_image_url' | 'rental_price_per_day' | 'purchase_price'>
 
 interface CartValue {
   items: CartItem[]
@@ -151,12 +144,10 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
     const key = `${mode}-${game.id}`
     const days = clamp(opts?.days ?? 1, 1, MAX_RENTAL_DAYS)
-    const maxQty = game.available_quantity && game.available_quantity > 0 ? game.available_quantity : undefined
-    const cap = maxQtyOf({ maxQty })
-    const quantity = clamp(opts?.quantity ?? 1, 1, cap)
+    const quantity = clamp(opts?.quantity ?? 1, 1, 99)
     setItems((cur) => {
       const existing = cur.find((i) => i.key === key)
-      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty: maxQty ?? i.maxQty, quantity: Math.min(cap, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
+      if (existing) return cur.map((i) => (i.key === key ? { ...i, quantity: Math.min(99, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
       return [
         ...cur,
         {
@@ -164,7 +155,6 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           gameId: game.id,
           mode,
           quantity,
-          maxQty,
           days: mode === 'RENTAL' ? days : 1,
           name: game.name,
           image: game.primary_image_url,
@@ -182,7 +172,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           ? i
           : {
               ...i,
-              ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, maxQtyOf(i)) } : {}),
+              ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, 99) } : {}),
               ...(patch.days !== undefined ? { days: clamp(patch.days, 1, MAX_RENTAL_DAYS) } : {}),
               ...(patch.deliveryDate !== undefined ? { deliveryDate: patch.deliveryDate } : {}),
             },

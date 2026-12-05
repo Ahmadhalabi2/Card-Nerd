@@ -143,13 +143,6 @@ export default function Checkout() {
         `Rental duration for ${bad.name} must be between 1 and ${MAX_RENTAL_DAYS} days.`,
       ))
 
-    const overStock = items.find((i) => i.maxQty && i.quantity > i.maxQty)
-    if (overStock)
-      return setError(t(
-        `المتوفر من ${overStock.name} ${overStock.maxQty} فقط. عدّل الكمية من السلة.`,
-        `Only ${overStock.maxQty} of ${overStock.name} available. Edit the quantity in the cart.`,
-      ))
-
     const maxStart = addDays(today, MAX_ADVANCE_DAYS)
     const badStart = rental?.items.find((i) => startOf(i) < today || startOf(i) > maxStart)
     if (badStart)
