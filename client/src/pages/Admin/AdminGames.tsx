@@ -48,6 +48,7 @@ export default function AdminGames() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('إدارة الألعاب', 'Manage games')}
       subtitle={t('كل ألعاب المكتبة: عدّل التفاصيل والأسعار والمخزون والحالة.', 'Every game in the library: edit details, prices, stock and status.')}

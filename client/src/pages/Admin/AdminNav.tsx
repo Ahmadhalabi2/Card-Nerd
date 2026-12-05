@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { CreditCard, GameController, Receipt, Shapes, SquaresFour, Storefront } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import './AdminDashboard.css'
+import './admin-theme.css'
 
 /** تبويبات لوحة التحكم المشتركة بين كل صفحات الإدارة */
 export default function AdminNav() {

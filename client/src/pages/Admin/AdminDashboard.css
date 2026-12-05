@@ -21,7 +21,7 @@
   --a-card: var(--surface, #1b1a40);
   --a-inner: var(--surface-sunken, #15143a);
   --a-line: var(--divider, rgb(255 255 255 / 0.08));
-  --a-edge: rgb(var(--gold-rgb, 246 185 77) / 0.32);
+  --a-edge: var(--border, rgb(255 255 255 / 0.1));
   --a-gold: var(--gold, #f6b94d);
   --a-gold-dark: var(--gold-dark, #b8862e);
   --a-chip: var(--surface-2, rgb(0 0 0 / 0.28));
@@ -29,44 +29,6 @@
   --a-muted: var(--muted, #a9a7c4);
   --a-head: var(--heading, #fff);
 }
-
-/* ───────── التبويبات ───────── */
-.adm-tabs {
-  display: flex;
-  gap: var(--space-1);
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: var(--space-6);
-  padding: 5px;
-  overflow-x: auto;
-  border: 1.5px solid var(--a-edge);
-  border-radius: var(--r-pill);
-  background: var(--a-card);
-}
-
-.adm-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 9px var(--space-4);
-  border-radius: var(--r-pill);
-  color: var(--a-muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-heavy);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-
-.adm-tab:hover { color: var(--a-head); }
-
-.adm-tab.is-active {
-  background: var(--a-gold);
-  color: var(--on-gold, #1b1a2e);
-  box-shadow: 0 3px 0 var(--a-gold-dark);
-}
-
-.adm-tab:focus-visible { outline: 2px solid var(--a-gold); outline-offset: 2px; }
 
 /* ───────── الهيكل ───────── */
 .adm {

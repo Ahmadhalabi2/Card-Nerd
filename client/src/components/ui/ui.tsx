@@ -14,6 +14,7 @@ export function PageShell({
   actions,
   children,
   narrow = false,
+  className = '',
 }: {
   eyebrow?: string
   title: string
@@ -21,9 +22,10 @@ export function PageShell({
   actions?: ReactNode
   children: ReactNode
   narrow?: boolean
+  className?: string
 }) {
   return (
-    <main className={`ui-page ${narrow ? 'ui-page--narrow' : ''}`}>
+    <main className={`ui-page ${narrow ? 'ui-page--narrow' : ''} ${className}`.trim()}>
       <header className="ui-page-head">
         <div>
           {eyebrow && <span className="ui-eyebrow">{eyebrow}</span>}

@@ -284,6 +284,7 @@ export default function AdminGameEdit() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={title}
       actions={

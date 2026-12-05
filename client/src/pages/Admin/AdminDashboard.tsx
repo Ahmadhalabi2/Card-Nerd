@@ -25,6 +25,7 @@ export default function AdminDashboard() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('لوحة التحكم', 'Dashboard')}
       subtitle={t('نظرة سريعة على الطلبات والإيجارات والمخزون.', 'A quick look at orders, rentals and stock.')}

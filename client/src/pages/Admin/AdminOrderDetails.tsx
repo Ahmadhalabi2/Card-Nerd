@@ -24,6 +24,7 @@ export default function AdminOrderDetails() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t(`الطلب #${id}`, `Order #${id}`)}
       subtitle={data ? t(`المستخدم #${data.user_id}`, `User #${data.user_id}`) : undefined}

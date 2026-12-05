@@ -266,7 +266,7 @@ export default function AdminCafeEdit() {
   /* ─── loading / error ─── */
   if (!isNew && ((cafeAsync.loading && !cafeAsync.data) || cafeAsync.error)) {
     return (
-      <PageShell eyebrow={t('الإدارة', 'Admin')} title={t('تعديل المقهى', 'Edit café')}>
+      <PageShell className="adm-page" eyebrow={t('الإدارة', 'Admin')} title={t('تعديل المقهى', 'Edit café')}>
         <AdminNav />
         {cafeAsync.error ? (
           <ErrorState error={cafeAsync.error} onRetry={cafeAsync.reload} />
@@ -284,6 +284,7 @@ export default function AdminCafeEdit() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={isNew ? t('مقهى جديد', 'New café') : (cafeAsync.data?.name ?? t('تعديل المقهى', 'Edit café'))}
       actions={

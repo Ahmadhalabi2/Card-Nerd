@@ -75,6 +75,7 @@ export default function AdminSubscriptions() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('الاشتراكات', 'Subscriptions')}
       subtitle={t('طلبات الاشتراك الجديدة — اقبل الطلب بعد استلام الدفعة أو ارفضه.', 'New subscription requests — approve once payment is received, or reject.')}

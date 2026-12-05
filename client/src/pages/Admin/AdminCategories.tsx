@@ -54,6 +54,7 @@ export default function AdminCategories() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('التصنيفات', 'Categories')}
       subtitle={t('تصنيفات الألعاب اللي بتظهر بالفلاتر وبالصفحة الرئيسية.', 'Game categories shown in the filters and on the home page.')}

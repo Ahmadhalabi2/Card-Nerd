@@ -33,6 +33,7 @@ export default function AdminOrders() {
 
   return (
     <PageShell
+      className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('إدارة الطلبات', 'Manage orders')}
       subtitle={t('كل طلبات الإيجار والشراء — افتح الطلب لتحديث حالة عناصره.', 'All rental and purchase orders — open an order to update its items.')}
