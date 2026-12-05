@@ -46,16 +46,13 @@ export function downloadCsv(filename: string, csv: string) {
 export interface AdminPending {
   orders: number
   subscriptions: number
-  /** في صفحات إضافية بالاشتراكات ما انحسبت (العدد أقل من الحقيقي) */
-  subscriptionsMore: boolean
 }
 
-/** الرد ممكن يجي مصفوفة أو { items, next_cursor, has_more } */
-export function subscriptionsPage(data: unknown): { items: Subscription[]; next: string | null } {
-  if (Array.isArray(data)) return { items: data as Subscription[], next: null }
-  const d = data as { items?: unknown; next_cursor?: string | null; has_more?: boolean } | null
-  const items = Array.isArray(d?.items) ? (d!.items as Subscription[]) : []
-  return { items, next: d?.has_more !== false && d?.next_cursor ? d.next_cursor : null }
+/** الرد ممكن يجي مصفوفة أو { items } */
+export function subscriptionsItems(data: unknown): Subscription[] {
+  if (Array.isArray(data)) return data as Subscription[]
+  const items = (data as { items?: unknown } | null)?.items
+  return Array.isArray(items) ? (items as Subscription[]) : []
 }
 
 let cache: { at: number; promise: Promise<AdminPending> } | null = null
@@ -65,11 +62,11 @@ export function loadAdminPending(force = false): Promise<AdminPending> {
   if (!force && cache && Date.now() - cache.at < TTL) return cache.promise
   const promise = Promise.all([
     adminOrdersApi.list({ status: 'PENDING', page: 1, limit: 1 }).then((r) => r?.total ?? 0).catch(() => 0),
-    adminSubscriptionsApi.list({}).then((d) => {
-      const { items, next } = subscriptionsPage(d)
-      return { count: items.filter((s) => s.status === 'PENDING').length, more: !!next }
-    }).catch(() => ({ count: 0, more: false })),
-  ]).then(([orders, subs]) => ({ orders, subscriptions: subs.count, subscriptionsMore: subs.more }))
+    adminSubscriptionsApi
+      .list({})
+      .then((d) => subscriptionsItems(d).filter((s) => s.status === 'PENDING').length)
+      .catch(() => 0),
+  ]).then(([orders, subscriptions]) => ({ orders, subscriptions }))
   cache = { at: Date.now(), promise }
   return promise
 }
