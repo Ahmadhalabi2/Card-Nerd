@@ -844,3 +844,137 @@
     width: 100%;
   }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Coupons - الكوبونات
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.coupon-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 2px dashed var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  transition: transform var(--dur-fast), border-color var(--dur-fast);
+}
+
+.coupon-card:hover {
+  transform: translateY(-4px);
+}
+
+.coupon-card--success {
+  border-color: rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.coupon-card--success:hover {
+  border-color: rgba(34, 197, 94, 0.6);
+}
+
+.coupon-card--muted {
+  opacity: 0.6;
+}
+
+.coupon-card--danger {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.coupon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.coupon-header svg {
+  color: var(--gold);
+}
+
+.coupon-status {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.coupon-status--success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.coupon-status--muted {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.coupon-status--danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.coupon-code {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: 'Courier New', monospace;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--heading);
+}
+
+.coupon-discount {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-black);
+  color: var(--gold);
+  text-align: center;
+}
+
+.coupon-condition {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+.coupon-expiry {
+  font-size: var(--fs-xs);
+  color: var(--subtle);
+  text-align: center;
+}
+
+.coupon-copy-btn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: var(--on-gold);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.coupon-copy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 640px) {
+  .coupons-grid {
+    grid-template-columns: 1fr;
+  }
+}

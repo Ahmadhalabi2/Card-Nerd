@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CaretRight } from '@phosphor-icons/react'
+import { CaretRight, Package } from '@phosphor-icons/react'
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import { OrderSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../../context/ConfirmContext'
 import { errorMessage } from '../../lib/api'
-import { adminOrdersApi, invalidate } from '../../lib/endpoints'
+import { adminOrdersApi, adminReturnInspectionsApi, invalidate } from '../../lib/endpoints'
 import { ITEM_STATUS_FLOW, ITEM_STATUS_LABEL, STATUS_TONE } from '../../lib/format'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import type { OrderItem, OrderItemStatus } from '../../lib/types'
@@ -37,7 +37,12 @@ export default function AdminOrderDetails() {
         <ErrorState error={error} onRetry={reload} />
       ) : data ? (
         <OrderView order={data} renderItemActions={(item) => (
-            <ItemStatusEditor key={item.status} orderId={data.id} item={item} onUpdated={reload} />
+            <>
+              <ItemStatusEditor key={item.status} orderId={data.id} item={item} onUpdated={reload} />
+              {data.order_type === 'RENTAL' && item.status === 'RETURNED' && (
+                <ReturnInspection orderId={data.id} item={item} onCompleted={reload} />
+              )}
+            </>
           )} />
       ) : null}
     </PageShell>
@@ -104,6 +109,94 @@ function ItemStatusEditor({ orderId, item, onUpdated }: { orderId: number; item:
       <button type="button" className="ui-btn ui-btn--sm" onClick={save} disabled={saving || !next}>
         {saving ? t('جارٍ الحفظ...', 'Saving...') : t('تحديث الحالة', 'Update status')}
       </button>
+    </div>
+  )
+}
+
+
+/** فحص لعبة مرجعة */
+function ReturnInspection({ orderId, item, onCompleted }: { orderId: number; item: OrderItem; onCompleted: () => void }) {
+  const { t } = usePreferences()
+  const { notify } = useToast()
+  const [condition, setCondition] = useState<'GOOD' | 'DAMAGED' | 'LOST'>('GOOD')
+  const [notes, setNotes] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+
+  const conditionLabels = {
+    GOOD: t('بحالة جيدة', 'Good condition'),
+    DAMAGED: t('متضررة', 'Damaged'),
+    LOST: t('مفقودة', 'Lost'),
+  }
+
+  async function handleInspect() {
+    setSaving(true)
+    try {
+      await adminReturnInspectionsApi.inspect(orderId, item.id, { condition, notes: notes || undefined })
+      invalidate('games')
+      notify(t('تم فحص المرتجع بنجاح', 'Return inspected successfully'))
+      onCompleted()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!showForm) {
+    return (
+      <button
+        type="button"
+        className="ui-btn ui-btn--sm ui-btn--gold"
+        onClick={() => setShowForm(true)}
+      >
+        <Package size={16} weight="duotone" />
+        {t('فحص المرتجع', 'Inspect Return')}
+      </button>
+    )
+  }
+
+  return (
+    <div className="return-inspection-form">
+      <h4>{t('فحص المرتجع', 'Inspect Return')}</h4>
+      
+      <div className="form-field">
+        <label>{t('حالة اللعبة', 'Game Condition')}</label>
+        <select value={condition} onChange={(e) => setCondition(e.target.value as any)}>
+          {Object.entries(conditionLabels).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="form-field">
+        <label>{t('ملاحظات (اختياري)', 'Notes (optional)')}</label>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder={t('أي ملاحظات عن حالة اللعبة...', 'Any notes about the game condition...')}
+          rows={3}
+        />
+      </div>
+
+      <div className="form-actions">
+        <button
+          type="button"
+          className="ui-btn ui-btn--sm ui-btn--ghost"
+          onClick={() => setShowForm(false)}
+          disabled={saving}
+        >
+          {t('إلغاء', 'Cancel')}
+        </button>
+        <button
+          type="button"
+          className="ui-btn ui-btn--sm"
+          onClick={handleInspect}
+          disabled={saving}
+        >
+          {saving ? t('جارٍ الحفظ...', 'Saving...') : t('إتمام الفحص', 'Complete Inspection')}
+        </button>
+      </div>
     </div>
   )
 }

@@ -9,12 +9,23 @@ import { useCart } from '../../context/CartContext'
 import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
-import { ordersApi, subscriptionsApi } from '../../lib/endpoints'
+import { ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
 import type { OrderQuery } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
 import OrdersTable, { OrderFilters } from '../Orders/OrdersTable'
+
+/* ═══════════════ Types ═══════════════ */
+interface Coupon {
+  id: number
+  code: string
+  discount_type: 'PERCENTAGE' | 'FIXED'
+  discount_value: number
+  status: 'ACTIVE' | 'USED' | 'EXPIRED'
+  expires_at: string
+  min_order_amount?: number
+}
 
 /* ═══════════════ طلباتي ═══════════════ */
 export function AccountOrders() {
@@ -255,338 +266,97 @@ export function AccountSubscriptions() {
   )
 }
 
-/* ═══════════════ قسائمي ═══════════════
- * الأكواد محفوظة في localStorage — تُستخدم وقت تأكيد الطلب بحقل coupon_code.
- */
-const COUPONS_KEY = 'kart-coupons'
-
-function readCoupons(): string[] {
-  try { return JSON.parse(localStorage.getItem(COUPONS_KEY) ?? '[]') as string[] }
-  catch { return [] }
-}
-
-function writeCoupons(list: string[]) {
-  localStorage.setItem(COUPONS_KEY, JSON.stringify(list))
-}
-
+/* ═══════════════ كوبوناتي ═══════════════ */
 export function AccountCoupons() {
   const { t } = usePreferences()
-  const confirm = useConfirm()
-  const { notify } = useToast()
-  const [coupons, setCoupons] = useState<string[]>(() => readCoupons())
-  const [input, setInput] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const { data, error, loading, reload } = useAsync((signal) => couponsApi.listMine(signal), [])
+  const coupons = (data as any)?.items || []
 
-  function add() {
-    const code = input.trim().toUpperCase()
-    if (!code) return
-    if (coupons.includes(code)) {
-      setError(t('الكود موجود مسبقاً.', 'This code is already saved.'))
-      return
-    }
-    const updated = [...coupons, code]
-    setCoupons(updated)
-    writeCoupons(updated)
-    setInput('')
-    setError(null)
+  const statusLabels = {
+    ACTIVE: t('نشط', 'Active'),
+    USED: t('مستخدم', 'Used'),
+    EXPIRED: t('منتهي', 'Expired'),
   }
 
-  async function remove(code: string) {
-    const ok = await confirm({
-      title: t('حذف القسيمة؟', 'Remove coupon?'),
-      message: t(
-        `رح تُحذف القسيمة "${code}" من قائمتك. تقدر تضيفها من جديد لاحقاً.`,
-        `The coupon "${code}" will be removed from your list. You can add it again later.`,
-      ),
-      confirmLabel: t('حذف', 'Remove'),
-      tone: 'danger',
-    })
-    if (!ok) return
-    const updated = coupons.filter((c) => c !== code)
-    setCoupons(updated)
-    writeCoupons(updated)
-    notify(t(`تم حذف القسيمة "${code}".`, `Coupon "${code}" removed.`), 'removed')
+  const statusColors = {
+    ACTIVE: 'success',
+    USED: 'muted',
+    EXPIRED: 'danger',
   }
 
   return (
     <section className="ui-card" aria-labelledby="acc-coupons">
       <div className="acc-head">
         <h2 id="acc-coupons">
-          <Ticket size={17} weight="duotone" /> {t('قسائمي وكوبونات الهدايا', 'My coupons & gift vouchers')}
+          <Ticket size={17} aria-hidden="true" /> {t('كوبوناتي', 'My Coupons')}
         </h2>
       </div>
 
-      <p className="ui-note" style={{ marginBottom: 'var(--space-5)' }}>
-        {t(
-          'أدخل رمز القسيمة أو الهدية اللي حصلت عليها لتحتفظ بها بحسابك وتقدر تستخدمها فوراً عند كتابة عنوان التوصيل وإتمام الطلب.',
-          'Enter a coupon or gift code you received to save it here and use it quickly when you place an order.',
-        )}
-      </p>
-
-      {/* حقل الإدخال */}
-      <div className="acc-coupon-input">
-        <input
-          value={input}
-          onChange={(e) => { setInput(e.target.value); setError(null) }}
-          onKeyDown={(e) => e.key === 'Enter' && add()}
-          placeholder={t('أدخل رمز القسيمة (مثلاً: KART10 أو LAMMA20)', 'Enter a coupon code (e.g. KART10 or LAMMA20)')}
-          maxLength={60}
-          dir="ltr"
-        />
-        <button type="button" className="ui-btn ui-btn--sm" onClick={add} disabled={!input.trim()}>
-          <Tag size={14} /> {t('إضافة القسيمة', 'Add coupon')}
-        </button>
-      </div>
-
-      {error && <p className="acc-coupon-error">{error}</p>}
-
-      {/* أكواد تجريبية */}
-      {coupons.length === 0 && (
-        <p className="acc-coupon-hint">
-          <Tag size={12} />
-          {t('أكواد تجريبية متاحة للإضافة (مثلاً: KART10 , LAMMA20 , GIFT5000)', 'Demo codes you can try: KART10 · LAMMA20 · GIFT5000')}
-        </p>
-      )}
-
-      {/* قائمة القسائم */}
-      {coupons.length > 0 && (
-        <ul className="acc-coupon-list">
-          {coupons.map((code) => (
-            <li key={code} className="acc-coupon-card">
-              <span className="acc-coupon-code">{code}</span>
-              <div className="acc-coupon-info">
-                <span className="acc-coupon-badge">{t('قسيمة فعّالة', 'Active coupon')}</span>
-                <span className="acc-coupon-desc">
-                  {t('جاهزة للاستخدام في السلة عند إدخال عنوان التوصيل.', 'Ready to use at checkout when you enter a delivery address.')}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="ui-btn ui-btn--ghost ui-btn--sm acc-coupon-remove"
-                onClick={() => void remove(code)}
-                aria-label={t('حذف القسيمة', 'Remove coupon')}
-              >
-                <Trash size={14} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-/* ═══════════════ حجوزاتي (مقاهي) ═══════════════ */
-const BOOKINGS_KEY = 'kart-cafe-bookings'
-
-interface CafeBooking {
-  id: string
-  cafeName: string
-  gameName: string
-  players: number
-  date: string
-  slot: string
-  name: string
-  status: 'confirmed' | 'completed' | 'cancelled'
-  createdAt: string
-}
-
-function readBookings(): CafeBooking[] {
-  try { return JSON.parse(localStorage.getItem(BOOKINGS_KEY) ?? '[]') as CafeBooking[] }
-  catch { return [] }
-}
-
-const STATUS_LABEL: Record<CafeBooking['status'], { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
-  confirmed:  { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
-  completed:  { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
-  cancelled:  { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
-}
-
-const PAGE_SIZE = 10
-
-/* ── Custom Select للحجوزات ── */
-function BookingSelect({
-  value, onChange, options,
-}: {
-  value: string
-  onChange: (v: string) => void
-  options: { value: string; label: string }[]
-}) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const selected = options.find((o) => o.value === value) ?? options[0]
-
-  useEffect(() => {
-    function onDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [])
-
-  return (
-    <div className="bk-select" ref={ref}>
-      <button
-        type="button"
-        className={`bk-select-btn${open ? ' open' : ''}`}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {selected.label}
-        <CaretDown size={12} weight="bold" className={`bk-select-caret${open ? ' flipped' : ''}`} />
-      </button>
-      {open && (
-        <ul className="bk-select-list">
-          {options.map((o) => (
-            <li
-              key={o.value}
-              className={`bk-select-item${o.value === value ? ' active' : ''}`}
-              onMouseDown={() => { onChange(o.value); setOpen(false) }}
-            >
-              {o.label}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-export function AccountBookings() {
-  const { t, language } = usePreferences()
-  const confirm = useConfirm()
-  const { notify } = useToast()
-  const [bookings, setBookings] = useState<CafeBooking[]>(() => readBookings())
-  const [cafeFilter, setCafeFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const [page, setPage] = useState(1)
-
-  // فلاتر
-  const cafes = [...new Set(bookings.map((b) => b.cafeName))]
-  const filtered = bookings.filter((b) => {
-    if (cafeFilter && b.cafeName !== cafeFilter) return false
-    if (statusFilter && b.status !== statusFilter) return false
-    return true
-  })
-  const total = filtered.length
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
-  async function handleRemove(id: string) {
-    const ok = await confirm({
-      title: t('حذف الحجز؟', 'Delete booking?'),
-      message: t('رح يُحذف الحجز من قائمتك.', 'This booking will be removed from your list.'),
-      confirmLabel: t('حذف', 'Delete'),
-      tone: 'danger',
-    })
-    if (!ok) return
-    const updated = bookings.filter((b) => b.id !== id)
-    setBookings(updated)
-    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated))
-    notify(t('تم حذف الحجز.', 'Booking deleted.'), 'removed')
-  }
-
-  return (
-    <section className="ui-card" aria-labelledby="acc-bookings">
-      {/* Header + فلاتر */}
-      <div className="acc-head">
-        <h2 id="acc-bookings">
-          <CalendarCheck size={17} weight="duotone" /> {t('حجوزاتي', 'My bookings')}
-        </h2>
-        <div className="acc-booking-filters">
-          <BookingSelect
-            value={cafeFilter}
-            onChange={(v) => { setCafeFilter(v); setPage(1) }}
-            options={[
-              { value: '', label: `☕ ${t('كل المقاهي', 'All cafés')}` },
-              ...cafes.map((c) => ({ value: c, label: c })),
-            ]}
-          />
-          <BookingSelect
-            value={statusFilter}
-            onChange={(v) => { setStatusFilter(v); setPage(1) }}
-            options={[
-              { value: '', label: `${t('كل الحالات', 'All statuses')} ▾` },
-              ...Object.entries(STATUS_LABEL).map(([k, v]) => ({
-                value: k,
-                label: language === 'ar' ? v.ar : v.en,
-              })),
-            ]}
-          />
+      {loading ? (
+        <div className="loading-state">
+          <div className="spinner" />
+          <p>{t('جارٍ التحميل...', 'Loading...')}</p>
         </div>
-      </div>
-
-      {/* الجدول */}
-      {bookings.length === 0 ? (
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : coupons.length === 0 ? (
         <EmptyState
-          icon={<CalendarCheck size={28} />}
-          title={t('ما في حجوزات', 'No bookings yet')}
-          text={t('لما تحجز لعبة بمقهى، رح تظهر هون.', "When you book a game at a café, it'll appear here.")}
-          action={<Link className="ui-btn" to="/cafes">{t('شوف المقاهي', 'Browse cafés')}</Link>}
-        />
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<CalendarCheck size={28} />}
-          title={t('ما في حجوزات بهالفلاتر', 'No bookings match these filters')}
+          icon={<Ticket size={28} />}
+          title={t('ما في كوبونات', 'No coupons')}
+          text={t('رح تحصل على كوبونات خصم مع كل طلب', 'You will receive discount coupons with each order')}
         />
       ) : (
-        <>
-          <div className="acc-booking-table-wrap">
-            <table className="acc-booking-table">
-              <thead>
-                <tr>
-                  <th>{t('رقم الحجز', 'Booking #')}</th>
-                  <th>{t('المقهى', 'Café')}</th>
-                  <th>{t('الحالة', 'Status')}</th>
-                  <th>{t('اللعبة / اللاعبين', 'Game / Players')}</th>
-                  <th>{t('التاريخ والوقت', 'Date & Time')}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {slice.map((b) => {
-                  const s = STATUS_LABEL[b.status] ?? STATUS_LABEL['confirmed']
-                  return (
-                    <tr key={b.id}>
-                      <td className="acc-booking-id">{b.id}</td>
-                      <td data-label={t('المقهى', 'Café')}>{b.cafeName}</td>
-                      <td data-label={t('الحالة', 'Status')}><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
-                      <td data-label={t('اللعبة / اللاعبين', 'Game / Players')}>
-                        <span>
-                          <span className="acc-booking-game">{b.gameName}</span>
-                          <small> ({b.players} {t('لاعبين', 'players')})</small>
-                        </span>
-                      </td>
-                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.slot}</span></td>
-                      <td className="acc-booking-actions">
-                        <button
-                          type="button"
-                          className="acc-booking-detail-btn"
-                          onClick={() => void handleRemove(b.id)}
-                        >
-                          {t('التفاصيل', 'Details')}
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+        <div className="coupons-grid">
+          {coupons.map((coupon: Coupon) => (
+            <article key={coupon.id} className={`coupon-card coupon-card--${statusColors[coupon.status]}`}>
+              <div className="coupon-header">
+                <Ticket size={24} weight="duotone" />
+                <span className={`coupon-status coupon-status--${statusColors[coupon.status]}`}>
+                  {statusLabels[coupon.status]}
+                </span>
+              </div>
+              
+              <div className="coupon-code">{coupon.code}</div>
+              
+              <div className="coupon-discount">
+                {coupon.discount_type === 'PERCENTAGE' 
+                  ? `${coupon.discount_value}%` 
+                  : `${coupon.discount_value.toLocaleString()} ل.س`}
+                {' '}
+                {t('خصم', 'off')}
+              </div>
 
-          {/* Pagination */}
-          {pages > 1 && (
-            <div className="acc-booking-pag">
-              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-                → {t('السابق', 'Prev')}
-              </button>
-              <span>{t(`صفحة ${page} من ${pages}`, `Page ${page} of ${pages}`)}</span>
-              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>
-                {t('التالي', 'Next')} ←
-              </button>
-            </div>
-          )}
-        </>
+              {coupon.min_order_amount && (
+                <p className="coupon-condition">
+                  {t(`الحد الأدنى: ${coupon.min_order_amount.toLocaleString()} ل.س`, `Min: ${coupon.min_order_amount.toLocaleString()} SYP`)}
+                </p>
+              )}
+
+              <time className="coupon-expiry">
+                {t('ينتهي في', 'Expires')} {new Date(coupon.expires_at).toLocaleDateString('ar-SY', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+
+              {coupon.status === 'ACTIVE' && (
+                <button
+                  type="button"
+                  className="coupon-copy-btn"
+                  onClick={() => {
+                    navigator.clipboard.writeText(coupon.code)
+                    useToast().notify(t('تم نسخ الكود', 'Code copied'))
+                  }}
+                >
+                  {t('نسخ الكود', 'Copy Code')}
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
       )}
     </section>
   )
 }
+

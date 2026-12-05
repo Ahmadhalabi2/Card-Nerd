@@ -11,7 +11,7 @@ import { addressesApi } from '../../lib/endpoints'
 import type { AddressInput } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import AddressForm, { formatAddress } from './AddressForm'
-import { AccountFavorites, AccountOrders, AccountSubscriptions, AccountCoupons, AccountBookings } from './AccountSections'
+import { AccountFavorites, AccountOrders, AccountSubscriptions, AccountCoupons } from './AccountSections'
 import { useCart } from '../../context/CartContext'
 import './Account.css'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -80,7 +80,7 @@ export default function Account() {
     ['orders',        <Package       size={18} weight="duotone" />, t('طلباتي',             'My orders'),     0],
     ['bookings',      <CalendarCheck size={18} weight="duotone" />, t('حجوزاتي',            'My bookings'),   0],
     ['subscriptions', <Crown         size={18} weight="duotone" />, t('اشتراكاتي',          'Subscriptions'), 0],
-    ['coupons',       <Ticket        size={18} weight="duotone" />, t('قسائمي',             'My coupons'),    0],
+    ['coupons',       <Ticket        size={18} weight="duotone" />, t('كوبوناتي',           'My coupons'),    0],
     ['favorites',     <Heart         size={18} weight="duotone" />, t('المفضلة',            'Favorites'),     favorites.length],
   ]
 

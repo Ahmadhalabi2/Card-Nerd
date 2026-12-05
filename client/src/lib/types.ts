@@ -168,7 +168,7 @@ export type AddressInput = Omit<Address, 'id'>
 
 export type OrderType = 'RENTAL' | 'PURCHASE'
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'DELIVERING' | 'DELIVERED' | 'COMPLETED'
-export type OrderItemStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'DELIVERING' | 'DELIVERED' | 'COMPLETED'
+export type OrderItemStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'DELIVERING' | 'DELIVERED' | 'RETURNED' | 'COMPLETED'
 
 export interface OrderSummary {
   id: number

@@ -1,0 +1,48 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Assistant FAB - زر المساعد الذكي العائم
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.assistant-fab {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-dark) 100%);
+  color: var(--gold);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(var(--purple-rgb), 0.2);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+  animation: pulse 2s infinite;
+}
+
+.assistant-fab:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(var(--purple-rgb), 0.3);
+}
+
+.assistant-fab:active {
+  transform: translateY(-2px) scale(1.02);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(var(--purple-rgb), 0.2);
+  }
+  50% {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 8px rgba(var(--purple-rgb), 0.3);
+  }
+}
+
+@media (max-width: 768px) {
+  .assistant-fab {
+    bottom: 80px;
+    width: 56px;
+    height: 56px;
+  }
+}

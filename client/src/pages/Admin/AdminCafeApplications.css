@@ -1,0 +1,265 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Admin Cafe Applications - طلبات المقاهي
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.admin-cafe-applications {
+  padding: var(--space-8) var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.applications-header {
+  margin-bottom: var(--space-8);
+}
+
+.applications-header h1 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-display);
+  color: var(--heading);
+}
+
+.applications-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+/* ───────── فلاتر الحالة ───────── */
+.status-filters {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+
+.filter-btn:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.filter-btn.active {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+/* ───────── قائمة الطلبات ───────── */
+.applications-list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.application-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--dur-fast);
+}
+
+.application-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.application-image {
+  width: 180px;
+  height: 180px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.application-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.application-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.application-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.application-header h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-black);
+  color: var(--heading);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.status-badge--warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.status-badge--success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.status-badge--danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.application-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.action-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all var(--dur-fast);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn--approve {
+  color: #22c55e;
+}
+
+.action-btn--approve:hover:not(:disabled) {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.15);
+}
+
+.action-btn--reject {
+  color: #ef4444;
+}
+
+.action-btn--reject:hover:not(:disabled) {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.application-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.detail-item svg {
+  color: var(--gold);
+}
+
+.application-description {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.rejection-reason {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-md);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.application-date {
+  font-size: var(--fs-xs);
+  color: var(--subtle);
+}
+
+/* ───────── الحالات الخاصة ───────── */
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  min-height: 400px;
+  color: var(--muted);
+}
+
+.empty-state svg {
+  color: var(--muted);
+}
+
+/* ───────── Responsive ───────── */
+@media (max-width: 768px) {
+  .admin-cafe-applications {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .application-card {
+    grid-template-columns: 1fr;
+  }
+
+  .application-image {
+    width: 100%;
+    height: 200px;
+  }
+
+  .application-header {
+    flex-direction: column;
+  }
+
+  .application-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

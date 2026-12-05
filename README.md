@@ -8,18 +8,20 @@
 
 ## 🚀 الوضع الحالي: Full-Stack Application
 
-**التطبيق الآن مربوط مع Backend!**
+**التطبيق الآن مربوط مع Backend بشكل كامل!**
 
-تم ربط Frontend مع Backend (NestJS) بشكل كامل:
+تم ربط Frontend مع Backend (NestJS) على Production Server:
 - ✅ Authentication & Session Management
 - ✅ Games CRUD (عام + Admin)
 - ✅ Categories Management
 - ✅ Orders System (Rental + Purchase)
+- ✅ Cart with DatePicker & CustomSelect
 - ✅ Addresses Management
 - ✅ Favorites & Reviews
 - ✅ Subscriptions (B2C + B2B)
-- ✅ Cafe Applications
+- ✅ Cafe Applications & Reservations
 - ✅ Admin Panel
+- ✅ Light & Dark Theme Support
 
 ---
 
@@ -61,28 +63,11 @@ kart_w_nard/
 
 **1. Backend:**
 ```bash
-**1. Backend:**
-```bash
-# دخول مجلد server
-cd server
+**1. Backend (Production Server):**
 
-# تثبيت المكتبات
-npm install
-
-# إعداد .env (انسخ من .env.example)
-cp .env.example .env
-# عدّل DATABASE_URL, REDIS_URL, SESSION_SECRET
-
-# تشغيل migrations
-npm run migration:run
-
-# تشغيل seeders (بيانات افتراضية)
-npm run seed
-
-# تشغيل Backend
-npm run start:dev
-
-# Backend يعمل على: http://localhost:3000
+Backend يعمل على Production Server:
+```
+http://116.203.254.150:8015/API/
 ```
 
 **2. Frontend:**
@@ -98,6 +83,8 @@ npm run dev
 
 # Frontend يعمل على: http://localhost:5173
 ```
+
+**ملاحظة:** Frontend مربوط تلقائياً مع Production Backend عبر proxy configuration.
 
 ### البناء للإنتاج (Production Build)
 
@@ -127,39 +114,58 @@ npm run build
 
 ---
 
-## 📦 المميزات الحالية (Mock Data)
+## 📦 المميزات الحالية
 
 ✅ **الألعاب**
-- عرض قائمة الألعاب (15 لعبة افتراضية)
-- تفاصيل اللعبة
+- عرض قائمة الألعاب (متصل بالـ Backend)
+- تفاصيل اللعبة مع الصور والمعلومات
 - الفلترة والبحث
-- المفضلة (محفوظة في localStorage)
+- المفضلة (مع حفظ بالـ Backend)
+- التقييمات والمراجعات
 
 ✅ **المقاهي**
-- عرض المقاهي (3 مقاهي افتراضية)
-- تفاصيل المقهى
+- عرض المقاهي (متصل بالـ Backend)
+- تفاصيل المقهى وساعات العمل
 - الألعاب المتوفرة في المقهى
+- حجز طاولات في المقاهي
 
 ✅ **السلة والطلبات**
-- إضافة للسلة (localStorage)
-- إنشاء طلبات (محفوظة في localStorage)
-- عرض الطلبات
+- إضافة للسلة مع DatePicker و CustomSelect
+- اختيار تاريخ التوصيل
+- اختيار مدة الإيجار (1-4 أسابيع)
+- إنشاء طلبات (Rental + Purchase)
+- عرض الطلبات وتفاصيلها
+- تتبع حالة الطلب
+
+✅ **Checkout**
+- صفحة إتمام طلب محسّنة
+- CustomSelect للمدن
+- دعم Light & Dark Mode
+- Hover & Focus effects
 
 ✅ **الاشتراكات**
-- عرض الباقات (5 باقات)
+- عرض الباقات (B2C + B2B)
 - إنشاء اشتراك
 - إدارة الاشتراكات
+- اختيار الألعاب الأسبوعية
 
 ✅ **المصادقة**
-- تسجيل دخول (mock)
-- تسجيل حساب جديد (mock)
+- تسجيل دخول (متصل بالـ Backend)
+- تسجيل حساب جديد مع OTP
+- Session Management
 - تسجيل خروج
 
 ✅ **لوحة الإدارة (Admin Panel)**
 - إدارة الألعاب (CRUD)
 - إدارة المقاهي (CRUD)
 - إدارة الفئات (CRUD)
-- عرض الطلبات
+- عرض الطلبات وتعديل حالاتها
+- إدارة المستخدمين
+
+✅ **الثيمات**
+- Dark Mode (الوضع الليلي)
+- Light Mode (الوضع النهاري)
+- تبديل سلس بين الثيمات
 
 ---
 
@@ -232,14 +238,24 @@ const proxy = {
 
 ## 🎨 التصميم والواجهة
 
-- **اللغة الأساسية:** العربية (RTL)
-- **الألوان:** داكن (Purple/Dark theme)
+- **اللغة:** العربية (RTL) مع دعم الإنجليزية
+- **الثيمات:** Dark Mode & Light Mode
+- **الألوان:** Purple/Gold theme مع دعم كامل للوضع النهاري
 - **المكتبات:**
   - React 18
   - React Router 7
   - Swiper (Carousels)
   - Phosphor Icons
+  - Custom DatePicker
+  - Custom Select Component
   - PWA Support
+
+### المكونات المخصصة
+- **DatePicker** - تقويم لاختيار تاريخ التوصيل
+- **CustomSelect** - قائمة منسدلة محسّنة
+- **FloatingPieces** - قطع ألعاب متحركة في الخلفية
+- **BackToTop** - زر العودة للأعلى
+- **AuthModal** - نافذة تسجيل الدخول المنبثقة
 
 ---
 

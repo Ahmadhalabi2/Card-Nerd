@@ -1,0 +1,371 @@
+/* ══════════════════════════════════════════════════════════════
+   CafesCarousel — نفس تصميم cafe-card بس بشكل swiper
+   ══════════════════════════════════════════════════════════════ */
+
+.cc-root {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+  overflow: hidden;
+}
+
+.cc-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 520px;
+  perspective: 1500px;
+  padding: 0 2rem;
+}
+
+/* ── الكرت الأساسي (نفس تصميم cafe-card) ── */
+.cc-card {
+  position: absolute;
+  width: min(400px, 85vw);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.65s cubic-bezier(0.34, 1.2, 0.64, 1);
+  cursor: pointer;
+}
+
+/* ── الكرت النشط (بالمنتصف) ── */
+.cc-card--center {
+  z-index: 10;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
+  opacity: 1;
+  cursor: default;
+}
+
+.cc-card--center:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--gold-rgb) / 0.45);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── الكروت الجانبية (blurred) ── */
+.cc-card--left.cc-card--depth1 {
+  z-index: 5;
+  transform: translateX(-75%) scale(0.82);
+  filter: blur(4px);
+  opacity: 0.5;
+}
+
+.cc-card--right.cc-card--depth1 {
+  z-index: 5;
+  transform: translateX(75%) scale(0.82);
+  filter: blur(4px);
+  opacity: 0.5;
+}
+
+/* ── الكروت البعيدة (أكثر blur) ── */
+.cc-card--left.cc-card--depth2 {
+  z-index: 2;
+  transform: translateX(-85%) scale(0.68);
+  filter: blur(6px);
+  opacity: 0.25;
+}
+
+.cc-card--right.cc-card--depth2 {
+  z-index: 2;
+  transform: translateX(85%) scale(0.68);
+  filter: blur(6px);
+  opacity: 0.25;
+}
+
+/* ── صورة المقهى (نفس cafe-card-img-wrap) ── */
+.cc-img-wrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--img-bg);
+  flex-shrink: 0;
+}
+
+.cc-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
+
+.cc-card--center:hover .cc-img-wrap img {
+  transform: scale(1.04);
+}
+
+.cc-img-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--accent-text);
+}
+
+/* Badge التقييم (نفس cafe-card-rating) */
+.cc-rating {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-start: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  pointer-events: none;
+}
+
+/* ── المحتوى (نفس cafe-card-body) ── */
+.cc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.cc-name {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+}
+
+.cc-name a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+
+.cc-name a:hover {
+  color: var(--accent-text);
+}
+
+.cc-desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ── المعلومات (نفس cafe-card-meta) ── */
+.cc-meta {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--divider);
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.cc-meta li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cc-meta svg {
+  flex-shrink: 0;
+  color: var(--orange);
+}
+
+/* ── زر التفاصيل (نفس cafe-card-btn) ── */
+.cc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: #000;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.cc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgb(var(--gold-rgb) / 0.4);
+}
+
+/* ── الأسهم والنقاط ── */
+.cc-controls {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.5rem;
+}
+
+.cc-arrow {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.cc-arrow:hover {
+  background: var(--gold);
+  color: #000;
+  border-color: var(--gold);
+  transform: scale(1.1);
+}
+
+.cc-arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cc-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cc-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  padding: 0;
+}
+
+.cc-dot--active {
+  width: 36px;
+  border-radius: 7px;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.cc-dot:hover:not(.cc-dot--active) {
+  background: var(--muted);
+  border-color: var(--muted);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Responsive
+   ══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1024px) {
+  .cc-card {
+    width: min(380px, 90vw);
+  }
+
+  .cc-stage {
+    min-height: 500px;
+    padding: 0 1.5rem;
+  }
+
+  .cc-card--left.cc-card--depth1,
+  .cc-card--right.cc-card--depth1 {
+    transform: translateX(calc(var(--dir, -1) * 78%)) scale(0.78);
+  }
+}
+
+@media (max-width: 768px) {
+  .cc-root {
+    padding: 1.5rem 0 3rem;
+  }
+
+  .cc-card {
+    width: min(340px, 92vw);
+  }
+
+  .cc-stage {
+    min-height: 460px;
+    padding: 0 1rem;
+  }
+
+  .cc-body {
+    padding: var(--space-4);
+  }
+
+  /* الكروت الجانبية بعيدة أكتر على الموبايل */
+  .cc-card--left.cc-card--depth1 {
+    transform: translateX(-85%) scale(0.75);
+    filter: blur(4px);
+    opacity: 0.4;
+  }
+
+  .cc-card--right.cc-card--depth1 {
+    transform: translateX(85%) scale(0.75);
+    filter: blur(4px);
+    opacity: 0.4;
+  }
+
+  .cc-card--depth2 {
+    display: none;
+  }
+
+  .cc-arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cc-controls {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-card {
+    width: min(300px, 95vw);
+  }
+
+  .cc-stage {
+    min-height: 440px;
+  }
+
+  .cc-body {
+    padding: var(--space-3);
+  }
+
+  .cc-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cc-controls {
+    gap: 1rem;
+  }
+}

@@ -46,6 +46,7 @@ export function downloadCsv(filename: string, csv: string) {
 export interface AdminPending {
   orders: number
   subscriptions: number
+  cafe_applications: number
 }
 
 /** الرد ممكن يجي مصفوفة أو { items } */
@@ -66,7 +67,9 @@ export function loadAdminPending(force = false): Promise<AdminPending> {
       .list({})
       .then((d) => subscriptionsItems(d).filter((s) => s.status === 'PENDING').length)
       .catch(() => 0),
-  ]).then(([orders, subscriptions]) => ({ orders, subscriptions }))
+    // Cafe applications معلقة - محتاج endpoint من adminCafeApplicationsApi
+    Promise.resolve(0), // placeholder - replace when API ready
+  ]).then(([orders, subscriptions, cafe_applications]) => ({ orders, subscriptions, cafe_applications }))
   cache = { at: Date.now(), promise }
   return promise
 }

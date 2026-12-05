@@ -9,9 +9,9 @@ import { useHomeLink } from '../../lib/useHomeLink'
 import './Footer.css'
 
 const SOCIALS = [
-  { href: '#instagram', label: 'Instagram', Icon: InstagramLogo },
-  { href: '#facebook', label: 'Facebook', Icon: FacebookLogo },
-  { href: '#youtube', label: 'YouTube', Icon: YoutubeLogo },
+  { href: 'https://www.instagram.com/kartwnard/', label: 'Instagram', Icon: InstagramLogo },
+  { href: 'https://www.facebook.com/kartwnard/', label: 'Facebook', Icon: FacebookLogo },
+  { href: 'https://www.youtube.com/@kartwnard', label: 'YouTube', Icon: YoutubeLogo },
 ]
 
 export default function Footer() {
@@ -23,7 +23,8 @@ export default function Footer() {
     { to: '/games', label: t('الألعاب', 'Games') },
     { to: '/cafes', label: t('المقاهي', 'Cafés') },
     { to: '/quiz', label: t('محتار؟', 'Not sure?') },
-    { to: '/about', label: t('كيف تشتغل؟', 'How it works') },
+    { to: '/about', label: t('عن كرت ونرد', 'About') },
+    { to: '/how-it-works', label: t('كيف تشتغل؟', 'How it works') },
     { to: '/rental-policy', label: t('سياسة الاستئجار', 'Rental policy') },
     { to: '/purchase-policy', label: t('سياسة الشراء', 'Purchase policy') },
   ]
@@ -57,10 +58,10 @@ export default function Footer() {
           </div>
 
           <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
-            {SOCIALS.map(({ href, label, Icon }) => (
-              <a key={label} href={href} aria-label={label}>
+            {SOCIALS.map(({ label, Icon }) => (
+              <Link key={label} to="/not-found-social" aria-label={label}>
                 <Icon size={18} />
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -80,13 +81,13 @@ export default function Footer() {
 
           <address className="footer-contact">
             <span>
-              <MapPin size={15} aria-hidden="true" /> {t('دمشق - الغوطة', 'Damascus - Ghouta')}
+              <MapPin size={15} aria-hidden="true" /> {t('دمشق-العفيف', 'Damascus - Afif')}
             </span>
             <a href="tel:+963933456789" dir="ltr">
-              <Phone size={15} aria-hidden="true" /> 0933 456 789
+              <Phone size={15} aria-hidden="true" /> 0940000094
             </a>
             <a href="mailto:salam@kartwnard.sy" dir="ltr">
-              <EnvelopeSimple size={15} aria-hidden="true" /> salam@kartwnard.sy
+              <EnvelopeSimple size={15} aria-hidden="true" /> kartwnard@gmail.com
             </a>
           </address>
         </div>

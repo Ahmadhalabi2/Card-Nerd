@@ -181,6 +181,14 @@ export const api = {
     })
   },
 
+  async put(path: string, body?: any, options?: RequestInit) {
+    return request(path, {
+      ...options,
+      method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  },
+
   async del(path: string, options?: RequestInit) {
     return request(path, { ...options, method: 'DELETE' })
   },

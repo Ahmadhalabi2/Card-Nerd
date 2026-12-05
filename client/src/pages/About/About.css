@@ -1,0 +1,601 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   About — من نحن
+   الألوان: بنفسجي #4E498E / #6B63B5 · ذهبي #F3BA5A · كريمي #FDE8D1 (نفس الأصلية)
+   النصوص والبطاقات من متغيّرات الثيم · الخط موروث من الموقع
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.about-page {
+  --ab-purple: #4E498E;
+  --ab-purple-2: #6B63B5;
+  --ab-gold: #F3BA5A;
+  --ab-cream: #FDE8D1;
+  --ab-eyebrow: var(--ab-gold);          /* ليلي */
+  --ab-title: var(--text-primary);
+  --ab-tint: rgba(107, 99, 181, 0.10);
+  --ab-line: rgba(107, 99, 181, 0.22);
+  --ab-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 18px 40px -22px rgba(0, 0, 0, 0.45);
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: 5rem;
+}
+
+[data-theme='light'] .about-page {
+  --ab-eyebrow: var(--ab-purple);
+  --ab-tint: rgba(78, 73, 142, 0.07);
+  --ab-line: rgba(78, 73, 142, 0.16);
+  --ab-shadow: 0 1px 2px rgba(45, 41, 96, 0.08), 0 18px 40px -22px rgba(45, 41, 96, 0.35);
+}
+
+.about-page :focus-visible {
+  outline: 2px solid var(--ab-gold);
+  outline-offset: 3px;
+}
+
+/* ───────── عناصر مشتركة ───────── */
+.about-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5.5rem 5%;
+}
+
+.about-head {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 720px;
+  margin: 0 auto 3.5rem;
+  text-align: center;
+}
+
+.about-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ab-eyebrow);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-section-label::before,
+.about-section-label::after {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.about-section h2 {
+  margin: 0;
+  color: var(--ab-title);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.about-section-desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1.85;
+}
+
+/* ───────── الهيرو ───────── */
+.about-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem 5% 4rem;
+}
+
+.about-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.about-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 999px;
+  background: var(--ab-tint);
+  color: var(--ab-eyebrow);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.about-hero-title {
+  position: relative;
+  margin: 0;
+  padding-bottom: 1.25rem;
+  color: var(--ab-title);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* خط ذهبي تحت العنوان */
+.about-hero-title::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 88px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ab-gold), var(--ab-cream));
+}
+
+.about-hero-subtitle {
+  max-width: 560px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  line-height: 1.85;
+}
+
+.about-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.75rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.about-btn:hover { transform: translateY(-2px); }
+
+.about-btn--gold {
+  background: var(--ab-gold);
+  color: #2d2960;
+  box-shadow: 0 4px 0 #c98f2a;
+}
+
+.about-btn--gold:hover { box-shadow: 0 6px 0 #c98f2a; }
+
+.about-btn--ghost {
+  border-color: var(--ab-line);
+  color: var(--ab-title);
+}
+
+.about-btn--ghost:hover { border-color: var(--ab-gold); background: var(--ab-tint); }
+
+/* منصّة الشخصيات */
+.about-hero-characters {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 460px;
+  padding: 0.5rem;
+}
+
+.about-hero-characters::before {
+  content: '';
+  position: absolute;
+  inset: 0 2%;
+  border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%;
+  background: linear-gradient(145deg, var(--ab-purple) 0%, var(--ab-purple-2) 100%);
+  opacity: 0.9;
+}
+
+.about-hero-characters::after {
+  content: '';
+  position: absolute;
+  inset: -3% 0;
+  border: 2px dashed var(--ab-gold);
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.about-hero-duo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
+/* الـSVG فيه هوامش فاضية، فنكبّره بالعرض وبـscale ونقرّبهم من بعض */
+.about-hero-character {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 62%;
+  max-width: 580px;
+  height: auto;
+  margin-inline: -6%;
+  object-fit: contain;
+  transform: scale(1.35);
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.3));
+  transition: transform 0.3s ease;
+}
+
+.about-hero-character:nth-child(2) { margin-block-end: 0.5rem; }
+.about-hero-character:hover { transform: scale(1.35) translateY(-8px); }
+
+/* نص النص بين الشخصيات */
+.about-hero-center {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-bottom: 3rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.about-center-icon { color: var(--ab-gold); }
+
+.about-center-text {
+  margin: 0;
+  max-width: 22%;
+  color: var(--ab-cream);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.about-center-line {
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ab-gold), var(--ab-cream));
+}
+
+/* ───────── قصتنا ───────── */
+.about-story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 4rem;
+  align-items: start;
+  margin: 2rem auto;
+  border: 1px solid var(--ab-line);
+  border-radius: 2rem;
+  background: var(--ab-tint);
+}
+
+.about-story .about-head {
+  margin: 0;
+  justify-items: start;
+  text-align: start;
+}
+
+.about-story .about-section-label::before { display: none; }
+
+.about-story-text {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.about-story-text p {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 3px solid var(--ab-gold);
+  color: var(--text-secondary);
+  font-size: 1.12rem;
+  line-height: 1.95;
+}
+
+.about-story-text p:nth-child(2) { border-inline-start-color: var(--ab-purple-2); }
+
+/* ───────── الشخصيات ───────── */
+.about-characters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.about-character-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 2rem 2.25rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 1.5rem;
+  background: var(--card-bg);
+  box-shadow: var(--ab-shadow);
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.about-character-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--ab-gold);
+}
+
+.about-character-img {
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  margin-bottom: 1.5rem;
+  overflow: visible;
+  border: 4px solid var(--ab-gold);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ab-gold) 0%, var(--ab-cream) 100%);
+  box-shadow: 0 0 0 8px var(--ab-tint);
+}
+
+.about-character-img img {
+  width: 130%;
+  height: 120%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.about-character-info h3 {
+  margin: 0 0 0.6rem;
+  color: var(--ab-title);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.about-character-role {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(243, 186, 90, 0.16);
+  color: var(--ab-eyebrow);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+[data-theme='light'] .about-character-role { background: rgba(243, 186, 90, 0.28); }
+
+.about-character-desc {
+  max-width: 440px;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+/* ───────── القيم ───────── */
+.about-values {
+  margin: 2rem auto;
+  border: 1px solid var(--ab-line);
+  border-radius: 2rem;
+  background: linear-gradient(135deg, rgba(78, 73, 142, 0.10) 0%, rgba(243, 186, 90, 0.07) 100%);
+}
+
+.about-values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.about-value-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--ab-line);
+  border-radius: 1.25rem;
+  background: var(--card-bg);
+  text-align: start;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.about-value-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--ab-gold);
+  box-shadow: var(--ab-shadow);
+}
+
+.about-value-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--ab-purple) 0%, var(--ab-purple-2) 100%);
+  color: #fff;
+  box-shadow: 0 6px 0 -2px rgba(0, 0, 0, 0.18);
+}
+
+.about-value-card h3 {
+  margin: 0 0 0.6rem;
+  color: var(--ab-title);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.about-value-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+/* ───────── الفريق (الصور كاملة بدون قص لأن فيها كتابة) ───────── */
+.about-team-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.about-team-photo {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--ab-line);
+  border-radius: 1.5rem;
+  background: var(--card-bg);
+  box-shadow: var(--ab-shadow);
+  line-height: 0;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.about-team-photo:hover {
+  transform: translateY(-6px);
+  border-color: var(--ab-gold);
+}
+
+.about-team-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ───────── CTA ───────── */
+.about-cta {
+  position: relative;
+  max-width: 1100px;
+  margin: 4rem auto 0;
+  padding: 4.5rem 5%;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: linear-gradient(135deg, var(--ab-purple) 0%, var(--ab-purple-2) 100%);
+  text-align: center;
+}
+
+.about-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.35;
+}
+
+.about-cta::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -80px;
+  top: -80px;
+  width: 240px;
+  height: 240px;
+  border: 2px dashed var(--ab-gold);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.about-cta-content { position: relative; z-index: 1; }
+
+.about-cta h2 {
+  margin: 0 0 1rem;
+  color: #fff;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+}
+
+.about-cta p {
+  max-width: 560px;
+  margin: 0 auto 2.25rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.about-cta-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.about-cta-btn {
+  display: inline-block;
+  padding: 0.95rem 2.25rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.about-cta-btn:hover { transform: translateY(-3px); }
+
+.about-cta-btn--primary {
+  background: var(--ab-gold);
+  color: #2d2960;
+  box-shadow: 0 4px 0 #c98f2a;
+}
+
+.about-cta-btn--primary:hover { box-shadow: 0 7px 0 #c98f2a; }
+
+.about-cta-btn--secondary {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+.about-cta-btn--secondary:hover { background: #fff; color: var(--ab-purple); }
+
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width: 1100px) {
+  .about-values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .about-team-gallery { grid-template-columns: 1fr; max-width: 640px; margin-inline: auto; }
+}
+
+@media (max-width: 1024px) {
+  .about-hero { grid-template-columns: 1fr; gap: 2.5rem; padding: 4rem 5% 2rem; }
+  .about-hero-content { align-items: center; text-align: center; }
+  .about-hero-title::after { inset-inline-start: 50%; transform: translateX(-50%); }
+  [dir='rtl'] .about-hero-title::after { transform: translateX(50%); }
+  .about-hero-actions { justify-content: center; }
+  .about-hero-characters { width: 100%; max-width: 620px; margin: 0 auto; }
+  .about-story { grid-template-columns: 1fr; gap: 2rem; }
+  .about-section { padding: 4rem 5%; }
+}
+
+@media (max-width: 768px) {
+  .about-hero-center { display: none; }
+  .about-characters-grid { grid-template-columns: 1fr; }
+  .about-hero-characters { min-height: 340px; }
+  .about-cta-buttons { flex-direction: column; align-items: center; }
+  .about-cta-btn { width: 100%; max-width: 300px; text-align: center; }
+  .about-head { margin-bottom: 2.5rem; }
+}
+
+@media (max-width: 520px) {
+  .about-values-grid { grid-template-columns: 1fr; }
+  .about-character-img { width: 180px; height: 180px; }
+  .about-section { padding: 3rem 1.25rem; }
+  .about-cta { padding: 3rem 1.25rem; border-radius: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page *,
+  .about-page *::before,
+  .about-page *::after { transition: none !important; }
+  .about-team-photo:hover,
+  .about-character-card:hover,
+  .about-value-card:hover,
+  .about-btn:hover,
+  .about-cta-btn:hover { transform: none; }
+  .about-hero-character:hover { transform: scale(1.35); }
+}

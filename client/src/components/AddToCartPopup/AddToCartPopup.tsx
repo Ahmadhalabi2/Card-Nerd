@@ -68,6 +68,11 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const isRental = mode === 'RENTAL'
   const titleId = useId()
 
+  /* الكمية ما بتتعدى النسخ المتوفرة من اللعبة */
+  const maxQty = maxQtyOf(game.available_quantity)
+  const hasStock = !!game.available_quantity && game.available_quantity > 0
+  const maxNote = t(`هاد كل المتوفر (${maxQty})`, `That's all in stock (${maxQty})`)
+  
   const [quantity, setQuantity] = useState(1)
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
@@ -83,9 +88,7 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
       else ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].forEach((k) => localStorage.removeItem(k))
     } catch { /* تخزين ممنوع */ }
   }
-  /* الكمية ما بتتعدى النسخ المتوفرة من اللعبة */
-  const maxQty = maxQtyOf(game.available_quantity)
-  const maxNote = t(`هاد كل المتوفر (${maxQty})`, `That's all in stock (${maxQty})`)
+  
   const backdropRef = useRef<HTMLDivElement>(null)
 
   /* إغلاق بـ Escape + منع scroll */
@@ -155,13 +158,13 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
             /* ══ الإيجار: كمية | تاريخ الاستلام | مدة الإيجار ══ */
             <div className="acp-rental-fields">
               <QuantityField
-                max={maxQty}
-                maxNote={maxNote}
                 label={t('الكمية من اللعبة', 'Quantity')}
                 value={quantity}
                 onChange={setQuantity}
                 incLabel={t('زيادة', 'Increase')}
                 decLabel={t('تقليل', 'Decrease')}
+                max={maxQty}
+                maxNote={maxNote}
               />
 
               <div className="acp-field">
@@ -195,13 +198,13 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
             /* ══ الشراء: كمية | عنوان التوصيل ══ */
             <div className="acp-buy-fields">
               <QuantityField
-                max={maxQty}
-                maxNote={maxNote}
                 label={t('الكمية من اللعبة', 'Quantity')}
                 value={quantity}
                 onChange={setQuantity}
                 incLabel={t('زيادة', 'Increase')}
                 decLabel={t('تقليل', 'Decrease')}
+                max={maxQty}
+                maxNote={maxNote}
               />
 
               <div className="acp-field">

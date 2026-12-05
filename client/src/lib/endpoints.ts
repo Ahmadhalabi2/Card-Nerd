@@ -240,3 +240,93 @@ export const cafeApplicationsApi = {
   /** طلباتي */
   listMine: (signal?: AbortSignal) => api.get('/cafe-applications', { signal }),
 }
+
+/* ═══════════════════════ إدارة طلبات المقاهي (مدير) ═══════════════════════ */
+export const adminCafeApplicationsApi = {
+  /** قائمة طلبات المقاهي (cursor pagination + فلتر اختياري بالحالة) */
+  list: (params: { status?: string; cursor?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/cafe-applications${qs(params)}`, { signal }),
+  /** قبول طلب وإنشاء المقهى */
+  approve: (id: number) => api.patch(`/admin/cafe-applications/${id}/approve`),
+  /** رفض طلب مع سبب */
+  reject: (id: number, reason?: string) => api.patch(`/admin/cafe-applications/${id}/reject`, { reason }),
+}
+
+/* ═══════════════════════ إحصائيات المدير ═══════════════════════ */
+export const adminStatisticsApi = {
+  /** لوحة المعلومات الكاملة */
+  dashboard: (signal?: AbortSignal) => api.get('/admin/statistics/dashboard', { signal }),
+  /** نظرة عامة على الطلبات */
+  overview: (params: { start_date?: string; end_date?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/overview${qs(params)}`, { signal }),
+  /** مخطط الإيرادات */
+  revenue: (params: { start_date?: string; end_date?: string; interval?: 'day' | 'week' | 'month' } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/revenue${qs(params)}`, { signal }),
+  /** أفضل الألعاب/الفئات/العملاء */
+  topGames: (params: { start_date?: string; end_date?: string; limit?: number } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/top-games${qs(params)}`, { signal }),
+  /** الطلبات حسب الحالة */
+  orders: (params: { start_date?: string; end_date?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/orders${qs(params)}`, { signal }),
+  /** المخزون الحالي والإيجارات المتأخرة */
+  inventory: (signal?: AbortSignal) => api.get('/admin/statistics/inventory', { signal }),
+}
+
+/* ═══════════════════════ فحص المرتجعات (مدير) ═══════════════════════ */
+export const adminReturnInspectionsApi = {
+  /** فحص لعبة مرجعة وإنهاء العنصر */
+  inspect: (orderId: number, itemId: number, input: { condition: string; notes?: string }) =>
+    api.post(`/admin/orders/${orderId}/items/${itemId}/return-inspection`, input),
+}
+
+/* ═══════════════════════ حجوزات المقاهي ═══════════════════════ */
+export const cafeReservationsApi = {
+  /** الأوقات المتاحة للحجز */
+  availability: (cafeId: number, gameId: number, params: { date: string }, signal?: AbortSignal) =>
+    api.get(`/cafes/${cafeId}/games/${gameId}/availability${qs(params)}`, { signal }),
+  /** إنشاء حجز جديد */
+  create: (cafeId: number, gameId: number, input: { date: string; start_time: string }) =>
+    api.post(`/cafes/${cafeId}/games/${gameId}/reservations`, input),
+  /** إلغاء حجزي */
+  cancel: (reservationId: number) => api.patch(`/cafe-reservations/${reservationId}/cancel`),
+}
+
+/* ═══════════════════════ إدارة حجوزات المقاهي (مدير) ═══════════════════════ */
+export const adminCafeReservationsApi = {
+  /** إلغاء أي حجز */
+  cancel: (reservationId: number) => api.patch(`/admin/cafe-reservations/${reservationId}/cancel`),
+}
+
+/* ═══════════════════════ أوقات الحجز بالمقاهي (مدير) ═══════════════════════ */
+export const adminCafeBookingSlotsApi = {
+  /** جلب أوقات الحجز المضبوطة */
+  get: (cafeId: number, signal?: AbortSignal) => api.get(`/admin/cafes/${cafeId}/booking-slots`, { signal }),
+  /** تعيين أوقات الحجز الأسبوعية */
+  set: (cafeId: number, slots: { day: number; start_time: string }[]) =>
+    api.put(`/admin/cafes/${cafeId}/booking-slots`, { slots }),
+}
+
+/* ═══════════════════════ الكوبونات ═══════════════════════ */
+export const couponsApi = {
+  /** كوبوناتي */
+  listMine: (signal?: AbortSignal) => api.get('/coupons/me', { signal }),
+}
+
+/* ═══════════════════════ إدارة الكوبونات (مدير) ═══════════════════════ */
+export const adminCouponsApi = {
+  /** قائمة الكوبونات مع فلاتر */
+  list: (params: { customer_id?: number; status?: string } = {}, signal?: AbortSignal) =>
+    api.get(`/admin/coupons${qs(params)}`, { signal }),
+  /** إلغاء تفعيل كوبون */
+  deactivate: (couponId: number) => api.patch(`/admin/coupons/${couponId}/deactivate`),
+}
+
+/* ═══════════════════════ المساعد الذكي ═══════════════════════ */
+export const assistantApi = {
+  /** إرسال رسالة للمساعد */
+  chat: (message: string) => api.post('/assistant/chat', { message }),
+  /** تأكيد الطلب المقترح */
+  confirm: () => api.post('/assistant/confirm'),
+  /** إلغاء الطلب المقترح */
+  cancel: () => api.post('/assistant/cancel'),
+}

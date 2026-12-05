@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft, Campfire, Cards, Coffee, DiceFive, DiceThree, House,
+  ArrowLeft, Campfire, Cards, Coffee, DiceFive, DiceFour, DiceThree, House,
 } from '@phosphor-icons/react'
 import './NotFound.css'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -47,7 +47,7 @@ export default function NotFound(props: NotFoundProps) {
         <div className="nf-code" aria-label={t('خطأ 404', 'Error 404')} role="img" dir="ltr">
           <span className="nf-code-4 nf-code-4--gold">4</span>
           <span className="nf-code-dice" aria-hidden="true">
-            <i /><i /><i />
+            <i /><i /><i /><i />
           </span>
           <span className="nf-code-4 nf-code-4--orange">4</span>
         </div>
@@ -60,7 +60,7 @@ export default function NotFound(props: NotFoundProps) {
 
         {/* نص التلميح (toast style) */}
         <div className="nf-hint" aria-live="polite">
-          {t('طلعتك رقم 4! العدد المثالي للاعبين! شريكك ناطرك عالطاولة', 'You rolled a 4! The perfect player count! Your partner is waiting at the table')}
+          {t('طلعلك رقم 4! العدد المثالي للاعبين! شريكك ناطرك عالطاولة', 'You rolled a 4! The perfect player count! Your partner is waiting at the table')}
         </div>
 
         {/* عنوان ووصف */}

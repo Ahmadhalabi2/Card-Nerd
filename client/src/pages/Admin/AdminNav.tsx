@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { CreditCard, GameController, Receipt, Shapes, SquaresFour, Storefront } from '@phosphor-icons/react'
+import { CreditCard, GameController, Receipt, Shapes, SquaresFour, Storefront, TrendUp } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useAdminPending } from '../../lib/useAdminPending'
 import './AdminDashboard.css'
@@ -15,6 +15,7 @@ export default function AdminNav() {
     { to: '/admin/cafes',      end: false, Icon: Storefront,     label: t('المقاهي',   'Cafés')      },
     { to: '/admin/orders',     end: false, Icon: Receipt,        label: t('الطلبات',   'Orders'),        badge: pending?.orders        },
     { to: '/admin/subscriptions', end: false, Icon: CreditCard,  label: t('الاشتراكات', 'Subscriptions'), badge: pending?.subscriptions },
+    { to: '/admin/cafe-applications', end: false, Icon: TrendUp,  label: t('طلبات المقاهي', 'Cafe Applications'), badge: pending?.cafe_applications },
     { to: '/admin/categories', end: false, Icon: Shapes,         label: t('التصنيفات', 'Categories') },
   ]
   return (

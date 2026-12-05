@@ -10,6 +10,7 @@ import StepsJourney, { type JourneyStep } from '../../components/StepsJourney/St
 import TestimonialsCarousel from '../../components/TestimonialsCarousel/TestimonialsCarousel'
 import GamesCarousel, { type GameItem } from '../../components/GamesCarousel/GamesCarousel'
 import TypesCarousel, { type TypeItem } from '../../components/TypesCarousel/TypesCarousel'
+import CafesCarousel, { type CafeItem } from '../../components/CafesCarousel/CafesCarousel'
 import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import { categoryVisual } from '../../lib/categoryIcons'
 
@@ -321,7 +322,20 @@ export default function Home() {
     })
   }, [catalog.data, t])
 
-  const partnerCafes = (cafes.data ?? []).filter((c: any) => c.status === 'ACTIVE').slice(0, 2)
+  const partnerCafes = useMemo<CafeItem[]>(() => {
+    return (cafes.data ?? [])
+      .filter((c: any) => c.status === 'ACTIVE')
+      .map((cafe: any) => ({
+        id: cafe.id,
+        name: cafe.name,
+        description: cafe.description || t('مقهى يوفر ألعاب كرت ونرد', 'Café offering Kart W Nard games'),
+        address: cafe.address || t('العنوان غير متوفر', 'Address not available'),
+        hours: cafeHours(cafe),
+        primary_image_url: cafe.primary_image_url,
+        rating: cafe.rating_avg ? Number(cafe.rating_avg).toFixed(1) : undefined,
+        rating_count: cafe.rating_count,
+      }))
+  }, [cafes.data, t])
 
   return (
     <main>
@@ -501,47 +515,7 @@ export default function Home() {
               </p>
             )
           ) : (
-          <div className="place-grid">
-            {partnerCafes.map((cafe: any, i: number) => (
-              <article className="place-card" key={cafe.id}>
-                <div className={`place-photo cafe-${(i % 2) + 1}`}>
-                  {cafe.primary_image_url ? (
-                    <img className="place-photo-img" src={cafe.primary_image_url} alt={cafe.name} loading="lazy" />
-                  ) : (
-                    <span className="cafe-scene">
-                      <i />
-                      <i />
-                      <i />
-                      <b>COFFEE</b>
-                    </span>
-                  )}
-                </div>
-
-                <div className="place-info">
-                  <h3>{cafe.name}</h3>
-
-                  <p>{cafe.description}</p>
-
-                  <div className="place-bottom">
-                    <span className="place-hours">
-                      <Clock size={13} />
-                      {cafeHours(cafe)}
-                    </span>
-
-                    <span className="place-count">
-                      <MapPin size={13} />
-                      {cafe.address}
-                    </span>
-
-                    <Link className="primary-btn" to={`/cafes/${cafe.id}`}>
-                      {t('اكتشف ألعاب المكان', "Explore this café's games")}
-                      <ArrowLeft size={12} className="dir-flip" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+            <CafesCarousel items={partnerCafes} autoplayDelay={4500} />
           )}
 
           <div className="section-more">

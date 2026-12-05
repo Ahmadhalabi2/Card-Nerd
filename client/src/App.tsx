@@ -7,6 +7,7 @@ import PromoBar from './components/PromoBar/PromoBar'
 import OfflineNotice from './components/OfflineNotice/OfflineNotice'
 import BackToTop from './components/BackToTop/BackToTop'
 import PageLoader from './components/PageLoader/PageLoader'
+import AssistantButton from './components/AssistantButton/AssistantButton'
 import { RequireAuth } from './components/ui/ui'
 
 // الرئيسية بتنحمّل مع الحزمة الرئيسية (شاشة الإقلاع بتغطي تحميلها)
@@ -67,8 +68,10 @@ const AdminGameEdit = page(() => import('./pages/Admin/AdminGameEdit'))
 const AdminSubscriptions = page(() => import('./pages/Admin/AdminSubscriptions'))
 const AdminCafes = page(() => import('./pages/Admin/AdminCafes'))
 const AdminCafeEdit = page(() => import('./pages/Admin/AdminCafeEdit'))
+const AdminCafeApplications = page(() => import('./pages/Admin/AdminCafeApplications'))
 const Subscriptions = page(() => import('./pages/Subscriptions/Subscriptions'))
 const Quiz = page(() => import('./pages/Quiz/Quiz'))
+const About = page(() => import('./pages/About/About'))
 const HowItWorks = page(() => import('./pages/HowItWorks/HowItWorks'))
 const RentalPolicy = page(() => import('./pages/RentalPolicy/RentalPolicy'))
 const PurchasePolicy = page(() => import('./pages/PurchasePolicy/PurchasePolicy'))
@@ -108,8 +111,9 @@ export default function App() {
           <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
-          <Route path="/about" element={<HowItWorks />} />
-        <Route path="/rental-policy" element={<RentalPolicy />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/rental-policy" element={<RentalPolicy />} />
         <Route path="/purchase-policy" element={<PurchasePolicy />} />
 
           <Route path="/login" element={<Login />} />
@@ -130,6 +134,7 @@ export default function App() {
         <Route path="/admin/subscriptions" element={<RequireAuth admin><AdminSubscriptions /></RequireAuth>} />
         <Route path="/admin/cafes" element={<RequireAuth admin><AdminCafes /></RequireAuth>} />
         <Route path="/admin/cafes/:id" element={<RequireAuth admin><AdminCafeEdit /></RequireAuth>} />
+        <Route path="/admin/cafe-applications" element={<RequireAuth admin><AdminCafeApplications /></RequireAuth>} />
 
           {/* أي مسار مش معرّف (متل /stores القديمة) بيوصل للـ 404 تلقائياً.
               لما تنبني صفحة، ضيف الـ Route تبعها هون قبل الـ "*". */}
@@ -140,6 +145,7 @@ export default function App() {
       <Footer />
       <BackToTop />
       <OfflineNotice />
+      <AssistantButton />
     </>
   )
 }
